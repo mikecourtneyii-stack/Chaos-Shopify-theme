@@ -22,7 +22,7 @@
         </div>
         <div class="chaos-col__info">
           <span class="chaos-col__title">{{ c.title }}</span>
-          <span class="chaos-col__cta">Shop now</span>
+          <span class="chaos-col__cta">{% if c.products_count == 0 %}Coming soon{% else %}Shop now{% endif %}</span>
         </div>
       </a>
     {%- endfor -%}
