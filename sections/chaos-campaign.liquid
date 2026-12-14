@@ -3,7 +3,10 @@
   assign link = section.settings.button_link | default: routes.all_products_collection_url
 -%}
 <section class="chaos-campaign" aria-label="{{ section.settings.heading | escape }}">
-  <img class="chaos-campaign__img" src="{{ img }}" alt="{{ section.settings.alt | escape }}" width="2688" height="1152" loading="lazy">
+  <picture>
+    <source media="(max-width: 749px)" srcset="{{ 'chaos-campaign-porch-mobile.webp' | asset_url }}" width="1122" height="1402">
+    <img class="chaos-campaign__img" src="{{ img }}" alt="{{ section.settings.alt | escape }}" width="2688" height="1152" loading="lazy">
+  </picture>
   <div class="chaos-campaign__copy">
     {%- if section.settings.eyebrow != blank -%}<p class="chaos-campaign__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
     <h2 class="chaos-campaign__heading">{{ section.settings.heading }}</h2>
@@ -26,7 +29,7 @@
   .chaos-campaign__text { margin: 0; font-size: 15px; line-height: 1.6; color: #4a4744; }
   .chaos-campaign .chaos-btn { margin-top: 6px; }
   @media (max-width: 749px) {
-    .chaos-campaign__img { max-height: none; aspect-ratio: 4 / 3; object-position: 72% 50%; }
+    .chaos-campaign__img { max-height: none; aspect-ratio: 4 / 5; object-position: 50% 50%; }
     .chaos-campaign__copy { position: static; transform: none; max-width: none; padding: 32px 20px 44px; background: #faf6f2; }
   }
 {% endstylesheet %}

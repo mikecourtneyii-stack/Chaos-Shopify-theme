@@ -16,7 +16,7 @@
           "type": "text",
           "name": "t:names.text",
           "settings": {
-            "text": "<h1>Page not found</h1>",
+            "text": "<h1>This page got lost in the laundry pile.</h1>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "center",
@@ -41,7 +41,7 @@
           "type": "text",
           "name": "t:names.text",
           "settings": {
-            "text": "<p>The link may be incorrect, or the page has been removed. </p>",
+            "text": "<p>Happens to the best of us. Let's get you back to the good stuff.</p>",
             "width": "100%",
             "max_width": "normal",
             "alignment": "center",
@@ -90,7 +90,7 @@
         "horizontal_alignment_flex_direction_column": "center",
         "vertical_alignment_flex_direction_column": "center",
         "gap": 20,
-        "padding-block-start": 100,
+        "padding-block-start": 40,
         "padding-block-end": 100
       }
     },
@@ -263,9 +263,18 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "chaos_404_img": {
+      "type": "chaos-image",
+      "settings": {
+        "image_asset": "chaos-404-laundry.webp",
+        "alt": "A Sphynx cat sitting on a pile of laundry with an ivory CHAOS tee",
+        "max_width": 380
+      }
     }
   },
   "order": [
+    "chaos_404_img",
     "main",
     "product_list_iA96Tq"
   ]

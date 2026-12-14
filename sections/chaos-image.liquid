@@ -1,0 +1,22 @@
+{%- if section.settings.image_asset != blank -%}
+<div class="chaos-image" style="--chaos-image-max: {{ section.settings.max_width }}px;">
+  <img src="{{ section.settings.image_asset | asset_url }}" alt="{{ section.settings.alt | escape }}" width="1122" height="1402" loading="lazy">
+</div>
+{%- endif -%}
+
+{% stylesheet %}
+  .chaos-image { max-width: var(--chaos-image-max, 420px); margin: 56px auto 0; padding: 0 24px; }
+  .chaos-image img { display: block; width: 100%; height: auto; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS image",
+  "settings": [
+    { "type": "text", "id": "image_asset", "label": "Theme asset filename" },
+    { "type": "text", "id": "alt", "label": "Alt text" },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 200, "max": 1200, "step": 20, "unit": "px", "default": 420 }
+  ],
+  "presets": [{ "name": "CHAOS image" }]
+}
+{% endschema %}

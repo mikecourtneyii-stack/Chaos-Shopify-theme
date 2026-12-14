@@ -262,6 +262,14 @@
         "button_label": "Shop the collection",
         "button_link": "shopify://collections/all"
       }
+    },
+    "chaos_quality": {
+      "type": "chaos-quality",
+      "settings": {}
+    },
+    "chaos_signup": {
+      "type": "chaos-signup",
+      "settings": {}
     }
   },
   "order": [
@@ -269,6 +277,8 @@
     "chaos_campaign",
     "product_list_fa6P9H",
     "chaos_collections",
+    "chaos_quality",
+    "chaos_signup",
     "chaos_statement"
   ]
 }

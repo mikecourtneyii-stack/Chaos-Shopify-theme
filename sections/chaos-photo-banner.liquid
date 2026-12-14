@@ -4,13 +4,16 @@
   if file == blank and template.name == 'collection' and handles contains collection.handle
     assign file = 'chaos-banner-' | append: collection.handle | append: '.webp'
   endif
-  assign letter_handles = 'out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
+  assign letter_handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
   assign lettering = blank
   if template.name == 'collection' and letter_handles contains collection.handle
     assign lettering = 'chaos-lettering-' | append: collection.handle | append: '.webp'
   endif
   if file == blank and template.name == 'page' and page.handle == 'about'
     assign file = 'chaos-about-photo.webp'
+  endif
+  if file == blank and template.name == 'page' and page.handle == 'contact'
+    assign file = 'chaos-contact-photo.webp'
   endif
 -%}
 {%- if file != blank -%}
