@@ -1,0 +1,126 @@
+{%- liquid
+  assign word = 'bubble-chaos.webp' | asset_url
+  assign sub = 'bubble-looks-good-on-her.webp' | asset_url
+  assign link = section.settings.button_link | default: routes.all_products_collection_url
+-%}
+<section class="chaos-hero" aria-label="{{ shop.name | escape }}">
+  <div class="chaos-hero__glow" aria-hidden="true"></div>
+  <div class="chaos-hero__inner">
+    {%- if section.settings.eyebrow != blank -%}
+      <p class="chaos-hero__eyebrow">{{ section.settings.eyebrow }}</p>
+    {%- endif -%}
+    <h1 class="chaos-hero__title">
+      <img class="chaos-hero__word" src="{{ word }}" alt="Chaos" width="1800" height="446" fetchpriority="high">
+      <img class="chaos-hero__sub" src="{{ sub }}" alt="looks good on her" width="1800" height="531">
+    </h1>
+    {%- if section.settings.tagline != blank -%}
+      <p class="chaos-hero__tagline">{{ section.settings.tagline }}</p>
+    {%- endif -%}
+    {%- if section.settings.button_label != blank -%}
+      <a class="chaos-btn" href="{{ link }}">{{ section.settings.button_label }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .chaos-hero {
+    position: relative;
+    overflow: hidden;
+    background: #f6ebe6;
+    min-height: min(88vh, 860px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 72px 24px 88px;
+  }
+  .chaos-hero__glow {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(45% 40% at 50% 42%, #fffaf6 0%, rgba(255, 250, 246, 0) 70%),
+      radial-gradient(35% 30% at 18% 85%, rgba(214, 160, 155, 0.35) 0%, rgba(214, 160, 155, 0) 70%),
+      radial-gradient(35% 30% at 85% 15%, rgba(214, 160, 155, 0.3) 0%, rgba(214, 160, 155, 0) 70%);
+  }
+  .chaos-hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    max-width: 1100px;
+    width: 100%;
+  }
+  .chaos-hero__eyebrow,
+  .chaos-hero__tagline {
+    margin: 0;
+    font-family: var(--font-body--family);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    font-size: 12px;
+    color: #6e4a48;
+  }
+  .chaos-hero__tagline {
+    letter-spacing: 0.24em;
+    font-size: 13px;
+    color: #333330;
+  }
+  .chaos-hero__title {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .chaos-hero__word {
+    width: min(86vw, 980px);
+    height: auto;
+    filter: drop-shadow(0 24px 30px rgba(120, 60, 58, 0.18));
+    animation: chaos-float 7s ease-in-out infinite;
+  }
+  .chaos-hero__sub {
+    width: min(58vw, 560px);
+    height: auto;
+    filter: drop-shadow(0 14px 18px rgba(120, 60, 58, 0.14));
+  }
+  .chaos-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 17px 40px;
+    background: #333330;
+    color: #faf6f2;
+    font-family: var(--font-body--family);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 0.25s ease;
+  }
+  .chaos-btn:hover {
+    background: #a8615f;
+  }
+  @keyframes chaos-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chaos-hero__word { animation: none; }
+  }
+  @media (max-width: 749px) {
+    .chaos-hero { min-height: 74vh; padding: 48px 18px 64px; }
+    .chaos-hero__sub { width: 74vw; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS hero",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New collection" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Life's a mess. Dress accordingly." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "CHAOS hero" }]
+}
+{% endschema %}

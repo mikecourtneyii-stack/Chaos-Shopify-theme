@@ -1,0 +1,76 @@
+<section class="chaos-cols">
+  <div class="chaos-cols__head">
+    {%- if section.settings.eyebrow != blank -%}<p class="chaos-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="chaos-h2">{{ section.settings.heading }}</h2>
+  </div>
+  <div class="chaos-cols__grid">
+    {%- for block in section.blocks -%}
+      {%- assign c = block.settings.collection -%}
+      {%- if c == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign img = c.image | default: c.products.first.featured_image -%}
+      <a class="chaos-col chaos-col--{{ forloop.index }}" href="{{ c.url }}" {{ block.shopify_attributes }}>
+        <div class="chaos-col__media">
+          {%- if img -%}
+            {{ img | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', alt: c.title }}
+          {%- else -%}
+            <span class="chaos-col__mono" aria-hidden="true">{{ c.title | slice: 0 }}</span>
+          {%- endif -%}
+        </div>
+        <div class="chaos-col__info">
+          <span class="chaos-col__title">{{ c.title }}</span>
+          <span class="chaos-col__cta">Shop now</span>
+        </div>
+      </a>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .chaos-cols { background: #faf6f2; padding: 96px 24px; }
+  .chaos-cols__head { text-align: center; margin: 0 auto 48px; }
+  .chaos-eyebrow {
+    margin: 0 0 12px; font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: #a8615f;
+  }
+  .chaos-h2 {
+    margin: 0; font-size: clamp(26px, 3vw, 36px); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 500; color: #333330;
+  }
+  .chaos-cols__grid {
+    max-width: 1320px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr);
+  }
+  .chaos-col { text-decoration: none; color: #333330; display: block; }
+  .chaos-col__media {
+    aspect-ratio: 4 / 5; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(160deg, #f3e3de 0%, #e9d2cb 100%);
+  }
+  .chaos-col--2 .chaos-col__media { background: linear-gradient(160deg, #efe9e1 0%, #e2d8cb 100%); }
+  .chaos-col--3 .chaos-col__media { background: linear-gradient(160deg, #f6e8e3 0%, #ecd6cf 100%); }
+  .chaos-col--4 .chaos-col__media { background: linear-gradient(160deg, #ece7df 0%, #ddd3c7 100%); }
+  .chaos-col__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+  .chaos-col:hover .chaos-col__media img { transform: scale(1.04); }
+  .chaos-col__mono {
+    font-size: clamp(90px, 10vw, 150px); font-weight: 300; color: rgba(168, 97, 95, 0.35); line-height: 1;
+  }
+  .chaos-col__info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 2px 0; }
+  .chaos-col__title { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; }
+  .chaos-col__cta {
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: #a8615f;
+    border-bottom: 1px solid currentColor; padding-bottom: 2px; white-space: nowrap;
+  }
+  @media (max-width: 989px) { .chaos-cols__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 749px) { .chaos-cols { padding: 64px 16px; } .chaos-col__cta { display: none; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS collections",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The collections" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Shop the chaos" }
+  ],
+  "blocks": [
+    { "type": "collection", "name": "Collection", "settings": [ { "type": "collection", "id": "collection", "label": "Collection" } ] }
+  ],
+  "max_blocks": 8,
+  "presets": [{ "name": "CHAOS collections" }]
+}
+{% endschema %}

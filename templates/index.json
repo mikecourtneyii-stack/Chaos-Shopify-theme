@@ -9,117 +9,13 @@
  */
 {
   "sections": {
-    "hero": {
-      "type": "hero",
-      "blocks": {
-        "eyebrow": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Chaos Looks Good on Her</p>",
-            "type_preset": "paragraph",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal",
-            "text_color": "#FAF8F4",
-            "case": "uppercase",
-            "letter_spacing": "loose",
-            "font_size": "0.75rem"
-          }
-        },
-        "heading": {
-          "type": "text",
-          "settings": {
-            "text": "<h1>Life's a mess.<br>Dress accordingly.</h1>",
-            "type_preset": "h1",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal",
-            "text_color": "#FAF8F4"
-          }
-        },
-        "button": {
-          "type": "button",
-          "settings": {
-            "label": "Shop the collection",
-            "link": "shopify://collections/all",
-            "style_class": "button-custom",
-            "custom_button_background": "#FAF8F4",
-            "custom_button_text": "#333330",
-            "custom_button_border": "#FAF8F4"
-          }
-        }
-      },
-      "block_order": [
-        "eyebrow",
-        "heading",
-        "button"
-      ],
+    "chaos_hero": {
+      "type": "chaos-hero",
       "settings": {
-        "section_width": "full-width",
-        "section_height": "full-screen",
-        "content_direction": "column",
-        "horizontal_alignment_flex_direction_column": "center",
-        "vertical_alignment_flex_direction_column": "flex-end",
-        "gap": 20,
-        "toggle_overlay": true,
-        "overlay_style": "gradient",
-        "gradient_direction": "to top",
-        "overlay_color": "#33333066",
-        "padding-block-start": 48,
-        "padding-block-end": 72
-      }
-    },
-    "collections_intro": {
-      "type": "section",
-      "blocks": {
-        "h": {
-          "type": "text",
-          "settings": {
-            "text": "<h2>Shop the collections</h2>",
-            "type_preset": "h2",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal"
-          }
-        },
-        "p": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Elevated basics with a wink, for every kind of beautiful chaos.</p>",
-            "type_preset": "paragraph",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal"
-          }
-        }
-      },
-      "block_order": [
-        "h",
-        "p"
-      ],
-      "settings": {
-        "horizontal_alignment_flex_direction_column": "center",
-        "gap": 8,
-        "padding-block-start": 96,
-        "padding-block-end": 24
-      }
-    },
-    "collections": {
-      "type": "collection-list",
-      "settings": {
-        "layout_type": "grid",
-        "columns": 4,
-        "mobile_columns": "2",
-        "max_collections": 4,
-        "columns_gap": 8,
-        "padding-block-start": 0,
-        "padding-block-end": 24,
-        "collection_list": [
-          "signature-chaos",
-          "out-of-the-kitchen-club",
-          "personal-summer",
-          "flour-and-disorder"
-        ]
+        "eyebrow": "Women's tees & loungewear",
+        "tagline": "Life's a mess. Dress accordingly.",
+        "button_label": "Shop the collection",
+        "button_link": "shopify://collections/all"
       }
     },
     "product_list_fa6P9H": {
@@ -308,71 +204,58 @@
         "padding-block-end": 48
       }
     },
-    "story": {
-      "type": "section",
+    "chaos_collections": {
+      "type": "chaos-collections",
       "blocks": {
-        "e": {
-          "type": "text",
+        "c1": {
+          "type": "collection",
           "settings": {
-            "text": "<p>Our story</p>",
-            "type_preset": "paragraph",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal",
-            "case": "uppercase",
-            "letter_spacing": "loose",
-            "font_size": "0.75rem"
+            "collection": "signature-chaos"
           }
         },
-        "h": {
-          "type": "text",
+        "c2": {
+          "type": "collection",
           "settings": {
-            "text": "<h2>Made for the women holding it all together</h2>",
-            "type_preset": "h2",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal"
+            "collection": "out-of-the-kitchen-club"
           }
         },
-        "p": {
-          "type": "text",
+        "c3": {
+          "type": "collection",
           "settings": {
-            "text": "<p>Between the carpool, the group chat and the thermostat wars, life gets loud. CHAOS is clothing for the woman in the middle of it: soft, elevated pieces with just enough wit to say what you're thinking. Thoughtfully printed in the USA and made to order, so nothing goes to waste.</p>",
-            "type_preset": "paragraph",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "narrow"
+            "collection": "personal-summer"
           }
         },
-        "b": {
-          "type": "button",
+        "c4": {
+          "type": "collection",
           "settings": {
-            "label": "About us",
-            "link": "shopify://pages/about",
-            "style_class": "button-secondary"
+            "collection": "flour-and-disorder"
           }
         }
       },
       "block_order": [
-        "e",
-        "h",
-        "p",
-        "b"
+        "c1",
+        "c2",
+        "c3",
+        "c4"
       ],
       "settings": {
-        "background_color": "#F1EDE5",
-        "horizontal_alignment_flex_direction_column": "center",
-        "gap": 20,
-        "padding-block-start": 100,
-        "padding-block-end": 100
+        "eyebrow": "The collections",
+        "heading": "Shop the chaos"
+      }
+    },
+    "chaos_statement": {
+      "type": "chaos-statement",
+      "settings": {
+        "text": "<p>Between the carpool, the group chat and the thermostat wars, life gets loud. CHAOS is clothing for the woman in the middle of it: soft, elevated pieces with just enough wit to say what you're thinking. Thoughtfully printed in the USA and made to order, so nothing goes to waste.</p>",
+        "button_label": "Our story",
+        "button_link": "shopify://pages/about"
       }
     }
   },
   "order": [
-    "hero",
-    "collections_intro",
-    "collections",
+    "chaos_hero",
     "product_list_fa6P9H",
-    "story"
+    "chaos_collections",
+    "chaos_statement"
   ]
 }
