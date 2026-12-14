@@ -366,55 +366,6 @@
         "padding-block-start": 100,
         "padding-block-end": 100
       }
-    },
-    "signup": {
-      "type": "section",
-      "blocks": {
-        "h": {
-          "type": "text",
-          "settings": {
-            "text": "<h2>Join the chaos</h2>",
-            "type_preset": "h2",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal",
-            "text_color": "#FAF8F4"
-          }
-        },
-        "p": {
-          "type": "text",
-          "settings": {
-            "text": "<p>Be first to know about new drops, and get 10% off your first order.</p>",
-            "type_preset": "paragraph",
-            "alignment": "center",
-            "width": "100%",
-            "max_width": "normal",
-            "text_color": "#FAF8F4"
-          }
-        },
-        "f": {
-          "type": "email-signup",
-          "settings": {
-            "heading": "",
-            "label": "Sign up",
-            "integrated_button": true,
-            "style_class": "button-unstyled",
-            "width": "custom"
-          }
-        }
-      },
-      "block_order": [
-        "h",
-        "p",
-        "f"
-      ],
-      "settings": {
-        "background_color": "#333330",
-        "horizontal_alignment_flex_direction_column": "center",
-        "gap": 16,
-        "padding-block-start": 96,
-        "padding-block-end": 96
-      }
     }
   },
   "order": [
@@ -422,7 +373,6 @@
     "collections_intro",
     "collections",
     "product_list_fa6P9H",
-    "story",
-    "signup"
+    "story"
   ]
 }
