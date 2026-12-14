@@ -80,7 +80,7 @@
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<p>First dibs on new drops. Zero spam, all sass.</p>",
+                "text": "<p>Get 10% off your first order, plus first dibs on new drops. Zero spam, all sass.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
