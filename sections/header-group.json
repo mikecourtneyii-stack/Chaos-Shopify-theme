@@ -17,8 +17,8 @@
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "Printed to order in the USA",
-            "link": "",
+            "text": "Shirts ship after Christmas. Gift cards arrive instantly by email.",
+            "link": "shopify://products/chaos-digital-gift-card",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
             "weight": "",
