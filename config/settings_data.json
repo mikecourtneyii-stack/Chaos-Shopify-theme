@@ -9,8 +9,8 @@
  */
 {
   "current": {
-    "logo_height": 36,
-    "logo_height_mobile": 28,
+    "logo_height": 30,
+    "logo_height_mobile": 22,
     "type_body_font": "jost_n4",
     "type_subheading_font": "jost_n5",
     "type_heading_font": "jost_n5",
@@ -82,7 +82,8 @@
       "color1": "#333330",
       "color2": "#F1EDE5",
       "color3": "#E2DCD2"
-    }
+    },
+    "logo": "shopify://shop_images/chaos-wordmark-charcoal.png"
   },
   "presets": {
     "Default": {
