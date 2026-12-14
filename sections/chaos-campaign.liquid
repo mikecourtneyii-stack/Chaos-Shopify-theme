@@ -3,7 +3,7 @@
   assign link = section.settings.button_link | default: routes.all_products_collection_url
 -%}
 <section class="chaos-campaign" aria-label="{{ section.settings.heading | escape }}">
-  <img class="chaos-campaign__img" src="{{ img }}" alt="{{ section.settings.alt | escape }}" width="1672" height="941" loading="lazy">
+  <img class="chaos-campaign__img" src="{{ img }}" alt="{{ section.settings.alt | escape }}" width="2688" height="1152" loading="lazy">
   <div class="chaos-campaign__copy">
     {%- if section.settings.eyebrow != blank -%}<p class="chaos-campaign__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
     <h2 class="chaos-campaign__heading">{{ section.settings.heading }}</h2>
@@ -14,7 +14,7 @@
 
 {% stylesheet %}
   .chaos-campaign { position: relative; overflow: hidden; background: #f3e6df; }
-  .chaos-campaign__img { display: block; width: 100%; height: auto; max-height: 820px; object-fit: cover; object-position: 60% 40%; }
+  .chaos-campaign__img { display: block; width: 100%; height: auto; max-height: 820px; object-fit: cover; object-position: 50% 40%; }
   .chaos-campaign__copy {
     position: absolute; left: clamp(24px, 5vw, 88px); top: 50%; transform: translateY(-50%);
     max-width: min(30vw, 400px); display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
