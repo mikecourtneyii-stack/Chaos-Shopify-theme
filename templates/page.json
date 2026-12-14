@@ -53,9 +53,14 @@
         "padding-block-start": 40,
         "padding-block-end": 80
       }
+    },
+    "chaos_banner": {
+      "type": "chaos-photo-banner",
+      "settings": {}
     }
   },
   "order": [
+    "chaos_banner",
     "main"
   ]
 }

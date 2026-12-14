@@ -250,10 +250,23 @@
         "button_label": "Our story",
         "button_link": "shopify://pages/about"
       }
+    },
+    "chaos_campaign": {
+      "type": "chaos-campaign",
+      "settings": {
+        "image_asset": "chaos-campaign-home.webp",
+        "alt": "Three women laughing over coffee and cake pops",
+        "eyebrow": "Made for real life",
+        "heading": "Holding it all together. Looking good doing it.",
+        "text": "",
+        "button_label": "Shop the collection",
+        "button_link": "shopify://collections/all"
+      }
     }
   },
   "order": [
     "chaos_hero",
+    "chaos_campaign",
     "product_list_fa6P9H",
     "chaos_collections",
     "chaos_statement"

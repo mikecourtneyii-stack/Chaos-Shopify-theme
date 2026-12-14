@@ -8,9 +8,13 @@
       {%- assign c = block.settings.collection -%}
       {%- if c == blank -%}{%- continue -%}{%- endif -%}
       {%- assign img = c.image | default: c.products.first.featured_image -%}
+      {%- assign card_handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ',' -%}
       <a class="chaos-col chaos-col--{{ forloop.index }}" href="{{ c.url }}" {{ block.shopify_attributes }}>
         <div class="chaos-col__media">
-          {%- if img -%}
+          {%- if card_handles contains c.handle -%}
+            {%- assign card = 'chaos-card-' | append: c.handle | append: '.webp' | asset_url -%}
+            <img src="{{ card }}" alt="{{ c.title | escape }}" width="819" height="1024" loading="lazy">
+          {%- elsif img -%}
             {{ img | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 25vw, 50vw', alt: c.title }}
           {%- else -%}
             <span class="chaos-col__mono" aria-hidden="true">{{ c.title | slice: 0 }}</span>

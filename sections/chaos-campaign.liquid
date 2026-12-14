@@ -1,0 +1,48 @@
+{%- liquid
+  assign img = section.settings.image_asset | default: 'chaos-campaign-home.webp' | asset_url
+  assign link = section.settings.button_link | default: routes.all_products_collection_url
+-%}
+<section class="chaos-campaign" aria-label="{{ section.settings.heading | escape }}">
+  <img class="chaos-campaign__img" src="{{ img }}" alt="{{ section.settings.alt | escape }}" width="1672" height="941" loading="lazy">
+  <div class="chaos-campaign__copy">
+    {%- if section.settings.eyebrow != blank -%}<p class="chaos-campaign__eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="chaos-campaign__heading">{{ section.settings.heading }}</h2>
+    {%- if section.settings.text != blank -%}<p class="chaos-campaign__text">{{ section.settings.text }}</p>{%- endif -%}
+    {%- if section.settings.button_label != blank -%}<a class="chaos-btn" href="{{ link }}">{{ section.settings.button_label }}</a>{%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .chaos-campaign { position: relative; overflow: hidden; background: #f3e6df; }
+  .chaos-campaign__img { display: block; width: 100%; height: auto; max-height: 820px; object-fit: cover; object-position: 60% 40%; }
+  .chaos-campaign__copy {
+    position: absolute; left: clamp(24px, 5vw, 88px); top: 50%; transform: translateY(-50%);
+    max-width: min(30vw, 400px); display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+  }
+  .chaos-campaign__eyebrow { margin: 0; font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: #a8615f; }
+  .chaos-campaign__heading {
+    margin: 0; font-size: clamp(22px, 2.6vw, 40px); line-height: 1.15; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; color: #333330;
+  }
+  .chaos-campaign__text { margin: 0; font-size: 15px; line-height: 1.6; color: #4a4744; }
+  .chaos-campaign .chaos-btn { margin-top: 6px; }
+  @media (max-width: 749px) {
+    .chaos-campaign__img { max-height: none; aspect-ratio: 4 / 3; object-position: 72% 50%; }
+    .chaos-campaign__copy { position: static; transform: none; max-width: none; padding: 32px 20px 44px; background: #faf6f2; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS campaign photo",
+  "settings": [
+    { "type": "text", "id": "image_asset", "label": "Theme asset filename", "default": "chaos-campaign-home.webp" },
+    { "type": "text", "id": "alt", "label": "Image alt text", "default": "Three women laughing over coffee and cake pops" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Made for real life" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Holding it all together. Looking good doing it." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "CHAOS campaign photo" }]
+}
+{% endschema %}

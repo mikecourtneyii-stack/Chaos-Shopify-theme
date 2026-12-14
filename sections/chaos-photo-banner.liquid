@@ -1,0 +1,31 @@
+{%- liquid
+  assign handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
+  assign file = section.settings.image_asset
+  if file == blank and template.name == 'collection' and handles contains collection.handle
+    assign file = 'chaos-banner-' | append: collection.handle | append: '.webp'
+  endif
+  if file == blank and template.name == 'page' and page.handle == 'about'
+    assign file = 'chaos-about-photo.webp'
+  endif
+-%}
+{%- if file != blank -%}
+  <section class="chaos-photo-banner">
+    <img src="{{ file | asset_url }}" alt="{{ collection.title | default: page.title | escape }}" width="1536" height="1024" fetchpriority="high">
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .chaos-photo-banner { max-width: 1320px; margin: 24px auto 0; padding: 0 24px; }
+  .chaos-photo-banner img { display: block; width: 100%; height: clamp(240px, 38vw, 520px); object-fit: cover; object-position: 50% 55%; }
+  @media (max-width: 749px) { .chaos-photo-banner { padding: 0; margin-top: 0; } }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS photo banner",
+  "settings": [
+    { "type": "text", "id": "image_asset", "label": "Theme asset filename (blank = automatic for collection/About)" }
+  ],
+  "presets": [{ "name": "CHAOS photo banner" }]
+}
+{% endschema %}

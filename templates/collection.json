@@ -227,9 +227,14 @@
         "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "chaos_banner": {
+      "type": "chaos-photo-banner",
+      "settings": {}
     }
   },
   "order": [
+    "chaos_banner",
     "section",
     "main"
   ]
