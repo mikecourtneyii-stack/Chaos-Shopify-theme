@@ -363,8 +363,8 @@
         "background_color": "#F1EDE5",
         "horizontal_alignment_flex_direction_column": "center",
         "gap": 20,
-        "padding-block-start": 112,
-        "padding-block-end": 112
+        "padding-block-start": 100,
+        "padding-block-end": 100
       }
     },
     "signup": {
