@@ -155,7 +155,11 @@
                 "price_tVjtKg"
               ]
             },
-            "divider_VJhene": {
+            "garment_badge": {
+                "type": "chaos-garment-badge",
+                "settings": {}
+              },
+              "divider_VJhene": {
               "type": "_divider",
               "name": "t:names.divider",
               "settings": {
@@ -244,6 +248,7 @@
           },
           "block_order": [
             "group_icgrde",
+            "garment_badge",
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",

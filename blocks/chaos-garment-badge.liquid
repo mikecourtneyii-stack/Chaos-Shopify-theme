@@ -1,0 +1,72 @@
+{%- comment -%}
+  CHAOS garment highlight. Shows the right origin + fabric line per product.
+  - Tag a product "made-in-usa" only if the blank is cut, sewn and printed in the USA (e.g. Bayside).
+  - Every other product says "Printed in the USA" (never "Made in USA": FTC rule).
+  Fabric line is picked from the product title.
+{%- endcomment -%}
+{%- liquid
+  assign p = closest.product | default: product
+  assign title_down = p.title | downcase
+  assign tags_down = p.tags | join: ',' | downcase
+  if tags_down contains 'made-in-usa'
+    assign origin = 'Made in USA'
+    assign origin_note = 'Cut, sewn and printed in the USA'
+  else
+    assign origin = 'Printed in the USA'
+    assign origin_note = 'Printed to order just for you'
+  endif
+  assign fabric = ''
+  if title_down contains 'embroidered'
+    assign fabric = 'Embroidered logo · Heavyweight cotton'
+  elsif title_down contains 'fitted' or title_down contains 'slim fit'
+    assign fabric = 'Soft, slim-fit cotton'
+  elsif title_down contains 'garment-dyed' or title_down contains 'oversized'
+    assign fabric = 'Garment-dyed heavyweight cotton · Relaxed fit'
+  elsif title_down contains 'hoodie' or title_down contains 'sweat'
+    assign fabric = 'Cozy heavyweight fleece'
+  endif
+-%}
+<div class="chaos-garment-badge" {{ block.shopify_attributes }}>
+  <span class="chaos-garment-badge__origin">
+    {%- if origin == 'Made in USA' -%}★ {% endif -%}{{ origin }}
+  </span>
+  <span class="chaos-garment-badge__note">{{ origin_note }}</span>
+  {%- if fabric != '' -%}
+    <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .chaos-garment-badge {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: baseline;
+    padding: 10px 0 4px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #333330;
+  }
+  .chaos-garment-badge__origin {
+    font-weight: 600;
+    color: #ba9694;
+  }
+  .chaos-garment-badge__note,
+  .chaos-garment-badge__fabric {
+    opacity: 0.75;
+  }
+  .chaos-garment-badge__fabric::before {
+    content: '·';
+    margin-inline-end: 14px;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS garment highlight",
+  "tag": null,
+  "settings": [],
+  "presets": [{ "name": "CHAOS garment highlight" }]
+}
+{% endschema %}
