@@ -12,7 +12,7 @@
     "chaos_hero": {
       "type": "chaos-hero",
       "settings": {
-        "eyebrow": "Women's tees & loungewear",
+        "eyebrow": "For the woman holding it all together",
         "tagline": "Life's a mess. Dress accordingly.",
         "button_label": "Shop the collection",
         "button_link": "shopify://collections/all"
@@ -246,7 +246,7 @@
     "chaos_statement": {
       "type": "chaos-statement",
       "settings": {
-        "text": "<p>Between the carpool, the group chat and the thermostat wars, life gets loud. CHAOS is clothing for the woman in the middle of it: soft, elevated pieces with just enough wit to say what you're thinking. Thoughtfully printed in the USA and made to order, so nothing goes to waste.</p>",
+        "text": "<p>Between the carpool, the group chat and the thermostat wars, life gets loud. CHAOS is for the woman running the whole show in yesterday's mascara: soft, elevated pieces that say exactly what you're thinking, so you don't have to. Printed to order in the USA.</p>",
         "button_label": "Our story",
         "button_link": "shopify://pages/about"
       }

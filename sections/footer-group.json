@@ -80,7 +80,7 @@
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<p>New drops, early access and 10% off your first order.</p>",
+                "text": "<p>First dibs on new drops. Zero spam, all sass.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -142,7 +142,7 @@
           "type": "menu",
           "settings": {
             "menu": "footer",
-            "heading": "",
+            "heading": "Help",
             "menu_spacing": 12,
             "show_as_accordion": false,
             "accordion_icon": "plus",
@@ -159,7 +159,7 @@
           "type": "menu",
           "settings": {
             "menu": "main-menu",
-            "heading": "",
+            "heading": "Shop",
             "menu_spacing": 12,
             "show_as_accordion": false,
             "accordion_icon": "plus",
