@@ -1,0 +1,94 @@
+{%- comment -%}
+  CHAOS fit note. Sits under the size buttons: a one-line fit tip, a "Size guide" link
+  that opens the Size & fit dropdown, and the free size exchange line.
+  Fit tip is picked from the product title (same rules as the size chart).
+{%- endcomment -%}
+{%- liquid
+  assign p = closest.product | default: product
+  assign fit = ''
+  if p.title contains 'Fitted'
+    assign fit = 'Slim, close fit. Between sizes? Size up.'
+  elsif p.title contains 'Hoodie'
+    assign fit = 'Relaxed fit with room to layer. Take your usual size.'
+  elsif p.title contains 'Sweatpants'
+    assign fit = 'Relaxed leg, elastic waist. Take your usual size.'
+  elsif p.title contains 'Tee'
+    assign fit = 'Relaxed, roomy fit. Want it closer to the body? Size down.'
+  endif
+-%}
+{%- unless p.gift_card? -%}
+<div class="chaos-fit-note" {{ block.shopify_attributes }}>
+  <p class="chaos-fit-note__row">
+    {%- if fit != '' -%}<span class="chaos-fit-note__tip">{{ fit }}</span>{%- endif -%}
+    <a href="#chaos-size-guide" class="chaos-fit-note__link" data-chaos-size-guide>Size guide</a>
+  </p>
+  {%- if block.settings.exchange_text != blank -%}
+    <p class="chaos-fit-note__exchange">{{ block.settings.exchange_text }}</p>
+  {%- endif -%}
+</div>
+<script>
+  (function () {
+    var link = document.currentScript.previousElementSibling.querySelector('[data-chaos-size-guide]');
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      var rows = document.querySelectorAll('details.details');
+      var target = null;
+      rows.forEach(function (d) {
+        var s = d.querySelector('summary');
+        if (s && /size\s*&\s*fit/i.test(s.textContent)) target = d;
+      });
+      if (!target) return;
+      e.preventDefault();
+      target.open = true;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+</script>
+{%- endunless -%}
+
+{% stylesheet %}
+  .chaos-fit-note {
+    margin: 4px 0 2px;
+    font-size: 0.85rem;
+    color: #333330;
+  }
+  .chaos-fit-note p {
+    margin: 0 0 4px;
+  }
+  .chaos-fit-note__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+  }
+  .chaos-fit-note__tip {
+    opacity: 0.8;
+  }
+  .chaos-fit-note__link {
+    font-weight: 600;
+    color: #333330;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .chaos-fit-note__exchange {
+    font-size: 0.8rem;
+    color: #ba9694;
+    font-weight: 600;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "CHAOS fit note",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "exchange_text",
+      "label": "Exchange line",
+      "default": "Wrong size? Your first exchange is on us."
+    }
+  ],
+  "presets": [{ "name": "CHAOS fit note" }]
+}
+{% endschema %}
