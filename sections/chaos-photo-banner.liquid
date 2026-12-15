@@ -4,7 +4,7 @@
   if file == blank and template.name == 'collection' and handles contains collection.handle
     assign file = 'chaos-banner-' | append: collection.handle | append: '.webp'
   endif
-  assign letter_handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
+  assign letter_handles = 'signature-chaos,out-of-the-kitchen-club,flour-and-disorder' | split: ','
   assign lettering = blank
   if template.name == 'collection' and letter_handles contains collection.handle
     assign lettering = 'chaos-lettering-' | append: collection.handle | append: '.webp'
@@ -18,7 +18,7 @@
 -%}
 {%- liquid
   assign clean_header = false
-  assign text_band_handles = 'case-file-club' | split: ','
+  assign text_band_handles = 'case-file-club,personal-summer' | split: ','
   if template.name == 'collection' and lettering != blank and collection.products_count > 0
     assign clean_header = true
   endif
