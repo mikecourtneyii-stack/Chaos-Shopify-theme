@@ -292,7 +292,7 @@
                     "t": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Your piece is made, then shipped. Timing and rates are in our <a href=\"/policies/shipping-policy\">shipping policy</a>. Wrong size? We'll send the right one free, once per order, within 30 days of delivery. Keep the first one or pass it to a friend, no need to send it back. If anything arrives damaged or misprinted, email us within 30 days and we'll make it right. <a href=\"/policies/refund-policy\">Full return policy</a>.</p>",
+                        "text": "<p>Your piece is made, then shipped. Timing and rates are in our <a href=\"/policies/shipping-policy\">shipping policy</a>. Wrong size? We'll make the right one free, once per order, within 30 days of delivery. The piece must be unworn and unwashed; email us a photo of it with its size tag. If anything arrives damaged or misprinted, email us within 30 days and we'll make it right. <a href=\"/policies/refund-policy\">Full return policy</a>.</p>",
                         "width": "100%",
                         "type_preset": "rte"
                       },
