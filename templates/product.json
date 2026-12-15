@@ -264,7 +264,7 @@
                     "t": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Every piece is printed to order in the USA, just for you. No warehouse of leftovers.</p>",
+                        "text": "<p>Every piece is printed to order in the USA, just for you. Orders are printed within 2 to 5 business days and most arrive in about 1 to 2 weeks.</p>",
                         "width": "100%",
                         "type_preset": "rte"
                       },
@@ -296,9 +296,27 @@
                   "block_order": [
                     "t"
                   ]
+                },
+                "size": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Size & fit",
+                    "open_by_default": false,
+                    "icon": "none"
+                  },
+                  "blocks": {
+                    "c": {
+                      "type": "chaos-size-chart",
+                      "settings": {}
+                    }
+                  },
+                  "block_order": [
+                    "c"
+                  ]
                 }
               },
               "block_order": [
+                "size",
                 "made",
                 "ship"
               ]
