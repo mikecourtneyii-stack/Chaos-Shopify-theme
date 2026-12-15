@@ -145,6 +145,21 @@
   else
     assign sorted_media = selected_product.media
   endif
+  # CHAOS: curated gallery. Keep the lead image, then lifestyle (non-square) shots, then square mockups; max 6.
+  if sorted_media.size > 6
+    assign chaos_head = sorted_media | slice: 0, 1
+    assign chaos_life = '' | split: ','
+    assign chaos_square = '' | split: ','
+    for media in sorted_media offset: 1
+      assign chaos_one = sorted_media | where: 'id', media.id
+      if media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
+        assign chaos_life = chaos_life | concat: chaos_one
+      else
+        assign chaos_square = chaos_square | concat: chaos_one
+      endif
+    endfor
+    assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_square | slice: 0, 6
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   # Determine if we're in single column mode (carousel or grid with one column)

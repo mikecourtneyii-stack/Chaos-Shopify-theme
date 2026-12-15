@@ -156,10 +156,10 @@
               ]
             },
             "garment_badge": {
-                "type": "chaos-garment-badge",
-                "settings": {}
-              },
-              "divider_VJhene": {
+              "type": "chaos-garment-badge",
+              "settings": {}
+            },
+            "divider_VJhene": {
               "type": "_divider",
               "name": "t:names.divider",
               "settings": {
@@ -244,6 +244,64 @@
                 "padding-inline-end": 0
               },
               "blocks": {}
+            },
+            "chaos_info": {
+              "type": "accordion",
+              "settings": {
+                "icon": "plus",
+                "dividers": true,
+                "type_preset": "h6"
+              },
+              "blocks": {
+                "made": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Made to order",
+                    "open_by_default": false,
+                    "icon": "none"
+                  },
+                  "blocks": {
+                    "t": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Every piece is printed to order in the USA, just for you. No warehouse of leftovers.</p>",
+                        "width": "100%",
+                        "type_preset": "rte"
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "t"
+                  ]
+                },
+                "ship": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Shipping & returns",
+                    "open_by_default": false,
+                    "icon": "none"
+                  },
+                  "blocks": {
+                    "t": {
+                      "type": "text",
+                      "settings": {
+                        "text": "<p>Your piece is made, then shipped. Timing and rates are in our <a href=\"/policies/shipping-policy\">shipping policy</a>. Because each piece is made for you, we can't take returns for size or a change of mind. If anything arrives damaged or misprinted, email us within 30 days and we'll make it right. <a href=\"/policies/refund-policy\">Full return policy</a>.</p>",
+                        "width": "100%",
+                        "type_preset": "rte"
+                      },
+                      "blocks": {}
+                    }
+                  },
+                  "block_order": [
+                    "t"
+                  ]
+                }
+              },
+              "block_order": [
+                "made",
+                "ship"
+              ]
             }
           },
           "block_order": [
@@ -252,7 +310,8 @@
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
-            "text_aEtTtq"
+            "text_aEtTtq",
+            "chaos_info"
           ]
         },
         "disclosures": {
