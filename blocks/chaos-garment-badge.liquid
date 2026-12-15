@@ -2,11 +2,11 @@
   CHAOS garment highlight. Shows the right origin + fabric line per product.
   - Tag a product "made-in-usa" only if the blank is cut, sewn and printed in the USA (e.g. Bayside).
   - Every other product says "Printed in the USA" (never "Made in USA": FTC rule).
-  Fabric line is picked from the product title.
+  Fabric line is picked from the product title, SEO title and description.
 {%- endcomment -%}
 {%- liquid
   assign p = closest.product | default: product
-  assign title_down = p.title | downcase
+  assign title_down = p.title | append: ' ' | append: p.metafields.global.title_tag | append: ' ' | append: p.description | strip_html | downcase
   assign tags_down = p.tags | join: ',' | downcase
   if tags_down contains 'made-in-usa'
     assign origin = 'Made in USA'
@@ -20,10 +20,10 @@
     assign fabric = 'Embroidered logo · Heavyweight cotton'
   elsif title_down contains 'fitted' or title_down contains 'slim fit'
     assign fabric = 'Soft, slim-fit cotton'
+  elsif p.title contains 'Hoodie' or p.title contains 'Sweatpants'
+    assign fabric = 'Cozy heavyweight fleece'
   elsif title_down contains 'garment-dyed' or title_down contains 'oversized'
     assign fabric = 'Garment-dyed heavyweight cotton · Relaxed fit'
-  elsif title_down contains 'hoodie' or title_down contains 'sweat'
-    assign fabric = 'Cozy heavyweight fleece'
   endif
 -%}
 <div class="chaos-garment-badge" {{ block.shopify_attributes }}>
