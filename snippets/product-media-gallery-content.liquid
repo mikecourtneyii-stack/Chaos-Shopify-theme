@@ -154,7 +154,10 @@
     assign chaos_back = '' | split: ','
     for media in sorted_media offset: 1
       assign chaos_one = sorted_media | where: 'id', media.id
-      if media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
+      if media.aspect_ratio < 0.6
+        # tall Printify flat drawings (e.g. sweatpants 972x2048): never shown
+        continue
+      elsif media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
         assign chaos_life = chaos_life | concat: chaos_one
       else
         assign chaos_alt_down = media.alt | downcase
