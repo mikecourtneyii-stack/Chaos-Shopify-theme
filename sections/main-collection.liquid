@@ -66,6 +66,8 @@
               data-page="{{ paginate.current_page }}"
               data-product-id="{{ product.id }}"
               ref="cards[]"
+              {%- comment -%} CHAOS: gift card shows last, clothing leads {%- endcomment -%}
+              {%- if product.gift_card? %} style="order: 999;"{% endif %}
             >
               {% content_for 'block',
                 type: '_product-card',
