@@ -80,7 +80,7 @@
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<p>Get 10% off your first order, plus first dibs on new drops. Zero spam, all sass.</p>",
+                "text": "<p>Get 10% off your first order, plus first dibs on new drops. No spam, ever.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -193,7 +193,7 @@
         "copyright": {
           "type": "footer-copyright",
           "settings": {
-            "show_powered_by": true,
+            "show_powered_by": false,
             "font_size": "0.75rem",
             "case": "none"
           }
