@@ -18,7 +18,11 @@
 -%}
 {%- liquid
   assign clean_header = false
+  assign text_band_handles = 'case-file-club' | split: ','
   if template.name == 'collection' and lettering != blank and collection.products_count > 0
+    assign clean_header = true
+  endif
+  if template.name == 'collection' and lettering == blank and text_band_handles contains collection.handle and collection.products_count > 0
     assign clean_header = true
   endif
 -%}
@@ -37,9 +41,13 @@
   -%}
   <section class="chaos-band">
     <p class="chaos-band__eyebrow">The collection</p>
+    {%- if lettering != blank -%}
     <h1 class="chaos-band__title">
       <img class="chaos-band__lettering" src="{{ lettering | asset_url }}" alt="{{ collection.title | escape }}" width="1400" height="436">
     </h1>
+    {%- else -%}
+    <h1 class="chaos-band__title chaos-band__title--text">{{ collection.title | escape }}</h1>
+    {%- endif -%}
     {%- if desc != blank -%}<p class="chaos-band__text">{{ short }}</p>{%- endif -%}
   </section>
   <style>
@@ -82,6 +90,7 @@
   .chaos-band { background: #f4e8e4; text-align: center; padding: 44px 24px 40px; }
   .chaos-band__eyebrow { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: #a8615f; }
   .chaos-band__title { margin: 0; line-height: 0; }
+  .chaos-band__title--text { line-height: 1.1; font-family: var(--font-heading--family, inherit); font-weight: 600; font-size: clamp(32px, 5vw, 56px); letter-spacing: 0.04em; text-transform: uppercase; color: #333330; }
   .chaos-band__lettering { display: inline-block; width: min(80vw, 560px); height: auto; filter: drop-shadow(0 10px 14px rgba(120, 60, 58, 0.2)); }
   .chaos-band__text { max-width: 30em; margin: 20px auto 0; font-size: 16px; line-height: 1.55; color: #333330; }
   @media (max-width: 749px) {
