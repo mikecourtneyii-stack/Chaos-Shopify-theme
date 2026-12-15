@@ -26,6 +26,7 @@
     assign fabric = 'Garment-dyed heavyweight cotton · Relaxed fit'
   endif
 -%}
+{%- unless p.gift_card? -%}
 <div class="chaos-garment-badge" {{ block.shopify_attributes }}>
   <span class="chaos-garment-badge__origin">
     {%- if origin == 'Made in USA' -%}★ {% endif -%}{{ origin }}
@@ -35,6 +36,7 @@
     <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
   {%- endif -%}
 </div>
+{%- endunless -%}
 
 {% stylesheet %}
   .chaos-garment-badge {
