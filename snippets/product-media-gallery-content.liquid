@@ -145,8 +145,9 @@
   else
     assign sorted_media = selected_product.media
   endif
-  # CHAOS: curated gallery. Keep the lead image, then lifestyle (non-square) shots, then square mockups; max 6.
-  if sorted_media.size > 6
+  # CHAOS: curated gallery. Lead image, then lifestyle (non-square) shots, then a few square mockups; max 6.
+  # With 2+ lifestyle photos, flat Printify mockups (sleeve/shoulder/back close-ups) are hidden entirely.
+  if sorted_media.size > 1
     assign chaos_head = sorted_media | slice: 0, 1
     assign chaos_life = '' | split: ','
     assign chaos_square = '' | split: ','
@@ -158,6 +159,23 @@
         assign chaos_square = chaos_square | concat: chaos_one
       endif
     endfor
+    assign chaos_life_total = chaos_life.size
+    assign chaos_head_ratio = chaos_head.first.aspect_ratio
+    if chaos_head_ratio < 0.99 or chaos_head_ratio > 1.01
+      assign chaos_life_total = chaos_life_total | plus: 1
+    endif
+    if chaos_life_total >= 2
+      assign chaos_square_max = 0
+    elsif chaos_life_total == 1
+      assign chaos_square_max = 2
+    else
+      assign chaos_square_max = 5
+    endif
+    if chaos_square_max == 0
+      assign chaos_square = '' | split: ','
+    else
+      assign chaos_square = chaos_square | slice: 0, chaos_square_max
+    endif
     assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_square | slice: 0, 6
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
