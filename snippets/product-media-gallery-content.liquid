@@ -641,6 +641,7 @@
                         assign focal_point_style = 'object-position: ' | append: media.presentation.focal_point | append: ';'
                       endif
                     %}
+                    {%- capture chaos_thumb_alt -%}{%- render 'chaos-alt', media: media -%}{%- endcapture -%}
                     {{
                       media.preview_image
                       | image_url: width: 1024
@@ -648,7 +649,7 @@
                         loading: 'lazy',
                         sizes: 'auto, 110, (min-width: 750px) 160',
                         widths: '240, 352, 832, 1200',
-                        alt: media.alt,
+                        alt: chaos_thumb_alt,
                         style: focal_point_style
                       | escape
                     }}

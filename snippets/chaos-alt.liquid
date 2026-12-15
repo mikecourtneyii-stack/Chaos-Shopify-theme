@@ -1,0 +1,64 @@
+{%- doc -%}
+  CHAOS photo alt text. Uses the image's own alt text when it has one; otherwise builds a
+  descriptive alt from the product (SEO keywords approved by Mike, Dec 15). Never visible.
+
+  @param {object} media - product media
+  @param {object} [product] - the product (defaults to closest.product)
+{%- enddoc -%}
+{%- liquid
+  assign p = product | default: closest.product
+  if media.alt != blank or p == blank
+    echo media.alt
+  else
+  assign color = ''
+  for v in p.variants
+    if v.featured_media.id == media.id
+      for opt in p.options_with_values
+        if opt.name == 'Color' or opt.name == 'Colour'
+          assign color = v.options[forloop.index0]
+        endif
+      endfor
+      break
+    endif
+  endfor
+  assign t = p.title
+  assign alt = ''
+  if t contains 'Stacked CHAOS Oversized'
+    assign alt = "Woman wearing the Stacked CHAOS Oversized Tee, a women's graphic tee"
+  elsif t contains 'Stacked CHAOS Fitted'
+    assign alt = 'Woman wearing the Stacked CHAOS Fitted Tee'
+  elsif t contains 'Embroidered CHAOS Tee'
+    assign alt = 'Embroidered CHAOS logo tee for women'
+  elsif t contains 'Embroidered CHAOS Hoodie'
+    assign alt = 'Embroidered CHAOS hoodie for women'
+  elsif t contains 'Looks Good on Her Hoodie'
+    assign alt = "Women's CHAOS hoodie from the matching sweatsuit set"
+  elsif t contains 'Looks Good on Her Sweatpants'
+    assign alt = "Women's CHAOS sweatpants from the matching sweatsuit set"
+  elsif t contains 'Boss by Day'
+    assign alt = 'Boss by Day, Detective by Night true crime tee for women'
+  elsif t contains 'Hot Flash'
+    assign alt = 'Hot Flash Cold Case tee, a menopause and true crime shirt for women'
+  elsif t contains 'Thermostat'
+    assign alt = 'My Thermostat Has Trust Issues hot flash tee for women'
+  elsif t contains 'Dinks'
+    assign alt = 'Here for the Dinks and the Drama pickleball tee for women'
+  elsif t contains 'Gossip'
+    assign alt = 'I Came for the Pickleball, I Stayed for the Gossip tee for women'
+  elsif t contains 'Out of the Kitchen'
+    assign alt = 'Real Women Stay Out of the Kitchen pickleball tee for women'
+  elsif t contains 'Side Quest'
+    assign alt = 'Busy. Just Not With the Thing. Side Quest tee for women'
+  elsif t contains 'Gift Card'
+    assign alt = 'CHAOS digital gift card'
+  else
+    assign alt = t
+  endif
+  if color != ''
+    unless t contains 'Gift Card'
+      assign alt = alt | append: ' in ' | append: color
+    endunless
+  endif
+  echo alt
+  endif
+-%}
