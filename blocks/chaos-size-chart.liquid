@@ -52,9 +52,12 @@
   </div>
   <p class="chaos-size-chart__note">Measured flat. Chest width is armpit to armpit. Allow about ½ to 1½ inches either way.</p>
 </div>
+{%- else -%}
+<span class="chaos-size-chart--none" hidden></span>
 {%- endif -%}
 
 {% stylesheet %}
+  details:has(.chaos-size-chart--none), accordion-custom:has(.chaos-size-chart--none) { display: none; }
   .chaos-size-chart p { margin: 0 0 10px; }
   .chaos-size-chart__scroll { overflow-x: auto; }
   .chaos-size-chart table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
