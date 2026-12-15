@@ -16,7 +16,36 @@
     assign file = 'chaos-contact-photo.webp'
   endif
 -%}
-{%- if file != blank -%}
+{%- liquid
+  assign clean_header = false
+  if template.name == 'collection' and lettering != blank and collection.products_count > 0
+    assign clean_header = true
+  endif
+-%}
+{%- if clean_header -%}
+  {%- liquid
+    assign desc = collection.description | strip_html | strip | replace: '  ', ' '
+    assign parts = desc | split: '. '
+    assign short = parts[0]
+    if parts.size > 1
+      assign short = short | append: '. ' | append: parts[1]
+    endif
+    assign last_char = short | slice: -1
+    unless last_char == '.' or last_char == '!' or last_char == '?'
+      assign short = short | append: '.'
+    endunless
+  -%}
+  <section class="chaos-band">
+    <p class="chaos-band__eyebrow">The collection</p>
+    <h1 class="chaos-band__title">
+      <img class="chaos-band__lettering" src="{{ lettering | asset_url }}" alt="{{ collection.title | escape }}" width="1400" height="436">
+    </h1>
+    {%- if desc != blank -%}<p class="chaos-band__text">{{ short }}</p>{%- endif -%}
+  </section>
+  <style>
+    .shopify-section:has(.chaos-band) + .shopify-section { display: none; }
+  </style>
+{%- elsif file != blank -%}
   <section class="chaos-photo-banner{% if lettering != blank %} chaos-photo-banner--lettered{% endif %}">
     <img src="{{ file | asset_url }}" alt="{{ collection.title | default: page.title | escape }}" width="1536" height="1024" fetchpriority="high">
     {%- if lettering != blank -%}
@@ -50,7 +79,15 @@
     display: inline-block; padding: 14px 32px; border-radius: 999px; background: #333330; color: #f1ede5;
     font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none;
   }
+  .chaos-band { background: #f4e8e4; text-align: center; padding: 44px 24px 40px; }
+  .chaos-band__eyebrow { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: #a8615f; }
+  .chaos-band__title { margin: 0; line-height: 0; }
+  .chaos-band__lettering { display: inline-block; width: min(80vw, 560px); height: auto; filter: drop-shadow(0 10px 14px rgba(120, 60, 58, 0.2)); }
+  .chaos-band__text { max-width: 30em; margin: 20px auto 0; font-size: 16px; line-height: 1.55; color: #333330; }
   @media (max-width: 749px) {
+    .chaos-band { padding: 32px 20px 28px; }
+    .chaos-band__lettering { width: 86vw; }
+    .chaos-band__text { font-size: 15px; max-width: 24em; }
     .chaos-photo-banner { padding: 0; margin-top: 0; }
     .chaos-photo-banner img.chaos-photo-banner__lettering { margin-top: -28px; width: 86vw; }
   }
