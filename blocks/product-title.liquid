@@ -11,6 +11,13 @@
   >
     {% render 'text', fallback_text: product_title, block: block %}
   </a>
+  {%- comment -%} CHAOS: fit label so the two stacked tees read differently at a glance. {%- endcomment -%}
+  {%- if closest.product.title contains 'Fitted' -%}
+    <p class="chaos-fit-label">Slim fit</p>
+  {%- elsif closest.product.title contains 'Oversized' -%}
+    <p class="chaos-fit-label">Oversized fit</p>
+  {%- endif -%}
+  <style>.chaos-fit-label{margin:2px 0 0;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.65;}</style>
 {% endif %}
 
 {% schema %}

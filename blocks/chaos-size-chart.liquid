@@ -21,12 +21,12 @@
 <div class="chaos-size-chart" {{ block.shopify_attributes }}>
   {%- case kind -%}
     {%- when 'fitted' -%}
-      <p>Slim, fitted women's cut. Take your usual size, or size up for a little more room.</p>
+      <p>Slim, fitted women's cut. Take your usual size, or size up for a little more room. Prefer it roomier? <a href="/products/chaos-looks-good-on-her™-tee-womens-garment-dyed-graphic-t-shirt">Shop the Stacked CHAOS Oversized Tee</a>.</p>
       {%- assign sizes = 'S,M,L,XL,2XL' | split: ',' -%}
       {%- assign r1n = 'Chest width' -%}{%- assign r1 = '16,16¾,17¾,18¾,19¾' | split: ',' -%}
       {%- assign r2n = 'Length' -%}{%- assign r2 = '26¼,26¾,27¼,28,28½' | split: ',' -%}
     {%- when 'tee' -%}
-      <p>Relaxed, oversized unisex fit. Take your usual size for an easy drape and tuck or knot the front, or size down for a closer fit.</p>
+      <p>Relaxed, oversized unisex fit. Take your usual size for an easy drape and tuck or knot the front, or size down for a closer fit.{% if p.title contains 'Stacked' %} Want a slimmer cut? <a href="/products/chaos-looks-good-on-her™-fitted-tee-womens-slim-fit-graphic-t-shirt">Shop the Stacked CHAOS Fitted Tee</a>.{% endif %}</p>
       {%- assign sizes = 'S,M,L,XL,2XL,3XL,4XL' | split: ',' -%}
       {%- assign r1n = 'Chest width' -%}{%- assign r1 = '18¼,20¼,22,24,26,27¾,29¾' | split: ',' -%}
       {%- assign r2n = 'Length' -%}{%- assign r2 = '26¾,28,29½,30¾,31¾,32½,33½' | split: ',' -%}
@@ -41,12 +41,20 @@
       {%- assign r1n = 'Half waist' -%}{%- assign r1 = '13¾,14¾,15¾,16¾,17¾,18¾' | split: ',' -%}
       {%- assign r2n = 'Full length' -%}{%- assign r2 = '41¾,42¼,42½,43,43¼,43¾' | split: ',' -%}
   {%- endcase -%}
+  {%- liquid
+    assign offered = ''
+    for opt in p.options_with_values
+      if opt.name == 'Size'
+        assign offered = opt.values | join: '|' | prepend: '|' | append: '|'
+      endif
+    endfor
+  -%}
   <div class="chaos-size-chart__scroll">
     <table>
-      <thead><tr><th>Inches</th>{%- for s in sizes -%}<th>{{ s }}</th>{%- endfor -%}</tr></thead>
+      <thead><tr><th>Inches</th>{%- for s in sizes -%}{%- assign key = '|' | append: s | append: '|' -%}{%- if offered == '' or offered contains key -%}<th>{{ s }}</th>{%- endif -%}{%- endfor -%}</tr></thead>
       <tbody>
-        <tr><th>{{ r1n }}</th>{%- for v in r1 -%}<td>{{ v }}</td>{%- endfor -%}</tr>
-        <tr><th>{{ r2n }}</th>{%- for v in r2 -%}<td>{{ v }}</td>{%- endfor -%}</tr>
+        <tr><th>{{ r1n }}</th>{%- for v in r1 -%}{%- assign key = '|' | append: sizes[forloop.index0] | append: '|' -%}{%- if offered == '' or offered contains key -%}<td>{{ v }}</td>{%- endif -%}{%- endfor -%}</tr>
+        <tr><th>{{ r2n }}</th>{%- for v in r2 -%}{%- assign key = '|' | append: sizes[forloop.index0] | append: '|' -%}{%- if offered == '' or offered contains key -%}<td>{{ v }}</td>{%- endif -%}{%- endfor -%}</tr>
       </tbody>
     </table>
   </div>
