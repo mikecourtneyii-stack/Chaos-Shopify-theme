@@ -22,7 +22,7 @@
     assign fabric = 'Soft, slim-fit cotton'
   elsif p.title contains 'Hoodie' or p.title contains 'Sweatpants'
     assign fabric = 'Cozy heavyweight fleece'
-  elsif title_down contains 'garment-dyed' or title_down contains 'oversized'
+  elsif title_down contains 'garment-dyed' or title_down contains 'oversized' or p.title contains 'Tee'
     assign fabric = 'Garment-dyed heavyweight cotton · Relaxed fit'
   endif
 -%}
