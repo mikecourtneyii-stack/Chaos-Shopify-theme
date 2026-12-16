@@ -154,6 +154,11 @@
     assign chaos_back = '' | split: ','
     for media in sorted_media offset: 1
       assign chaos_one = sorted_media | where: 'id', media.id
+      assign chaos_alt_check = media.alt | downcase
+      if chaos_alt_check contains 'retired'
+        # photos retired for accuracy (alt text "retired-photo"): kept in Shopify, never shown
+        continue
+      endif
       if media.aspect_ratio < 0.6
         # tall Printify flat drawings (e.g. sweatpants 972x2048): never shown
         continue
