@@ -149,6 +149,11 @@
           capture slides
             for media in media_list_to_show
               assign hidden = false
+              # CHAOS: photos retired for accuracy (alt contains "retired") never show on cards
+              assign chaos_alt_check = media.alt | downcase
+              if forloop.first == false and chaos_alt_check contains 'retired'
+                continue
+              endif
               assign attributes = ''
               if variant_images contains media.src
                 assign attributes = 'variant-image'
