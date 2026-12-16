@@ -35,6 +35,7 @@
   {%- if fabric != '' -%}
     <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
   {%- endif -%}
+  <span class="chaos-garment-badge__photo-note">Photos are styled to show fit and feel. Your piece is printed to order, so color and placement may vary slightly.</span>
 </div>
 {%- endunless -%}
 
@@ -56,6 +57,14 @@
   .chaos-garment-badge__note,
   .chaos-garment-badge__fabric {
     opacity: 0.75;
+  }
+  .chaos-garment-badge__photo-note {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.75rem;
+    font-style: italic;
+    opacity: 0.6;
+    line-height: 1.4;
   }
 {% endstylesheet %}
 
