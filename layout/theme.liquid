@@ -158,5 +158,30 @@
     {% if settings.quick_add or settings.mobile_quick_add %}
       {% render 'quick-add-modal' %}
     {% endif %}
+    {%- comment -%} CHAOS: Pinterest pin artwork, offscreen so "Save from URL" on the product page can pick it {%- endcomment -%}
+    {%- if template.name == 'product' -%}
+      {%- liquid
+        assign chaos_pin = ''
+        case product.id
+          when 15570600886463
+            assign chaos_pin = 'pin-1.jpg'
+          when 15574839820479
+            assign chaos_pin = 'pin-2.jpg'
+          when 15574840180927
+            assign chaos_pin = 'pin-3.jpg'
+          when 15574839656639
+            assign chaos_pin = 'pin-4.jpg'
+          when 15574329983167
+            assign chaos_pin = 'pin-5.jpg'
+          when 15574839263423
+            assign chaos_pin = 'pin-6.jpg'
+          when 15574723166399
+            assign chaos_pin = 'pin-7.jpg'
+        endcase
+      -%}
+      {%- if chaos_pin != blank -%}
+        <img src="{{ chaos_pin | asset_url }}" width="1000" height="1500" alt="{{ product.title | escape }}" loading="lazy" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1000px;height:1500px;">
+      {%- endif -%}
+    {%- endif -%}
   </body>
 </html>
