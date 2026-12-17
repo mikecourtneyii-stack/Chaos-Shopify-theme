@@ -210,7 +210,7 @@
         "c1": { "type": "collection", "settings": { "collection": "signature-chaos" } },
         "c5": { "type": "collection", "settings": { "collection": "chaos-in-motion" } },
         "c2": { "type": "collection", "settings": { "collection": "out-of-the-kitchen-club" } },
-        "c6": { "type": "link", "settings": { "title": "Shop the rest of the collections", "url": "/collections", "cta": "Shop now", "asset": "chaos-card-personal-summer.webp" } }
+        "c6": { "type": "link", "settings": { "title": "Shop the rest of the collections", "url": "/collections", "cta": "Shop now", "asset": "chaos-card-flour-and-disorder.webp" } }
       },
       "block_order": ["c1", "c5", "c2", "c6"],
       "settings": {
