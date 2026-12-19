@@ -85,7 +85,7 @@
                 </li>
               {%- endif -%}
             {%- endcapture -%}
-            {%- if chaos_look_first == 0 %}{{ chaos_look_tile }}{% endif -%}
+            {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
             <li
               id="{{ section.id }}-{{ product.id }}"
               class="product-grid__item product-grid__item--{{ forloop.index0 }}"
@@ -102,7 +102,7 @@
                 product_view_context: 'collection'
               %}
             </li>
-            {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
+            {%- if chaos_look_first == 0 %}{{ chaos_look_tile }}{% endif -%}
           {% endfor %}
         {% endcapture %}
 
