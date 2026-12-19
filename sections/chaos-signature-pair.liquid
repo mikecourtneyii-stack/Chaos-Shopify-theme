@@ -27,11 +27,11 @@
         endif
       -%}
       <div class="chaos-pair__item" data-side="front" {{ block.shopify_attributes }}>
-        <a class="chaos-pair__media" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+        <a class="chaos-pair__media{% if back and front %} chaos-pair__media--paired{% endif %}" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
           {%- if front -%}
             {{ front.preview_image | image_url: width: 1100 | image_tag: class: 'chaos-pair__img chaos-pair__img--front', loading: 'eager', sizes: '(min-width: 750px) 40vw, 92vw', alt: '' }}
           {%- endif -%}
-          {%- if back -%}
+          {%- if back and front -%}
             {{ back.preview_image | image_url: width: 1100 | image_tag: class: 'chaos-pair__img chaos-pair__img--back', loading: 'lazy', sizes: '(min-width: 750px) 40vw, 92vw', alt: '' }}
           {%- endif -%}
         </a>
@@ -40,7 +40,7 @@
             <a class="chaos-pair__title" href="{{ p.url }}">{{ block.settings.title | default: p.title }}</a>
             <p class="chaos-pair__meta">{{ block.settings.fit }}{% if block.settings.fit != blank %} · {% endif %}{% if p.price_varies %}From {% endif %}{{ p.price_min | money_without_trailing_zeros }}</p>
           </div>
-          {%- if back -%}
+          {%- if back and front -%}
             <div class="chaos-pair__toggle" role="group" aria-label="View side">
               <button type="button" aria-pressed="true" data-show="front">Front</button>
               <button type="button" aria-pressed="false" data-show="back">Back</button>
@@ -84,8 +84,8 @@
   .chaos-pair__item[data-side='back'] .chaos-pair__img--back { opacity: 1; }
   .chaos-pair__item[data-side='back'] .chaos-pair__img--front { opacity: 0; }
   @media (hover: hover) {
-    .chaos-pair__media:hover .chaos-pair__img--back { opacity: 1; }
-    .chaos-pair__media:hover .chaos-pair__img--front { opacity: 0; }
+    .chaos-pair__media--paired:hover .chaos-pair__img--back { opacity: 1; }
+    .chaos-pair__media--paired:hover .chaos-pair__img--front { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .chaos-pair__img { transition: none; } }
   .chaos-pair__info { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 2px 0; }
