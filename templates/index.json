@@ -12,6 +12,8 @@
     "chaos_hero": {
       "type": "chaos-hero",
       "settings": {
+        "photo_asset": "chaos-campaign-porch.webp",
+        "photo_asset_mobile": "chaos-campaign-porch-mobile.webp",
         "eyebrow": "For the woman holding it all together",
         "tagline": "Life's a mess. Dress accordingly.",
         "button_label": "Shop the collection",
@@ -228,6 +230,7 @@
     },
     "chaos_campaign": {
       "type": "chaos-campaign",
+      "disabled": true,
       "settings": {
         "image_asset": "chaos-campaign-porch.webp",
         "alt": "Three friends talking over coffee on a sunny porch",
