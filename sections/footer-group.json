@@ -144,9 +144,9 @@
             "menu": "footer",
             "heading": "Help",
             "menu_spacing": 12,
-            "show_as_accordion": false,
+            "show_as_accordion": true,
             "accordion_icon": "plus",
-            "accordion_dividers": false,
+            "accordion_dividers": true,
             "heading_preset": "paragraph",
             "link_preset": "paragraph",
             "padding-block-start": 0,
@@ -161,9 +161,9 @@
             "menu": "footer-shop",
             "heading": "Shop",
             "menu_spacing": 12,
-            "show_as_accordion": false,
+            "show_as_accordion": true,
             "accordion_icon": "plus",
-            "accordion_dividers": false,
+            "accordion_dividers": true,
             "heading_preset": "paragraph",
             "link_preset": "paragraph",
             "padding-block-start": 0,
@@ -175,8 +175,8 @@
       },
       "block_order": [
         "group_wErUQf",
-        "menu_footer",
-        "menu_main"
+        "menu_main",
+        "menu_footer"
       ],
       "name": "t:names.footer",
       "settings": {
