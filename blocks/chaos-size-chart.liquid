@@ -7,6 +7,14 @@
   assign kind = ''
   if p.gift_card?
     assign kind = ''
+  elsif p.title contains 'Leggings'
+    assign kind = 'leggings'
+  elsif p.title contains 'Racerback Bra'
+    assign kind = 'racer'
+  elsif p.title contains 'Bra'
+    assign kind = 'bra'
+  elsif p.title contains 'Crop Tank'
+    assign kind = 'tank'
   elsif p.title contains 'Fitted'
     assign kind = 'fitted'
   elsif p.title contains 'Hoodie'
@@ -20,6 +28,26 @@
 {%- if kind != '' -%}
 <div class="chaos-size-chart" {{ block.shopify_attributes }}>
   {%- case kind -%}
+    {%- when 'leggings' -%}
+      <p>High-rise, second-skin fit with lots of stretch. Take your usual size. Measurements are the garment laid flat, before stretch.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Waist (garment)' -%}{%- assign r1 = '20¾,22¾,24¾,26¾,28¾,30¾' | split: ',' -%}
+      {%- assign r2n = 'Inseam' -%}{%- assign r2 = '24,24½,24¾,25¼,25½,26' | split: ',' -%}
+    {%- when 'bra' -%}
+      <p>Snug, medium-support fit with removable pads. Take your usual size. Measurements are the garment laid flat, before stretch.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Chest (garment)' -%}{%- assign r1 = '25½,27½,29½,31½,33½,35½' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '8,8¼,8¾,9,9½,9¾' | split: ',' -%}
+    {%- when 'racer' -%}
+      <p>Fitted racerback for low to medium impact, with removable cups. Take your usual size.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '12¾,13¾,14¾,15¾,16¾,17¾' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '11¼,11½,11½,11¾,12,12¼' | split: ',' -%}
+    {%- when 'tank' -%}
+      <p>Fitted, cropped rib knit that stretches to fit. Take your usual size, or size up for a looser crop.</p>
+      {%- assign sizes = 'XS,S,M,L,XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '12¾,13¾,14¾,15¾,16¾' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '17¼,17½,18,18¼,18¾' | split: ',' -%}
     {%- when 'fitted' -%}
       <p>Slim, fitted women's cut. Take your usual size, or size up for a little more room. Prefer it roomier? <a href="/products/chaos-looks-good-on-her™-tee-womens-garment-dyed-graphic-t-shirt">Shop the Stacked CHAOS Oversized Tee</a>.</p>
       {%- assign sizes = 'S,M,L,XL,2XL' | split: ',' -%}
@@ -58,7 +86,11 @@
       </tbody>
     </table>
   </div>
+  {%- if kind == 'leggings' or kind == 'bra' -%}
+  <p class="chaos-size-chart__note">Garment measured flat, unstretched, all the way around. Allow about 1½ inches either way.</p>
+  {%- else -%}
   <p class="chaos-size-chart__note">Measured flat. Chest width is armpit to armpit. Allow about ½ to 1½ inches either way.</p>
+  {%- endif -%}
 </div>
 {%- else -%}
 <span class="chaos-size-chart--none" hidden></span>
