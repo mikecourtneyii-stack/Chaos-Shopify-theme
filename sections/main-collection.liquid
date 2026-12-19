@@ -62,6 +62,7 @@
           {% for product in collection.products %}
             {%- liquid
               # CHAOS lookbook: pair each item's model photo with its flat card, alternating sides
+              assign chaos_look_first = forloop.index0 | modulo: 2
               assign chaos_look = null
               unless product.gift_card?
                 for chaos_lm in product.media
@@ -74,7 +75,6 @@
                   endif
                 endfor
               endunless
-              assign chaos_look_first = forloop.index0 | modulo: 2
             -%}
             {%- capture chaos_look_tile -%}
               {%- if chaos_look -%}
@@ -85,7 +85,7 @@
                 </li>
               {%- endif -%}
             {%- endcapture -%}
-            {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
+            {%- if chaos_look_first == 0 %}{{ chaos_look_tile }}{% endif -%}
             <li
               id="{{ section.id }}-{{ product.id }}"
               class="product-grid__item product-grid__item--{{ forloop.index0 }}"
@@ -102,7 +102,7 @@
                 product_view_context: 'collection'
               %}
             </li>
-            {%- if chaos_look_first == 0 %}{{ chaos_look_tile }}{% endif -%}
+            {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
           {% endfor %}
         {% endcapture %}
 
