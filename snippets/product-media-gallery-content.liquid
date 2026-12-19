@@ -199,7 +199,13 @@
       assign chaos_square = chaos_square | slice: 0, chaos_square_max
     endif
     # CHAOS: a mockup whose alt text says "back" always shows, so shoppers see the back print.
-    assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
+    assign chaos_head_alt = chaos_head.first.alt | downcase
+    if chaos_head_alt contains 'laid flat'
+      # CHAOS: gallery leads with the front flat, so the back flat and model photos come before the video
+      assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_video | concat: chaos_back | concat: chaos_square | slice: 0, 6
+    else
+      assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
+    endif
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
