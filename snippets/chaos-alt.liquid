@@ -7,8 +7,10 @@
 {%- enddoc -%}
 {%- liquid
   assign p = product | default: closest.product
-  if media.alt != blank or p == blank
-    echo media.alt
+  # card-front / card-back / retired-* are internal markers (card-gallery, gallery sorting); never shown in public alt text
+  assign clean_alt = media.alt | remove: ', card-front' | remove: ', card-back' | remove: ', retired-from-gallery' | remove: 'card-front' | remove: 'card-back' | remove: 'retired-from-gallery' | remove: 'retired-photo' | strip
+  if clean_alt != blank or p == blank
+    echo clean_alt
   else
   assign color = ''
   for v in p.variants
