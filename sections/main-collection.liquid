@@ -60,6 +60,32 @@
       {% paginate collection.products by products_per_page %}
         {% capture children %}
           {% for product in collection.products %}
+            {%- liquid
+              # CHAOS lookbook: pair each item's model photo with its flat card, alternating sides
+              assign chaos_look = null
+              unless product.gift_card?
+                for chaos_lm in product.media
+                  assign chaos_lm_alt = chaos_lm.alt | downcase
+                  if chaos_lm.media_type == 'image' and chaos_lm.preview_image.aspect_ratio < 0.95 and chaos_lm.preview_image.aspect_ratio > 0.6
+                    unless chaos_lm_alt contains 'card-' or chaos_lm_alt contains 'retired' or chaos_lm_alt contains 'laid flat' or chaos_lm_alt contains 'back and front'
+                      assign chaos_look = chaos_lm
+                      break
+                    endunless
+                  endif
+                endfor
+              endunless
+              assign chaos_look_first = forloop.index0 | modulo: 2
+            -%}
+            {%- capture chaos_look_tile -%}
+              {%- if chaos_look -%}
+                <li class="product-grid__item chaos-look-tile" aria-hidden="true">
+                  <a href="{{ product.url }}" tabindex="-1" class="chaos-look-tile__link">
+                    {{ chaos_look.preview_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 25vw, 50vw', widths: '400, 600, 900', alt: '', class: 'chaos-look-tile__img' }}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endcapture -%}
+            {%- if chaos_look_first == 0 %}{{ chaos_look_tile }}{% endif -%}
             <li
               id="{{ section.id }}-{{ product.id }}"
               class="product-grid__item product-grid__item--{{ forloop.index0 }}"
@@ -76,6 +102,7 @@
                 product_view_context: 'collection'
               %}
             </li>
+            {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
           {% endfor %}
         {% endcapture %}
 
@@ -90,6 +117,16 @@
     </div>
   </results-list>
 </collection-component>
+
+<style>
+  .chaos-look-tile { overflow: hidden; border-radius: var(--product-corner-radius, 0); }
+  .chaos-look-tile__link { display: block; height: 100%; }
+  .chaos-look-tile__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  @media screen and (min-width: 750px) {
+    .product-grid:has(.chaos-look-tile):not([product-grid-view='zoom-out']) { grid-template-columns: repeat(4, 1fr); }
+  }
+  [product-grid-view='zoom-out'] .chaos-look-tile { display: none; }
+</style>
 
 {% schema %}
 {
