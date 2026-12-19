@@ -1,0 +1,138 @@
+{%- comment -%}
+  CHAOS: "Two signatures" homepage pair. Two products side by side, front flat first
+  (media alt "card-front"), back flat (alt "card-back") on hover (desktop) or via the Back button (all devices).
+{%- endcomment -%}
+<section class="chaos-pair" aria-labelledby="ChaosPair-{{ section.id }}">
+  <div class="chaos-pair__head">
+    {%- if section.settings.eyebrow != blank -%}<p class="chaos-eyebrow">{{ section.settings.eyebrow }}</p>{%- endif -%}
+    <h2 class="chaos-h2" id="ChaosPair-{{ section.id }}">{{ section.settings.heading }}</h2>
+  </div>
+  <div class="chaos-pair__grid">
+    {%- for block in section.blocks -%}
+      {%- assign p = block.settings.product -%}
+      {%- if p == blank -%}{%- continue -%}{%- endif -%}
+      {%- liquid
+        assign front = null
+        assign back = null
+        for m in p.media
+          assign a = m.alt | downcase
+          if front == null and a contains 'card-front'
+            assign front = m
+          elsif back == null and a contains 'card-back'
+            assign back = m
+          endif
+        endfor
+        if front == null
+          assign front = p.featured_media
+        endif
+      -%}
+      <div class="chaos-pair__item" data-side="front" {{ block.shopify_attributes }}>
+        <a class="chaos-pair__media" href="{{ p.url }}" aria-label="{{ p.title | escape }}">
+          {%- if front -%}
+            {{ front.preview_image | image_url: width: 1100 | image_tag: class: 'chaos-pair__img chaos-pair__img--front', loading: 'eager', sizes: '(min-width: 750px) 40vw, 92vw', alt: '' }}
+          {%- endif -%}
+          {%- if back -%}
+            {{ back.preview_image | image_url: width: 1100 | image_tag: class: 'chaos-pair__img chaos-pair__img--back', loading: 'lazy', sizes: '(min-width: 750px) 40vw, 92vw', alt: '' }}
+          {%- endif -%}
+        </a>
+        <div class="chaos-pair__info">
+          <div>
+            <a class="chaos-pair__title" href="{{ p.url }}">{{ block.settings.title | default: p.title }}</a>
+            <p class="chaos-pair__meta">{{ block.settings.fit }}{% if block.settings.fit != blank %} · {% endif %}{% if p.price_varies %}From {% endif %}{{ p.price_min | money_without_trailing_zeros }}</p>
+          </div>
+          {%- if back -%}
+            <div class="chaos-pair__toggle" role="group" aria-label="View side">
+              <button type="button" aria-pressed="true" data-show="front">Front</button>
+              <button type="button" aria-pressed="false" data-show="back">Back</button>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+  {%- if section.settings.button_label != blank -%}
+    <div class="chaos-pair__cta">
+      <a class="chaos-pair__btn" href="{{ section.settings.button_link | default: '/collections/all' }}">{{ section.settings.button_label }}</a>
+    </div>
+  {%- endif -%}
+</section>
+
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    root.querySelectorAll('.chaos-pair__toggle button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var item = b.closest('.chaos-pair__item');
+        item.dataset.side = b.dataset.show;
+        item.querySelectorAll('.chaos-pair__toggle button').forEach(function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .chaos-pair { background: #faf6f2; padding: 88px 24px 72px; }
+  .chaos-pair__head { text-align: center; margin: 0 auto 40px; }
+  .chaos-pair__grid { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .chaos-pair__media {
+    position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #eee5df;
+  }
+  .chaos-pair__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.45s ease; }
+  .chaos-pair__img--back { opacity: 0; }
+  .chaos-pair__item[data-side='back'] .chaos-pair__img--back { opacity: 1; }
+  .chaos-pair__item[data-side='back'] .chaos-pair__img--front { opacity: 0; }
+  @media (hover: hover) {
+    .chaos-pair__media:hover .chaos-pair__img--back { opacity: 1; }
+    .chaos-pair__media:hover .chaos-pair__img--front { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .chaos-pair__img { transition: none; } }
+  .chaos-pair__info { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 2px 0; }
+  .chaos-pair__title { font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #333330; text-decoration: none; }
+  .chaos-pair__meta { margin: 6px 0 0; font-size: 13px; color: #6f6a64; letter-spacing: 0.04em; }
+  .chaos-pair__toggle { display: flex; gap: 4px; flex-shrink: 0; }
+  .chaos-pair__toggle button {
+    font: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #333330;
+    background: transparent; border: 1px solid #d8ccc4; padding: 7px 10px; cursor: pointer; min-height: 32px;
+  }
+  .chaos-pair__toggle button[aria-pressed='true'] { background: #333330; border-color: #333330; color: #faf6f2; }
+  .chaos-pair__toggle button:focus-visible, .chaos-pair__media:focus-visible, .chaos-pair__btn:focus-visible { outline: 2px solid #a8615f; outline-offset: 3px; }
+  .chaos-pair__cta { text-align: center; margin-top: 40px; }
+  .chaos-pair__btn {
+    display: inline-block; padding: 15px 34px; background: #333330; color: #faf6f2; text-decoration: none;
+    font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase;
+  }
+  @media (max-width: 749px) {
+    .chaos-pair { padding: 56px 16px 48px; }
+    .chaos-pair__grid { gap: 12px; }
+    .chaos-pair__info { flex-direction: column; gap: 10px; }
+    .chaos-pair__title { font-size: 12px; letter-spacing: 0.14em; }
+    .chaos-pair__meta { font-size: 12px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "CHAOS signature pair",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Signature CHAOS" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Start with the signature" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Signature CHAOS" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "blocks": [
+    {
+      "type": "product",
+      "name": "Product",
+      "limit": 2,
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "title", "label": "Short title" },
+        { "type": "text", "id": "fit", "label": "Fit label" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "CHAOS signature pair" }]
+}
+{% endschema %}

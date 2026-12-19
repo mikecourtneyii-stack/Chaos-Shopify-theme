@@ -209,12 +209,40 @@
     "chaos_collections": {
       "type": "chaos-collections",
       "blocks": {
-        "c1": { "type": "collection", "settings": { "collection": "signature-chaos" } },
-        "c5": { "type": "collection", "settings": { "collection": "chaos-in-motion" } },
-        "c2": { "type": "collection", "settings": { "collection": "out-of-the-kitchen-club" } },
-        "c6": { "type": "link", "settings": { "title": "Shop the rest of the collections", "url": "/collections", "cta": "Shop now", "asset": "chaos-card-flour-and-disorder.webp" } }
+        "c1": {
+          "type": "collection",
+          "settings": {
+            "collection": "signature-chaos"
+          }
+        },
+        "c5": {
+          "type": "collection",
+          "settings": {
+            "collection": "chaos-in-motion"
+          }
+        },
+        "c2": {
+          "type": "collection",
+          "settings": {
+            "collection": "out-of-the-kitchen-club"
+          }
+        },
+        "c6": {
+          "type": "link",
+          "settings": {
+            "title": "Shop the rest of the collections",
+            "url": "/collections",
+            "cta": "Shop now",
+            "asset": "chaos-card-flour-and-disorder.webp"
+          }
+        }
       },
-      "block_order": ["c1", "c5", "c2", "c6"],
+      "block_order": [
+        "c1",
+        "c5",
+        "c2",
+        "c6"
+      ],
       "settings": {
         "eyebrow": "The collections",
         "heading": "Shop the chaos"
@@ -248,10 +276,42 @@
     "chaos_signup": {
       "type": "chaos-signup",
       "settings": {}
+    },
+    "chaos_signature_pair": {
+      "type": "chaos-signature-pair",
+      "blocks": {
+        "pair_a": {
+          "type": "product",
+          "settings": {
+            "product": "chaos-looks-good-on-her™-tee-womens-garment-dyed-graphic-t-shirt",
+            "title": "Stacked CHAOS",
+            "fit": "Oversized"
+          }
+        },
+        "pair_b": {
+          "type": "product",
+          "settings": {
+            "product": "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt",
+            "title": "Embroidered CHAOS",
+            "fit": "Relaxed"
+          }
+        }
+      },
+      "block_order": [
+        "pair_a",
+        "pair_b"
+      ],
+      "settings": {
+        "eyebrow": "Signature CHAOS",
+        "heading": "Start with the signature",
+        "button_label": "Shop Signature CHAOS",
+        "button_link": "shopify://collections/signature-chaos"
+      }
     }
   },
   "order": [
     "chaos_hero",
+    "chaos_signature_pair",
     "chaos_campaign",
     "product_list_fa6P9H",
     "chaos_collections",
