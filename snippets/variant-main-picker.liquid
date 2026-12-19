@@ -112,7 +112,12 @@
                 <span class="chaos-color-option__value">: {{ product_option.selected_value }}</span>
               {%- endif %}
               {%- if chaos_opt_name == 'size' -%}
+                {%- assign chaos_pt = product.title -%}
+                {%- if chaos_pt contains 'Fitted' or chaos_pt contains 'Hoodie' or chaos_pt contains 'Sweatpants' or chaos_pt contains 'Tee' -%}
                 <a href="#" class="chaos-size-guide-link" onclick="var c=document.querySelector('.chaos-size-chart');if(c){var d=c.closest('details');if(d){d.open=true;}(d||c).scrollIntoView({behavior:'smooth',block:'start'});}return false;">Size guide</a>
+                {%- else -%}
+                <a href="/pages/contact" class="chaos-size-guide-link">Ask about sizing</a>
+                {%- endif -%}
               {%- endif %}
             </legend>
             {%- for product_option_value in product_option.values -%}
