@@ -14,7 +14,7 @@
     "logo_height_mobile": 22,
     "type_body_font": "figtree_n4",
     "type_subheading_font": "figtree_n5",
-    "type_heading_font": "figtree_n8",
+    "type_heading_font": "figtree_n5",
     "type_accent_font": "figtree_n6",
     "type_size_paragraph": "15",
     "type_line_height_paragraph": "body-loose",
@@ -91,8 +91,8 @@
     },
     "color_palette": {
       "background": "#FFFFFF",
-      "foreground": "#2B211B",
-      "color1": "#2B211B",
+      "foreground": "#191918",
+      "color1": "#191918",
       "color2": "#F4EFE8",
       "color3": "#E6DED3"
     }

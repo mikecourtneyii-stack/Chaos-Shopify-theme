@@ -38,12 +38,12 @@
             "letter_spacing": "normal",
             "case": "none"
           },
-          "blocks": {}
+          "blocks": {},
+          "disabled": true
         }
       },
       "block_order": [
-        "announcement_BxgCk9",
-        "announcement_gift"
+        "announcement_BxgCk9"
       ],
       "name": "t:names.announcement_bar",
       "settings": {
@@ -72,7 +72,7 @@
           "type": "_header-menu",
           "static": true,
           "settings": {
-            "menu": "main-menu",
+            "menu": "relaunch-preview-nav",
             "type_font_primary_size": "0.8125rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "body",
