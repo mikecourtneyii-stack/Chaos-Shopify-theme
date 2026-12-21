@@ -274,9 +274,10 @@
   </div>
 </div>
 
-{{ section.settings.ui_font | font_face: font_display: 'swap' }}
-{%- assign ui_med = section.settings.ui_font | font_modify: 'weight', '500' -%}{{ ui_med | font_face: font_display: 'swap' }}
+{%- assign ui_med = section.settings.ui_font | font_modify: 'weight', '500' -%}
 <style>
+  {{ section.settings.ui_font | font_face: font_display: 'swap' }}
+  {{ ui_med | font_face: font_display: 'swap' }}
   @font-face{font-family:'Chaos Wordmark';src:url({{ 'unbounded-latin-var.woff2' | asset_url }}) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
   #cx3-{{ section.id }}{--ink:#171716;--paper:#F8F6F1;--rose:#BE858B;--line:#d9d2c8;--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);color:var(--ink);background:var(--paper);font-family:{{ section.settings.ui_font.family }},{{ section.settings.ui_font.fallback_families }};font-weight:400;overflow:clip}
   #cx3-{{ section.id }} .cx3-reserved{position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px;background:#D7C5B6;color:#493A32}
@@ -434,10 +435,8 @@
   /* ===== CREATIVE DIRECTION ===== */
   #cx3-{{ section.id }} .cx3-hero__media picture:empty{display:none}
   #cx3-{{ section.id }}{--espresso:#493A32;--sand:#D7C5B6;--oat:#EEE7DF;--oxblood:#612D36}
-  #cx3-{{ section.id }} .cxd-hero__img{object-position:31% 40%}
-  @media(min-width:990px){#cx3-{{ section.id }} .cxd-hero__img{object-position:50% 42%}
-    #cx3-{{ section.id }} .cx3-hero:has(.cxd-hero__img) .cx3-hero__copy{left:auto;right:7vw;align-items:flex-start}
-    #cx3-{{ section.id }} .cx3-hero:has(.cxd-hero__img) .cx3-hero__shade{background:linear-gradient(270deg,rgba(23,23,22,.30) 0%,rgba(23,23,22,.08) 38%,rgba(23,23,22,0) 60%),linear-gradient(180deg,rgba(23,23,22,.32) 0%,rgba(23,23,22,0) 18%)}}
+  #cx3-{{ section.id }} .cxd-hero__img{object-position:72% 40%}
+  @media(min-width:990px){#cx3-{{ section.id }} .cxd-hero__img{object-position:60% 30%}}
   #cx3-{{ section.id }} .cxd-img{display:block;width:100%;height:100%;object-fit:cover}
   #cx3-{{ section.id }} .cxd-mood{position:absolute;right:10px;bottom:10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(248,246,241,.78);background:rgba(23,23,22,.32);padding:3px 6px;border-radius:2px;pointer-events:none}
   #cx3-{{ section.id }} .cxd-h2{font-size:clamp(34px,8.6vw,72px);margin:10px 0 0}
@@ -719,7 +718,7 @@
   root.querySelectorAll('[data-cxd-row]').forEach(row => {
     const t = row.querySelector('[data-cxd-track]'), prev = row.querySelector('[data-cxd-prev]'), next = row.querySelector('[data-cxd-next]');
     const step = () => (t.querySelector('.cxd-row__item')?.getBoundingClientRect().width || 300) + 20;
-    const upd = () => { if (!prev) return; prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; };
+    const upd = () => { if (!prev) return; prev.parentElement.hidden = t.scrollWidth <= t.clientWidth + 4; prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; };
     prev?.addEventListener('click', () => t.scrollBy({ left: -step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
     next?.addEventListener('click', () => t.scrollBy({ left: step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
     t.addEventListener('scroll', upd, { passive: true }); upd();
