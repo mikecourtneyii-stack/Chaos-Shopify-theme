@@ -9,6 +9,10 @@
   assign p = product | default: closest.product
   # card-front / card-back / retired-* are internal markers (card-gallery, gallery sorting); never shown in public alt text
   assign clean_alt = media.alt | remove: ', card-front' | remove: ', card-back' | remove: ', retired-from-gallery' | remove: 'card-front' | remove: 'card-back' | remove: 'retired-from-gallery' | remove: 'retired-photo' | strip
+  # an alt that only repeats the full listing title says nothing about the photo: use the fallback instead
+  if p != blank and clean_alt == p.title
+    assign clean_alt = ''
+  endif
   if clean_alt != blank or p == blank
     echo clean_alt
   else
