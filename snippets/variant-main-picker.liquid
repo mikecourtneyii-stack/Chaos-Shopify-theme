@@ -320,6 +320,12 @@
     box-shadow: 0 0 0 3px var(--color-background);
     overflow: hidden;
   }
+  .variant-option .variant-option__button-label.chaos-color-swatch:has(input:checked),
+  .variant-option .variant-option__button-label.chaos-color-swatch:hover {
+    background: var(--chaos-swatch) !important; background-color: var(--chaos-swatch) !important;
+  }
+  .variant-option .chaos-color-swatch::before, .variant-option .chaos-color-swatch::after,
+  .variant-option .chaos-color-swatch .variant-option__button-label__pill { display: none !important; }
   .variant-option__button-label.chaos-color-swatch:has(input:checked) {
     box-shadow: 0 0 0 2px var(--color-background), 0 0 0 3px var(--color-foreground);
   }
