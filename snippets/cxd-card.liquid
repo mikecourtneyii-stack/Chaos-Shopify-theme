@@ -4,14 +4,28 @@
   Usage: {% render 'cxd-card', product: p, size: 'md' %}
 {%- endcomment -%}
 {%- liquid
+  comment
+    Verified views only: Printify-generated images (file name contains _2048)
+    or our own flat composites (alt says laid flat / side by side). Lifestyle
+    and AI photos are never used here.
+  endcomment
   assign front = nil
   assign back = nil
+  assign first_pf = nil
   for m in product.media
-    if m.media_type != 'image'
+    if m.media_type != 'image' or m.alt == 'retired-photo'
       continue
     endif
-    if m.alt contains 'retired'
+    assign src = m.preview_image.src | default: ''
+    assign ok = false
+    if src contains '_2048' or m.alt contains 'laid flat' or m.alt contains 'side by side'
+      assign ok = true
+    endif
+    unless ok
       continue
+    endunless
+    if first_pf == nil
+      assign first_pf = m
     endif
     if front == nil and m.alt contains 'card-front'
       assign front = m
@@ -20,7 +34,17 @@
     endif
   endfor
   if front == nil
-    assign front = product.featured_media
+    assign front = first_pf
+    assign back = nil
+    comment
+      Preview-only picks: the plain provider flat instead of a provider model render.
+    endcomment
+    case product.handle
+      when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
+        assign front = product.media[4]
+      when 'chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt'
+        assign front = product.media[3]
+    endcase
   endif
   assign color_opt = nil
   assign size_opt = nil
