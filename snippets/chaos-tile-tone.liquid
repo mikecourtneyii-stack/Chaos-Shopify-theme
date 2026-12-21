@@ -24,9 +24,14 @@
           var w = s.naturalWidth || 40, h = s.naturalHeight || 40;
           var c = document.createElement('canvas'); c.width = w; c.height = h;
           var x = c.getContext('2d'); x.drawImage(s, 0, 0, w, h);
-          /* Top corners + both side edges at mid-height (cuffs of full-length flats can reach the bottom corners). */
-          var pts = [[1, 1], [w - 2, 1], [1, h >> 1], [w - 2, h >> 1]];
-          if (pts.every(function (q) { return white(x.getImageData(q[0], q[1], 1, 1).data); })) img.classList.add('cx-white');
+          /* Both top corners must be white AND most of the 1px border must be white (a full-length flat can touch the
+             edges at the legs/cuffs; a lifestyle photo's border is almost never pure white). */
+          var d = x.getImageData(0, 0, w, h).data, n = 0, wn = 0;
+          function px(i, j) { var o = (j * w + i) * 4; n++; if (white([d[o], d[o + 1], d[o + 2]])) wn++; }
+          for (var i = 0; i < w; i++) { px(i, 1); px(i, h - 2); }
+          for (var j = 0; j < h; j++) { px(1, j); px(w - 2, j); }
+          var tl = (1 * w + 1) * 4, tr = (1 * w + w - 2) * 4;
+          if (white([d[tl], d[tl + 1], d[tl + 2]]) && white([d[tr], d[tr + 1], d[tr + 2]]) && wn / n > 0.6) img.classList.add('cx-white');
         } catch (e) {}
       };
       s.src = src.replace(/([?&])width=\d+/, '$1width=80');
