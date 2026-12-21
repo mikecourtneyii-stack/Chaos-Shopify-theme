@@ -1,0 +1,389 @@
+{%- comment -%}
+  Campaign collection page (preview only, Dec 21). Each line gets its own personality,
+  extending its homepage campaign. Mood images are theme assets for internal review only.
+  Product cards = cxd-card (verified Printify views, real variants).
+  Viewed with ?view=campaign on a collection URL.
+{%- endcomment -%}
+{%- liquid
+  assign h = collection.handle
+  assign mode = 'sig'
+  assign asset = ''
+  assign kicker = ''
+  assign heading = collection.title
+  assign text = ''
+  assign lead_h = ''
+  assign lead_c = ''
+  assign lead_title = ''
+  assign lead_note = ''
+  assign group_h = ''
+  assign group_c = ''
+  assign skip = ''
+  assign colors = ''
+  case h
+    when 'signature-chaos'
+      assign mode = 'sig'
+      assign asset = 'mood-signature.jpg'
+      assign kicker = 'Signature'
+      assign heading = 'Chaos looks good on her.'
+      assign text = 'The pieces everything else is built around. Heavy fleece, small marks, nothing loud.'
+      assign lead_h = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie,chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+      assign lead_c = 'Black,Black'
+      assign lead_title = 'The Signature Set'
+      assign lead_note = '$148 together, $166 apart. Pick each size on its own.'
+      assign skip = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
+      assign colors = 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee:Pepper|chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt:Black|chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt:Sage'
+    when 'the-fine-print'
+      assign mode = 'fp'
+      assign asset = 'mood-fineprint.jpg'
+      assign kicker = 'The Fine Print'
+      assign heading = 'Read it twice.'
+      assign text = 'One line, worn plainly. For the women who already know the punchline.'
+      assign colors = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt:Blossom|chaos-personal-summer-club-tee-my-thermostat-has-trust-issues:Ivory'
+    when 'chaos-in-motion'
+      assign mode = 'mo'
+      assign asset = 'mood-motion.jpg'
+      assign kicker = 'In Motion'
+      assign heading = 'The Coffee Edit'
+      assign text = 'The crop zip and the waistband leggings, dyed to match in four colors. Built to hold it together, just like you do.'
+      assign lead_h = 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+      assign lead_c = 'Coffee'
+      assign group_h = 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
+      assign group_c = 'Coffee'
+      assign lead_title = 'Training'
+      assign colors = 'chaos-in-motion-leggings:Black|chaos-in-motion-bra:Charcoal|chaos-in-motion-racerback-bra:Black|my-therapist-says-this-counts-crop-tank:Bone|not-late-warming-up-crop-tank:White|chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants:Savana'
+    when 'out-of-the-kitchen-club'
+      assign mode = 'club'
+      assign asset = 'mood-club.jpg'
+      assign kicker = 'Pickleball Club'
+      assign heading = 'Pickleball Club'
+      assign text = 'For the women who play hard and talk more.'
+      assign colors = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt:Blue Spruce|chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip:Ivory|chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama:White|chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt:Blossom'
+  endcase
+  assign skip = skip | append: ',' | append: lead_h | append: ',' | append: group_h
+  assign skip_list = skip | split: ','
+  assign color_pairs = colors | split: '|'
+  assign ui_med = section.settings.ui_font | font_modify: 'weight', '500'
+-%}
+<style>
+  {{ section.settings.ui_font | font_face: font_display: 'swap' }}
+  {{ ui_med | font_face: font_display: 'swap' }}
+  @font-face{font-family:'Chaos Wordmark';src:url({{ 'unbounded-latin-var.woff2' | asset_url }}) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+  #cxc-{{ section.id }}{--ink:#171716;--paper:#F8F6F1;--rose:#BE858B;--espresso:#493A32;--sand:#D7C5B6;--oat:#EEE7DF;--oxblood:#612D36;--line:#d9d2c8;--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);color:var(--ink);background:var(--paper);font-family:{{ section.settings.ui_font.family }},{{ section.settings.ui_font.fallback_families }};font-weight:400;overflow:clip;padding-bottom:72px}
+  #cxc-{{ section.id }} h1,#cxc-{{ section.id }} h2,#cxc-{{ section.id }} h3{margin:0;color:inherit;text-transform:none}
+  #cxc-{{ section.id }} .cxc-display{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.02}
+  #cxc-{{ section.id }} .cxc-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;opacity:.7}
+  #cxc-{{ section.id }} .cxc-text{font-size:16px;line-height:1.55;max-width:36ch;margin:14px 0 0;opacity:.82}
+  #cxc-{{ section.id }} .cxc-count{font-size:12px;letter-spacing:.04em;opacity:.6;margin:18px 0 0}
+  /* hero */
+  #cxc-{{ section.id }} .cxc-hero{position:relative}
+  #cxc-{{ section.id }} .cxc-hero__media{position:relative;overflow:hidden;aspect-ratio:4/5;margin:0;background:var(--sand)}
+  #cxc-{{ section.id }} .cxc-hero__media img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 40%)}
+  #cxc-{{ section.id }} .cxc-mood{position:absolute;right:10px;bottom:10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(248,246,241,.78);background:rgba(23,23,22,.32);padding:3px 6px;border-radius:2px}
+  #cxc-{{ section.id }} .cxc-hero__copy{padding:26px 20px 8px}
+  @media(min-width:990px){#cxc-{{ section.id }} .cxc-hero__media img{object-position:var(--pos-d,var(--pos))}}
+  #cxc-{{ section.id }} .cxc-hero h1{font-size:clamp(34px,10vw,64px)}
+  /* grid */
+  #cxc-{{ section.id }} .cxc-block{padding:44px 20px 0}
+  #cxc-{{ section.id }} .cxc-block__head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:20px}
+  #cxc-{{ section.id }} .cxc-block__head h2{font-size:clamp(22px,5.4vw,30px);font-weight:500;letter-spacing:-.01em}
+  #cxc-{{ section.id }} .cxc-block__note{font-size:13px;opacity:.7;margin:0}
+  #cxc-{{ section.id }} .cxc-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+  #cxc-{{ section.id }} .cxc-grid--pair{gap:12px}
+  @media(min-width:990px){
+    #cxc-{{ section.id }}{padding-bottom:120px}
+    #cxc-{{ section.id }} .cxc-block{padding:88px 6vw 0}
+    #cxc-{{ section.id }} .cxc-grid{grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:48px 20px}
+    #cxc-{{ section.id }} .cxc-grid--pair{gap:20px}
+  }
+  /* SIGNATURE: copy beside the campaign photo, quiet paper */
+  @media(min-width:990px){
+    #cxc-{{ section.id }}.cxc--sig .cxc-hero{display:grid;grid-template-columns:5fr 7fr;align-items:end;min-height:86vh}
+    #cxc-{{ section.id }}.cxc--sig .cxc-hero__copy{padding:0 4vw 10vh 6vw}
+    #cxc-{{ section.id }}.cxc--sig .cxc-hero__media{aspect-ratio:auto;height:86vh}
+    #cxc-{{ section.id }}.cxc--sig .cxc-lead{display:grid;grid-template-columns:4fr 8fr;gap:20px;align-items:start}
+    #cxc-{{ section.id }}.cxc--sig .cxc-lead .cxc-block__head{flex-direction:column;align-items:flex-start;position:sticky;top:120px}
+  }
+  /* FINE PRINT: the record-store sleeve. Dark, rose, a numbered track list */
+  #cxc-{{ section.id }}.cxc--fp{--paper:#171716;--ink:#F8F6F1;--line:rgba(248,246,241,.22);background:#171716;color:#F8F6F1}
+  #cxc-{{ section.id }}.cxc--fp .cxc-kicker{color:var(--rose);opacity:1}
+  #cxc-{{ section.id }}.cxc--fp .cxc-hero__copy{border-bottom:1px solid var(--line);padding-bottom:26px}
+  #cxc-{{ section.id }} .cxc-tracks{list-style:none;margin:20px 0 0;padding:0;font-size:13px;letter-spacing:.02em;max-width:420px}
+  #cxc-{{ section.id }} .cxc-tracks li{display:grid;grid-template-columns:32px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  #cxc-{{ section.id }} .cxc-tracks a{color:inherit;text-decoration:none}
+  #cxc-{{ section.id }} .cxc-tracks a:hover{text-decoration:underline;text-underline-offset:3px}
+  #cxc-{{ section.id }} .cxc-tracks span:first-child{color:var(--rose)}
+  #cxc-{{ section.id }}.cxc--fp .cxd-card__media{background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,#E9E1D8 70%)}
+  #cxc-{{ section.id }}.cxc--fp .cxd-qa__open,#cxc-{{ section.id }}.cxc--fp .cxd-sz{border-color:rgba(248,246,241,.28)}
+  @media(min-width:990px){
+    #cxc-{{ section.id }}.cxc--fp .cxc-hero{display:grid;grid-template-columns:6fr 6fr;min-height:88vh}
+    #cxc-{{ section.id }}.cxc--fp .cxc-hero__media{aspect-ratio:auto;height:100%}
+    #cxc-{{ section.id }}.cxc--fp .cxc-hero__copy{padding:16vh 6vw 8vh;border:0;display:flex;flex-direction:column;justify-content:flex-end}
+    #cxc-{{ section.id }}.cxc--fp .cxc-grid{--cols:2;max-width:1000px;margin:0 auto}
+  }
+  /* IN MOTION: warm tone band, sticky campaign image beside the edit */
+  #cxc-{{ section.id }}.cxc--mo{background:#F1ECE6}
+  @media(min-width:990px){
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero{display:grid;grid-template-columns:5fr 7fr;gap:0}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__media{aspect-ratio:auto;height:calc(100vh - 80px);position:sticky;top:80px;align-self:start}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side{padding:12vh 6vw 0 5vw}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__copy{padding:0}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-block{padding:56px 0 0}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-grid{--cols:2}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-grid > li:nth-child(even){margin-top:64px}
+  }
+  /* CLUB: wide court photo, copy over it, four across */
+  #cxc-{{ section.id }}.cxc--club .cxc-hero__media{aspect-ratio:4/5}
+  #cxc-{{ section.id }}.cxc--club .cxc-hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,22,0) 45%,rgba(23,23,22,.55))}
+  #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{position:absolute;left:0;right:0;bottom:0;color:#F8F6F1;padding:0 20px 34px;z-index:1}
+  #cxc-{{ section.id }}.cxc--club .cxc-grid{--cols:4}
+  @media(min-width:990px){
+    #cxc-{{ section.id }}.cxc--club .cxc-hero__media{aspect-ratio:21/9}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{padding:0 6vw 7vh}
+  }
+  /* reveals */
+  #cxc-{{ section.id }} .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
+  #cxc-{{ section.id }} .cxd-rise.is-in{opacity:1;transform:none}
+  #cxc-{{ section.id }} .cxc-hero__media img{transform:scale(1.06);transition:transform 1.6s var(--ease-out)}
+  #cxc-{{ section.id }} .cxc-hero__media.is-in img{transform:scale(1)}
+  /* CARDS v2 (shared with the direction homepage) */
+  #cxc-{{ section.id }} .cxd-card{display:flex;flex-direction:column;height:100%}
+  #cxc-{{ section.id }} .cxd-card__media{position:relative;aspect-ratio:4/5;background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,var(--oat) 70%);overflow:hidden;border-radius:2px;transition:opacity .18s var(--ease)}
+  #cxc-{{ section.id }} .cxd-card__media.is-swapping{opacity:.35}
+  #cxc-{{ section.id }} .cxd-card__link{display:block;width:100%;height:100%}
+  #cxc-{{ section.id }} .cxd-card__img{position:absolute;inset:7% 8%;width:84%;height:86%;object-fit:contain;mix-blend-mode:multiply;transform:scale(var(--k,1));transition:opacity .45s var(--ease),transform .9s var(--ease-out)}
+  #cxc-{{ section.id }} .cxd-card__img--back{opacity:0}
+  @media(hover:hover){
+    #cxc-{{ section.id }} .cxd-card__media:hover .cxd-card__img{transform:scale(calc(var(--k,1) * 1.025))}
+    #cxc-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--back{opacity:1}
+    #cxc-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--front{opacity:0}
+  }
+  #cxc-{{ section.id }} .cxd-card.is-back .cxd-card__img--back{opacity:1}
+  #cxc-{{ section.id }} .cxd-card.is-back .cxd-card__img--front{opacity:0}
+  #cxc-{{ section.id }} .cxd-card__view{display:flex;gap:14px;margin-top:10px;font-size:12px;letter-spacing:.02em}
+  #cxc-{{ section.id }} .cxd-card__view[hidden]{display:flex;visibility:hidden}
+  #cxc-{{ section.id }} .cxd-card__view button{font:inherit;background:none;border:0;padding:4px 0;color:inherit;opacity:.5;cursor:pointer;position:relative;transition:opacity .25s var(--ease)}
+  #cxc-{{ section.id }} .cxd-card__view button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out)}
+  #cxc-{{ section.id }} .cxd-card__view button[aria-pressed="true"]{opacity:1}
+  #cxc-{{ section.id }} .cxd-card__view button[aria-pressed="true"]::after{transform:scaleX(1)}
+  #cxc-{{ section.id }} .cxd-card__body{display:flex;flex-direction:column;flex:1;margin-top:8px}
+  #cxc-{{ section.id }} .cxd-card__meta{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;font-size:14px;min-height:2.7em}
+  #cxc-{{ section.id }} .cxd-card__title{font-size:14px;font-weight:500;margin:0;line-height:1.35}
+  #cxc-{{ section.id }} .cxd-card__title a{color:inherit;text-decoration:none}
+  #cxc-{{ section.id }} .cxd-card__title a:hover{text-decoration:underline;text-underline-offset:3px}
+  #cxc-{{ section.id }} .cxd-card__price{margin:0;white-space:nowrap;opacity:.8}
+  #cxc-{{ section.id }} .cxd-sw{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:22px}
+  #cxc-{{ section.id }} .cxd-sw__dots{display:flex;gap:2px}
+  #cxc-{{ section.id }} .cxd-dot{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+  #cxc-{{ section.id }} .cxd-dot::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(23,23,22,.18);transition:box-shadow .25s var(--ease)}
+  #cxc-{{ section.id }} .cxd-dot[aria-checked="true"]::before{box-shadow:inset 0 0 0 1px rgba(23,23,22,.18),0 0 0 2px var(--paper),0 0 0 3px currentColor}
+  #cxc-{{ section.id }} .cxd-dot:focus-visible{outline:1px solid currentColor;outline-offset:1px}
+  #cxc-{{ section.id }} .cxd-sw__name{font-size:12px;opacity:.65}
+  #cxc-{{ section.id }} .cxd-sw.is-single .cxd-sw__dots{display:none}
+  #cxc-{{ section.id }} .cxd-qa{margin-top:auto;padding-top:10px}
+  #cxc-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:1px solid var(--line);border-radius:2px;padding:0 12px;min-height:36px;width:100%;text-align:left;color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .25s var(--ease)}
+  #cxc-{{ section.id }} .cxd-qa__open::after{content:"+";font-size:14px;transition:transform .3s var(--ease-out)}
+  #cxc-{{ section.id }} .cxd-qa__open.is-open::after{transform:rotate(45deg)}
+  #cxc-{{ section.id }} .cxd-qa__open:hover{border-color:currentColor}
+  #cxc-{{ section.id }} .cxd-qa__panel{padding-top:8px}
+  #cxc-{{ section.id }} .cxd-qa__row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  #cxc-{{ section.id }} .cxd-sz{font:inherit;font-size:12px;min-height:34px;min-width:42px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:2px;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
+  #cxc-{{ section.id }} .cxd-sz:hover:not(:disabled){border-color:currentColor}
+  #cxc-{{ section.id }} .cxd-sz:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+  #cxc-{{ section.id }} .cxd-qa__msg{font-size:12px;margin:0;min-height:1em;opacity:.75}
+  #cxc-{{ section.id }} .cxc--fp .cxd-card__media{background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,#E9E1D8 70%)}
+  #cxc-{{ section.id }} .cxc--fp .cxd-qa__open,#cxc-{{ section.id }} .cxc--fp .cxd-sz{border-color:rgba(248,246,241,.28)}
+  #cxc-{{ section.id }} .cxc--fp .cxd-dot[aria-checked="true"]::before{box-shadow:inset 0 0 0 1px rgba(23,23,22,.18),0 0 0 2px var(--ink),0 0 0 3px var(--paper)}
+  @media (prefers-reduced-motion:reduce){
+    #cxc-{{ section.id }} .cxd-reveal{clip-path:none!important;transition:none}
+    #cxc-{{ section.id }} .cxd-reveal .cxd-img{transform:none!important;transition:none}
+    #cxc-{{ section.id }} .cxd-rise{opacity:1;transform:none;transition:none}
+    #cxc-{{ section.id }} .cxd-card__img{transition:none}
+    #cxc-{{ section.id }} [data-cxd-drift]{transform:none!important}
+  }
+</style>
+{%- capture tracks -%}
+  {%- if mode == 'fp' -%}
+    <ol class="cxc-tracks" aria-label="In this edit">
+      {%- assign tl = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt,chaos-personal-summer-club-tee-my-thermostat-has-trust-issues' | split: ',' -%}
+      {%- for hh in tl -%}{%- assign p = all_products[hh] -%}{%- if p.handle == blank -%}{%- continue -%}{%- endif -%}
+        {%- capture nm -%}{% render 'cx-short-name', title: p.title %}{%- endcapture -%}
+        <li><span>A{{ forloop.index }}</span><a href="{{ p.url }}">{{ nm | strip }}</a><span>{{ p.price | money_without_trailing_zeros }}</span></li>
+      {%- endfor -%}
+    </ol>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture hero_copy -%}
+  <div class="cxc-hero__copy">
+    <p class="cxc-kicker">{{ kicker | default: 'CHAOS' }}</p>
+    <h1 class="cxc-display">{{ heading }}</h1>
+    {%- if text != blank -%}<p class="cxc-text">{{ text }}</p>{%- endif -%}
+    {{ tracks }}
+  </div>
+{%- endcapture -%}
+{%- capture hero_media -%}
+  <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 30%{% when 'mo' %}50% 35%{% when 'fp' %}50% 40%{% else %}88% 30%{% endcase %}">
+    {%- if asset != blank -%}
+      <img src="{{ asset | asset_img_url: '1600x' }}" srcset="{{ asset | asset_img_url: '800x' }} 800w, {{ asset | asset_img_url: '1600x' }} 1600w, {{ asset | asset_img_url: '2400x' }} 2400w" sizes="100vw" alt="" fetchpriority="high">
+      <figcaption class="cxc-mood">Mood reference</figcaption>
+    {%- elsif collection.image -%}
+      {{ collection.image | image_url: width: 1800 | image_tag: sizes: '100vw', alt: '' }}
+    {%- endif -%}
+  </figure>
+{%- endcapture -%}
+{%- capture lead -%}
+  {%- if lead_h != blank and mode != 'mo' -%}
+    {%- assign lh = lead_h | split: ',' -%}{%- assign lc = lead_c | split: ',' -%}
+    <div class="cxc-block cxc-lead">
+      <div class="cxc-block__head"><h2>{{ lead_title }}</h2>{%- if lead_note != blank -%}<p class="cxc-block__note">{{ lead_note }}</p>{%- endif -%}</div>
+      <ul class="cxc-grid cxc-grid--pair" style="--cols:2">
+        {%- for hh in lh -%}<li class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 120 }}ms">{% render 'cxd-card-v2', product: all_products[hh], color: lc[forloop.index0], size: 'md' %}</li>{%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture rest -%}
+  <ul class="cxc-grid" style="--cols:{% case mode %}{% when 'club' %}4{% when 'mo' %}2{% when 'fp' %}2{% else %}3{% endcase %}">
+    {%- assign n = 0 -%}
+    {%- if mode == 'mo' -%}
+      <li class="cxd-rise" data-cxd-reveal>{% render 'cxd-card-v2', product: all_products[lead_h], color: lead_c, size: 'md' %}</li>
+      <li class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card-v2', group: group_h, color: group_c, size: 'md' %}</li>
+    {%- endif -%}
+    {%- assign hlist = collection.products | map: 'handle' -%}
+    {%- if mode == 'fp' or mode == 'club' -%}
+      {%- if mode == 'fp' -%}{%- assign fp_first = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}{%- else -%}{%- assign fp_first = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' -%}{%- endif -%}
+      {%- if hlist contains fp_first -%}
+        {%- assign hs = fp_first -%}
+        {%- for hh in hlist -%}{%- if hh != fp_first -%}{%- assign hs = hs | append: ',' | append: hh -%}{%- endif -%}{%- endfor -%}
+        {%- assign hlist = hs | split: ',' -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- for hh in hlist -%}{%- assign p = all_products[hh] -%}
+      {%- if skip_list contains p.handle -%}{%- continue -%}{%- endif -%}
+      {%- assign c = '' -%}
+      {%- for pair in color_pairs -%}{%- assign kv = pair | split: ':' -%}{%- if kv[0] == p.handle -%}{%- assign c = kv[1] -%}{%- endif -%}{%- endfor -%}
+      {%- if mode == 'mo' and n == 0 -%}{%- assign n = 1 -%}</ul></div><div class="cxc-block"><div class="cxc-block__head"><h2>{{ lead_title }}</h2></div><ul class="cxc-grid">{%- endif -%}
+      <li class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | modulo: 3 | times: 90 }}ms">{% render 'cxd-card-v2', product: p, color: c, size: 'sm' %}</li>
+    {%- endfor -%}
+  </ul>
+{%- endcapture -%}
+<div id="cxc-{{ section.id }}" class="cxc cxc--{{ mode }}">
+  {%- case mode -%}
+    {%- when 'mo' -%}
+      <section class="cxc-hero">
+        {{ hero_media }}
+        <div class="cxc-hero__side">
+          {{ hero_copy }}
+          <div class="cxc-block">{{ rest }}</div>
+        </div>
+      </section>
+    {%- when 'club' -%}
+      <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
+      <div class="cxc-block"><div class="cxc-block__head"><h2>The kit</h2><p class="cxc-block__note">{{ collection.products_count }} pieces</p></div>{{ rest }}</div>
+    {%- when 'fp' -%}
+      <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
+      <div class="cxc-block">{{ rest }}</div>
+    {%- else -%}
+      <section class="cxc-hero">{{ hero_copy }}{{ hero_media }}</section>
+      {{ lead }}
+      <div class="cxc-block"><div class="cxc-block__head"><h2>{% if lead_h != blank %}More from {{ kicker }}{% else %}{{ collection.title }}{% endif %}</h2></div>{{ rest }}</div>
+  {%- endcase -%}
+</div>
+<script>
+(() => {
+  const root = document.getElementById('cxc-{{ section.id }}');
+  if (!root) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reveals
+  const els = root.querySelectorAll('[data-cxd-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('is-in')); }
+  else {
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    els.forEach(e => io.observe(e));
+  }
+  // Gentle drift on large campaign images
+  const drift = [...root.querySelectorAll('[data-cxd-drift]')];
+  if (!reduce && drift.length) {
+    let raf = 0;
+    const tick = () => { raf = 0; const vh = innerHeight; drift.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; const p = (r.top + r.height / 2 - vh / 2) / vh; img.style.translate = '0 ' + (p * -3.5).toFixed(2) + '%'; }); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    tick();
+  }
+  // Rows
+  root.querySelectorAll('[data-cxd-row]').forEach(row => {
+    const t = row.querySelector('[data-cxd-track]'), prev = row.querySelector('[data-cxd-prev]'), next = row.querySelector('[data-cxd-next]');
+    const step = () => (t.querySelector('.cxd-row__item')?.getBoundingClientRect().width || 300) + 20;
+    const upd = () => { if (!prev) return; prev.parentElement.hidden = t.scrollWidth <= t.clientWidth + 4; prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; };
+    prev?.addEventListener('click', () => t.scrollBy({ left: -step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
+    next?.addEventListener('click', () => t.scrollBy({ left: step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
+    t.addEventListener('scroll', upd, { passive: true }); upd();
+  });
+  // Cards v2: color swatches, front/back view, quick add
+  const W = (u, w) => u ? u + '?width=' + w : '';
+  const setImg = (img, u) => { if (!u) { img.hidden = true; return; } img.hidden = false; img.src = W(u, 720); img.srcset = W(u, 400) + ' 400w, ' + W(u, 720) + ' 720w, ' + W(u, 1000) + ' 1000w'; };
+  root.querySelectorAll('[data-cxd-card]').forEach(card => {
+    const data = JSON.parse(card.querySelector('[data-cxd-data]').textContent);
+    const dots = card.querySelector('.cxd-sw__dots');
+    const init = card.querySelector('[data-cxd-init]').innerHTML.replace(/&amp;/g, '&');
+    card._d = data; card._i = Math.max(0, data.findIndex(x => x.c === init));
+    if (data.length < 2) card.querySelector('[data-cxd-sw]').classList.add('is-single');
+    data.forEach((x, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-dot'; b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(i === card._i)); b.setAttribute('aria-label', x.l); b.tabIndex = i === card._i ? 0 : -1;
+      b.style.setProperty('--sw', x.x); b.dataset.i = i; dots.append(b);
+    });
+  });
+  function pick(card, i, focus) {
+    const x = card._d[i]; card._i = i;
+    card.querySelectorAll('.cxd-dot').forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (k === i && focus) b.focus(); });
+    card.querySelector('[data-cxd-sw-name]').textContent = x.l;
+    const media = card.querySelector('[data-cxd-media]');
+    const swap = () => {
+      setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb);
+      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; side(card, 'front');
+      card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
+      media.classList.remove('is-swapping');
+    };
+    if (reduce) swap(); else { media.classList.add('is-swapping'); setTimeout(swap, 180); }
+    const qa = card.querySelector('[data-cxd-qa]'); if (!qa.querySelector('.cxd-qa__panel').hidden) draw(card);
+  }
+  function side(card, s) {
+    card.classList.toggle('is-back', s === 'back');
+    card.querySelectorAll('[data-cxd-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cxdSide === s)));
+  }
+  root.addEventListener('keydown', (e) => {
+    const dot = e.target.closest?.('.cxd-dot'); if (!dot) return;
+    const card = dot.closest('[data-cxd-card]'); const n = card._d.length; let i = card._i;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') i = (i + 1) % n; else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') i = (i - 1 + n) % n; else return;
+    e.preventDefault(); pick(card, i, true);
+  });
+  root.addEventListener('click', async (e) => {
+    const dot = e.target.closest('.cxd-dot'); if (dot) { pick(dot.closest('[data-cxd-card]'), Number(dot.dataset.i)); return; }
+    const sd = e.target.closest('[data-cxd-side]'); if (sd) { side(sd.closest('[data-cxd-card]'), sd.dataset.cxdSide); return; }
+    const open = e.target.closest('[data-cxd-qa-open]');
+    if (open) { const card = open.closest('[data-cxd-card]'); const p = card.querySelector('.cxd-qa__panel'); const on = p.hidden; p.hidden = !on; open.setAttribute('aria-expanded', String(on)); open.classList.toggle('is-open', on); if (on) { draw(card); p.querySelector('.cxd-sz:not(:disabled)')?.focus({ preventScroll: true }); } return; }
+    const sz = e.target.closest('[data-cxd-variant]');
+    if (sz && !sz.disabled) {
+      const card = sz.closest('[data-cxd-card]'); const msg = card.querySelector('[data-cxd-msg]'); const x = card._d[card._i];
+      sz.disabled = true; msg.textContent = 'Adding ' + x.l + ', ' + sz.textContent + '…';
+      try { if (!window.cxCart) throw new Error('cart'); await window.cxCart.add([{ id: Number(sz.dataset.cxdVariant), quantity: 1 }], sz); msg.textContent = x.l + ', ' + sz.textContent + ' added to your bag.'; }
+      catch (err) { msg.textContent = 'Could not add. Try again.'; }
+      sz.disabled = false;
+    }
+  });
+  function draw(card) {
+    const x = card._d[card._i]; const box = card.querySelector('[data-cxd-sizes]'); box.textContent = '';
+    x.v.forEach(([id, s, av]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = id; if (!av) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); } box.append(b); });
+    card.querySelector('[data-cxd-msg]').textContent = '';
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "CHAOS campaign v2",
+  "settings": [
+    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"}
+  ],
+  "presets": []
+}
+{% endschema %}
