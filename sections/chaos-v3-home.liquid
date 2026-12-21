@@ -143,6 +143,30 @@
   </section>
   {%- endif -%}
 
+  {%- comment -%} CANDID STRIP: photography carries it, captions stay small {%- endcomment -%}
+  {%- if section.settings.st_img_1 -%}
+  <section class="cx3-strip" aria-label="Lookbook">
+    <div class="cx3-strip__track" tabindex="0" role="region" aria-label="Lookbook photos, scroll sideways">
+      {%- for i in (1..4) -%}
+        {%- case i -%}
+          {%- when 1 -%}{%- assign im = section.settings.st_img_1 -%}{%- assign cap = section.settings.st_cap_1 -%}{%- assign lk = section.settings.st_link_1 -%}
+          {%- when 2 -%}{%- assign im = section.settings.st_img_2 -%}{%- assign cap = section.settings.st_cap_2 -%}{%- assign lk = section.settings.st_link_2 -%}
+          {%- when 3 -%}{%- assign im = section.settings.st_img_3 -%}{%- assign cap = section.settings.st_cap_3 -%}{%- assign lk = section.settings.st_link_3 -%}
+          {%- else -%}{%- assign im = section.settings.st_img_4 -%}{%- assign cap = section.settings.st_cap_4 -%}{%- assign lk = section.settings.st_link_4 -%}
+        {%- endcase -%}
+        {%- if im -%}
+          <figure class="cx3-strip__item">
+            <a href="{{ lk | default: '#' }}" class="cx3-strip__link">
+              <span class="cx3-strip__img cx3-mask" data-reveal style="--d:{{ forloop.index0 | times: 90 }}ms">{{ im | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 30vw, 78vw', widths: '400,600,800,1000', alt: im.alt }}</span>
+              {%- if cap != blank -%}<figcaption>{{ cap }}</figcaption>{%- endif -%}
+            </a>
+          </figure>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
+
   {%- comment -%} LINE STORIES {%- endcomment -%}
   {%- for block in section.blocks -%}
     <section class="cx3-line{% if block.settings.flip %} cx3-line--flip{% endif %}" {{ block.shopify_attributes }} aria-labelledby="cx3-l-{{ block.id }}" data-swap>
@@ -268,6 +292,18 @@
   .cx3-ed__fig figcaption{position:absolute;left:12px;bottom:10px;color:var(--paper);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
   .cx3-ed__line{grid-column:1/-1;font-size:clamp(22px,5vw,40px);padding:24px 20px 0;margin:0}
   @media(min-width:990px){.cx3-ed{margin-top:160px}.cx3-ed__line{padding:32px 6vw 0}}
+
+  /* CANDID STRIP */
+  .cx3-strip{margin-top:96px}
+  .cx3-strip__track{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 10px;scroll-padding:0 10px;outline-offset:-3px}
+  .cx3-strip__track::-webkit-scrollbar{display:none}
+  .cx3-strip__item{flex:0 0 78%;margin:0;scroll-snap-align:start}
+  .cx3-strip__link{color:inherit;text-decoration:none;display:block}
+  .cx3-strip__img{display:block;aspect-ratio:4/5;overflow:hidden;background:#e9e3da}
+  .cx3-strip__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s var(--ease-out)}
+  @media(hover:hover){.cx3-strip__link:hover img{transform:scale(1.03)}}
+  .cx3-strip figcaption{font-size:12px;letter-spacing:.04em;padding:10px 2px 0;opacity:.75}
+  @media(min-width:990px){.cx3-strip{margin-top:160px}.cx3-strip__track{padding:0 6vw;scroll-padding:0 6vw;gap:12px}.cx3-strip__item{flex-basis:calc((100% - 36px)/3.4)}}
 
   /* LINE STORIES */
   .cx3-line{display:grid;grid-template-columns:1fr;margin-top:96px}
@@ -493,6 +529,11 @@
     {"type":"header","content":"Front / back editorial"},
     {"type":"image_picker","id":"ed_front","label":"Front"},
     {"type":"image_picker","id":"ed_back","label":"Back"},
+    {"type":"header","content":"Lookbook strip"},
+    {"type":"image_picker","id":"st_img_1","label":"Photo 1"},{"type":"text","id":"st_cap_1","label":"Caption 1"},{"type":"url","id":"st_link_1","label":"Link 1"},
+    {"type":"image_picker","id":"st_img_2","label":"Photo 2"},{"type":"text","id":"st_cap_2","label":"Caption 2"},{"type":"url","id":"st_link_2","label":"Link 2"},
+    {"type":"image_picker","id":"st_img_3","label":"Photo 3"},{"type":"text","id":"st_cap_3","label":"Caption 3"},{"type":"url","id":"st_link_3","label":"Link 3"},
+    {"type":"image_picker","id":"st_img_4","label":"Photo 4"},{"type":"text","id":"st_cap_4","label":"Caption 4"},{"type":"url","id":"st_link_4","label":"Link 4"},
     {"type":"text","id":"ed_label","label":"Line under the pair"}
   ],
   "blocks": [
