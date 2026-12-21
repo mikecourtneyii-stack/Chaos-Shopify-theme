@@ -20,6 +20,7 @@
   for p in list limit: section.settings.limit
     assign count = count | plus: 1
   endfor
+  assign palette = 'washed black:#3a3836,pepper:#4a4a46,black:#1d1b1a,white:#ffffff,ivory:#f3eee2,bone:#e9e4da,cream:#efe7d6,butter:#f1e3b0,coffee:#6b5446,brown:#5a4636,espresso:#3a2a21,savana:#7a6855,matcha:#a9b48c,sage:#a7b29a,charcoal:#4b4b4d,graphite:#55575a,grey:#a6a6a6,gray:#a6a6a6,heather:#b9b7b3,denim:#5d7389,terracotta:#b4654a,spruce:#3f5a55,blue:#8fa5c0,blossom:#efc9cc,rose:#c99a98,pink:#e9c3c6,blush:#efd4cd,violet:#a99ac4,lilac:#c7b8d8,navy:#273246,red:#8e2f2f,green:#5e6e4f,sand:#d8c6a8,khaki:#b9a882,orchid:#c597b9,mustard:#c99a2e,yam:#b5662f' | split: ','
   assign cols = count
   if cols > 4
     assign cols = 4
@@ -48,7 +49,9 @@
   #cxl-{{ section.id }} .cxl__meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
   #cxl-{{ section.id }} .cxl__name{font:500 14px/1.35 var(--font-body--family);margin:0}
   #cxl-{{ section.id }} .cxl__price{font:400 14px/1.35 var(--font-body--family);color:#6b5d53;margin:0;white-space:nowrap}
-  #cxl-{{ section.id }} .cxl__colors{font:400 13px/1.35 var(--font-body--family);color:#8a7c71;margin:3px 0 0}
+  #cxl-{{ section.id }} .cxl__dots{display:flex;align-items:center;gap:6px;margin-top:8px}
+  #cxl-{{ section.id }} .cxl__dot{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(43,33,27,.18)}
+  #cxl-{{ section.id }} .cxl__more{font:400 12px/1 var(--font-body--family);color:#8a7c71}
   @media (max-width:749px){
     #cxl-{{ section.id }} .cxl__banner{grid-template-columns:1fr}
     #cxl-{{ section.id }} .cxl__img{height:auto;aspect-ratio:4/5}
@@ -102,6 +105,11 @@
         if f == nil
           assign f = p.featured_media
         endif
+        if section.settings.lead == 'back' and b != nil
+          assign tmp = f
+          assign f = b
+          assign b = tmp
+        endif
         assign color_opt = nil
         for o in p.options_with_values
           assign on = o.name | downcase
@@ -119,7 +127,28 @@
           <p class="cxl__name">{{ p.title | split: ' | ' | first }}</p>
           <p class="cxl__price">{%- if p.price_varies -%}From {% endif -%}{{ p.price_min | money_without_trailing_zeros }}</p>
         </div>
-        {%- if color_opt and color_opt.values.size > 1 -%}<p class="cxl__colors">{{ color_opt.values.size }} colors</p>{%- endif -%}
+        {%- if color_opt and color_opt.values.size > 1 -%}
+          <div class="cxl__dots" aria-label="{{ color_opt.values.size }} colors">
+            {%- for v in color_opt.values limit: 6 -%}
+              {%- liquid
+                assign key = v | downcase | strip
+                assign hex = v.swatch.color
+                if hex == blank
+                  assign hex = '#c9bfb4'
+                  for pair in palette
+                    assign kv = pair | split: ':'
+                    if key contains kv[0]
+                      assign hex = kv[1]
+                      break
+                    endif
+                  endfor
+                endif
+              -%}
+              <span class="cxl__dot" style="background:{{ hex }}" title="{{ v | escape }}"></span>
+            {%- endfor -%}
+            {%- if color_opt.values.size > 6 -%}<span class="cxl__more">+{{ color_opt.values.size | minus: 6 }}</span>{%- endif -%}
+          </div>
+        {%- endif -%}
       </a>
     {%- endfor -%}
   </div>
@@ -136,6 +165,7 @@
 {"type":"text","id":"heading","label":"Heading"},
 {"type":"text","id":"text","label":"Text"},
 {"type":"text","id":"cta","label":"Link label","default":"Shop the line"},
-{"type":"range","id":"limit","label":"Products","min":2,"max":8,"step":1,"default":4}],
+{"type":"range","id":"limit","label":"Products","min":2,"max":8,"step":1,"default":4},
+{"type":"select","id":"lead","label":"Card shows first","options":[{"value":"front","label":"Front"},{"value":"back","label":"Back (slogan side)"}],"default":"front"}],
 "presets":[{"name":"CHAOS line"}]}
 {% endschema %}

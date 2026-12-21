@@ -18,12 +18,83 @@
         "focal_mobile": "center 20%",
         "tone": "dark",
         "heading": "Chaos looks good on her.",
-        "text": "Elevated everyday pieces for the woman holding it all together.",
+        "text": "Holding it all together. Looking annoyingly good doing it.",
         "button_label": "Shop new",
         "button_link": "shopify://collections/frontpage",
         "button2_label": "Shop In Motion",
         "button2_link": "shopify://collections/chaos-in-motion"
       }
+    },
+    "ticker": {
+      "type": "chaos-ticker",
+      "settings": {
+        "size": 44,
+        "pad": 26,
+        "speed": 70,
+        "bg": "#2b211b",
+        "fg": "#f4efe8",
+        "accent": "#c99a98"
+      },
+      "blocks": {
+        "t0": {
+          "type": "line",
+          "settings": {
+            "text": "Hot flash. Cold case.",
+            "link": "shopify://products/chaos-night-shift-club-tee-hot-flash-cold-case"
+          }
+        },
+        "t1": {
+          "type": "line",
+          "settings": {
+            "text": "My thermostat has trust issues",
+            "link": "shopify://products/chaos-personal-summer-club-tee-my-thermostat-has-trust-issues"
+          }
+        },
+        "t2": {
+          "type": "line",
+          "settings": {
+            "text": "Came for the pickleball. Stayed for the gossip.",
+            "link": "shopify://products/chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip"
+          }
+        },
+        "t3": {
+          "type": "line",
+          "settings": {
+            "text": "Not late. Warming up.",
+            "link": "shopify://products/not-late-warming-up-crop-tank"
+          }
+        },
+        "t4": {
+          "type": "line",
+          "settings": {
+            "text": "Busy. Just not with the thing.",
+            "link": "shopify://products/chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt"
+          }
+        },
+        "t5": {
+          "type": "line",
+          "settings": {
+            "text": "My therapist says this counts",
+            "link": "shopify://products/my-therapist-says-this-counts-crop-tank"
+          }
+        },
+        "t6": {
+          "type": "line",
+          "settings": {
+            "text": "Here for the dinks and the drama",
+            "link": "shopify://products/chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama"
+          }
+        }
+      },
+      "block_order": [
+        "t0",
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5",
+        "t6"
+      ]
     },
     "new_in": {
       "type": "chaos-line",
@@ -35,9 +106,9 @@
           "chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings"
         ],
         "link": "shopify://collections/all",
-        "heading": "New arrivals",
-        "text": "Fresh drops, quiet logos, one free size exchange.",
-        "cta": "Shop all",
+        "heading": "Fresh off the to-do list",
+        "text": "New drops for the woman with 47 tabs open.",
+        "cta": "Shop new",
         "limit": 4
       }
     },
@@ -63,8 +134,8 @@
     "looks": {
       "type": "chaos-looks",
       "settings": {
-        "heading": "Shop the look",
-        "text": "Worn by women with too many tabs open."
+        "heading": "Caught in the wild",
+        "text": "School run, pickleball, group chat meltdown. Still cute."
       },
       "blocks": {
         "look_0": {
@@ -138,7 +209,7 @@
         "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
         "focal": "center 55%",
         "heading": "Signature",
-        "text": "The everyday uniform. Small chaos, big comfort.",
+        "text": "The uniform for running everyone's life. Small logo, big energy.",
         "cta": "Shop Signature",
         "limit": 4
       }
@@ -159,7 +230,8 @@
         "heading": "Pickleball Club",
         "text": "Came for the pickleball. Stayed for the gossip.",
         "cta": "Shop Pickleball Club",
-        "limit": 4
+        "limit": 4,
+        "lead": "back"
       }
     },
     "line_fineprint": {
@@ -172,16 +244,17 @@
           "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt"
         ],
         "heading": "The Fine Print",
-        "text": "One quiet line, printed small. Read closer.",
+        "text": "Says the quiet part on the back. Read it twice.",
         "cta": "Shop The Fine Print",
-        "limit": 4
+        "limit": 4,
+        "lead": "back"
       }
     },
     "lookbook": {
       "type": "chaos-lookbook",
       "settings": {
         "heading": "#chaoslooksgoodonher",
-        "text": "Real life, styled.",
+        "text": "Proof it's working.",
         "link_label": "Follow on Instagram",
         "link": "https://www.instagram.com/chaoslooksgood",
         "speed": 70
@@ -255,6 +328,7 @@
   },
   "order": [
     "hero",
+    "ticker",
     "new_in",
     "line_motion",
     "looks",
