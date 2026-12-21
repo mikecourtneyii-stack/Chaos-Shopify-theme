@@ -9,276 +9,276 @@
  */
 {
   "sections": {
-    "chaos_hero": {
-      "type": "chaos-hero",
+    "hero": {
+      "type": "chaos-relaunch-hero",
       "settings": {
-        "eyebrow": "For the woman holding it all together",
-        "tagline": "Life's a mess. Dress accordingly.",
-        "button_label": "Shop the collection",
-        "button_link": "shopify://collections/all"
+        "image_desktop": "shopify://shop_images/hero-zip-coffee-wide-v6.png",
+        "image_mobile": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+        "focal": "center center",
+        "focal_mobile": "center 20%",
+        "tone": "dark",
+        "heading": "Chaos looks good on her.",
+        "text": "Elevated everyday pieces for the woman holding it all together.",
+        "button_label": "Shop new arrivals",
+        "button_link": "shopify://collections/frontpage",
+        "button2_label": "Shop In Motion",
+        "button2_link": "shopify://collections/chaos-in-motion"
       }
     },
-    "product_list_fa6P9H": {
-      "type": "product-list",
-      "blocks": {
-        "static-header": {
-          "type": "_product-list-content",
-          "name": "t:names.header",
-          "static": true,
-          "settings": {
-            "content_direction": "row",
-            "vertical_on_mobile": false,
-            "horizontal_alignment": "space-between",
-            "vertical_alignment": "flex-end",
-            "align_baseline": true,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "width": "fill",
-            "custom_width": 100,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "custom_height": 100,
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_list_text_YFtzcL": {
-              "type": "_product-list-text",
-              "name": "t:names.collection_title",
-              "settings": {
-                "text": "<h2>New arrivals</h2>",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h3",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_list_button_MWeP9V": {
-              "type": "_product-list-button",
-              "name": "t:names.product_list_button",
-              "settings": {
-                "label": "View all",
-                "open_in_new_tab": false,
-                "style_class": "button-unstyled",
-                "width": "fit-content",
-                "custom_width": 100,
-                "width_mobile": "fit-content",
-                "custom_width_mobile": 100
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_list_text_YFtzcL",
-            "product_list_button_MWeP9V"
-          ]
-        },
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
-          "settings": {
-            "product_card_gap": 4,
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_677WP3": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "portrait",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "product_title_YXxMTj": {
-              "type": "product-title",
-              "name": "t:names.product_title",
-              "settings": {
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "paragraph",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_JQzVV4": {
-              "type": "price",
-              "name": "t:names.product_price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "type_preset": "h6",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            }
-          },
-          "block_order": [
-            "product_card_gallery_677WP3",
-            "product_title_YXxMTj",
-            "price_JQzVV4"
-          ]
-        }
+    "new_in": {
+      "type": "chaos-line",
+      "settings": {
+        "products": [
+          "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+          "chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee",
+          "chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+          "chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings"
+        ],
+        "link": "shopify://collections/all",
+        "heading": "New arrivals",
+        "text": "Fresh drops, quiet logos, one free size exchange.",
+        "cta": "Shop all",
+        "limit": 4
+      }
+    },
+    "line_motion": {
+      "type": "chaos-line",
+      "settings": {
+        "collection": "chaos-in-motion",
+        "products": [
+          "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+          "chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings",
+          "chaos-in-motion-leggings",
+          "chaos-in-motion-bra"
+        ],
+        "image": "shopify://shop_images/nat-04-pilates-clean.jpg",
+        "image_2": "shopify://shop_images/nat-03-trail-clean.jpg",
+        "focal": "center 30%",
+        "heading": "CHAOS in Motion",
+        "text": "Built to hold it together, just like you do.",
+        "cta": "Shop In Motion",
+        "limit": 4
+      }
+    },
+    "looks": {
+      "type": "chaos-looks",
+      "settings": {
+        "heading": "Shop the look",
+        "text": "Worn by women with too many tabs open."
       },
-      "name": "t:names.featured_collection",
-      "settings": {
-        "collection": "frontpage",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 8,
-        "columns": 4,
-        "mobile_columns": "2",
-        "mobile_card_size": "60cqw",
-        "columns_gap": 8,
-        "rows_gap": 24,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "page-width",
-        "horizontal_alignment": "flex-start",
-        "gap": 28,
-        "padding-block-start": 96,
-        "padding-block-end": 48
-      }
-    },
-    "chaos_collections": {
-      "type": "chaos-collections",
       "blocks": {
-        "c1": {
-          "type": "collection",
+        "look_0": {
+          "type": "look",
           "settings": {
-            "collection": "signature-chaos"
+            "image": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+            "product": "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+            "label": "Cropped Zip Hoodie"
           }
         },
-        "c2": {
-          "type": "collection",
+        "look_1": {
+          "type": "look",
           "settings": {
-            "collection": "out-of-the-kitchen-club"
+            "image": "shopify://shop_images/nat-04-pilates-clean.jpg",
+            "product": "chaos-in-motion-bra",
+            "label": ""
           }
         },
-        "c3": {
-          "type": "collection",
+        "look_2": {
+          "type": "look",
           "settings": {
-            "collection": "personal-summer"
+            "image": "shopify://shop_images/look-gossip-front-redhead.jpg",
+            "product": "chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip",
+            "label": ""
           }
         },
-        "c4": {
-          "type": "collection",
+        "look_3": {
+          "type": "look",
           "settings": {
-            "collection": "flour-and-disorder"
+            "image": "shopify://shop_images/nat-19-therapist-front-clean.jpg",
+            "product": "my-therapist-says-this-counts-crop-tank",
+            "label": "My Therapist Says This Counts. Tank"
+          }
+        },
+        "look_4": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/chaos-black-sweatsuit-kitchen-coffee.jpg",
+            "product": "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
+            "label": ""
+          }
+        },
+        "look_5": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/nat-23-side-quest.jpg",
+            "product": "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt",
+            "label": ""
+          }
+        },
+        "look_6": {
+          "type": "look",
+          "settings": {
+            "image": "shopify://shop_images/cim-03-back-not-late.jpg",
+            "product": "not-late-warming-up-crop-tank",
+            "label": "Not Late. Warming Up. Tank"
           }
         }
       },
       "block_order": [
-        "c1",
-        "c2",
-        "c3",
-        "c4"
-      ],
+        "look_0",
+        "look_1",
+        "look_2",
+        "look_3",
+        "look_4",
+        "look_5",
+        "look_6"
+      ]
+    },
+    "line_signature": {
+      "type": "chaos-line",
       "settings": {
-        "eyebrow": "The collections",
-        "heading": "Shop the chaos"
+        "collection": "signature-chaos",
+        "products": [
+          "chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee",
+          "chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt",
+          "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt",
+          "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants"
+        ],
+        "image": "shopify://shop_images/chaos-black-sweats-rainy-window.jpg",
+        "image_2": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
+        "focal": "center 35%",
+        "heading": "Signature",
+        "text": "The everyday uniform. Small chaos, big comfort.",
+        "cta": "Shop Signature",
+        "limit": 4
       }
     },
-    "chaos_statement": {
-      "type": "chaos-statement",
+    "line_pickleball": {
+      "type": "chaos-line",
       "settings": {
-        "text": "<p>Between the carpool, the group chat and the thermostat wars, life gets loud. CHAOS is for the woman running the whole show in yesterday's mascara: soft, elevated pieces that say exactly what you're thinking, so you don't have to. Printed to order in the USA.</p>",
-        "button_label": "Our story",
-        "button_link": "shopify://pages/about"
+        "collection": "out-of-the-kitchen-club",
+        "products": [
+          "chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+          "chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip",
+          "chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama",
+          "chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt"
+        ],
+        "image": "shopify://shop_images/look-gossip-front-redhead.jpg",
+        "image_2": "shopify://shop_images/look-gossip-back-redhead.jpg",
+        "focal": "center 30%",
+        "heading": "Pickleball Club",
+        "text": "Came for the pickleball. Stayed for the gossip.",
+        "cta": "Shop Pickleball Club",
+        "limit": 4
       }
     },
-    "chaos_campaign": {
-      "type": "chaos-campaign",
+    "line_fineprint": {
+      "type": "chaos-line",
       "settings": {
-        "image_asset": "chaos-campaign-porch.webp",
-        "alt": "Three women laughing over coffee and cake pops on a sunny porch",
-        "eyebrow": "Made for real life",
-        "heading": "Holding it all together. Looking good doing it.",
-        "text": "",
-        "button_label": "Shop the collection",
-        "button_link": "shopify://collections/all"
+        "collection": "the-fine-print",
+        "products": [
+          "chaos-personal-summer-club-tee-my-thermostat-has-trust-issues",
+          "chaos-night-shift-club-tee-hot-flash-cold-case",
+          "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt"
+        ],
+        "heading": "The Fine Print",
+        "text": "One quiet line, printed small. Read closer.",
+        "cta": "Shop The Fine Print",
+        "limit": 4
       }
     },
-    "chaos_quality": {
-      "type": "chaos-quality",
-      "settings": {}
+    "lookbook": {
+      "type": "chaos-lookbook",
+      "settings": {
+        "heading": "#chaoslooksgoodonher",
+        "text": "Real life, styled.",
+        "link_label": "Follow on Instagram",
+        "link": "https://www.instagram.com/chaoslooksgood",
+        "speed": 70
+      },
+      "blocks": {
+        "ph_0": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/nat-03-trail-clean.jpg"
+          }
+        },
+        "ph_1": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg"
+          }
+        },
+        "ph_2": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/cim-07-front-gym-door.jpg"
+          }
+        },
+        "ph_3": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/look-gossip-back-redhead.jpg"
+          }
+        },
+        "ph_4": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/chaos-black-sweats-rainy-window.jpg"
+          }
+        },
+        "ph_5": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/cim-09-front-porch.jpg"
+          }
+        },
+        "ph_6": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/leggings-black-charcoal-2up-v2.jpg"
+          }
+        },
+        "ph_7": {
+          "type": "photo",
+          "settings": {
+            "image": "shopify://shop_images/cim-11-front-steps.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "ph_0",
+        "ph_1",
+        "ph_2",
+        "ph_3",
+        "ph_4",
+        "ph_5",
+        "ph_6",
+        "ph_7"
+      ]
     },
-    "chaos_signup": {
-      "type": "chaos-signup",
-      "settings": {}
+    "band": {
+      "type": "chaos-band",
+      "settings": {
+        "heading": "Life's a mess. Dress accordingly.",
+        "text": "Join the list for 10% off your first order and first dibs on every drop.",
+        "show_signup": true,
+        "button_label": "Join",
+        "note": "No spam. Just new drops and the occasional reality check.",
+        "bg": "#2b211b",
+        "fg": "#f4efe8"
+      }
     }
   },
   "order": [
-    "chaos_hero",
-    "chaos_campaign",
-    "product_list_fa6P9H",
-    "chaos_collections",
-    "chaos_quality",
-    "chaos_signup",
-    "chaos_statement"
+    "hero",
+    "new_in",
+    "line_motion",
+    "looks",
+    "line_signature",
+    "line_pickleball",
+    "line_fineprint",
+    "lookbook",
+    "band"
   ]
 }
