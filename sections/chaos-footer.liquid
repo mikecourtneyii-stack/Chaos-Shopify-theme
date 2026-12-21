@@ -22,7 +22,7 @@
       {%- form 'customer', id: 'ChaosFooterSignup', class: 'cxf__form' -%}
         <input type="hidden" name="contact[tags]" value="newsletter">
         {%- if form.posted_successfully? -%}
-          <p class="cxf__note" role="status">You're in. Check your inbox for your 10% code.</p>
+          <p class="cxf__note" role="status">You're in. Use code <strong>CHAOS10</strong> for 10% off your order.</p>
         {%- else -%}
           <label class="visually-hidden" for="ChaosFooterEmail">Email</label>
           <input id="ChaosFooterEmail" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" required>

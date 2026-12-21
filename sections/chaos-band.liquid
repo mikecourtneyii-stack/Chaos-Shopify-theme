@@ -18,7 +18,7 @@
     {%- form 'customer', id: 'ChaosBandSignup', class: 'cxb__form' -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
       {%- if form.posted_successfully? -%}
-        <p class="cxb__note" role="status">You're in. Check your inbox for your 10% code.</p>
+        <p class="cxb__note" role="status">You're in. Use code <strong>CHAOS10</strong> for 10% off your order.</p>
       {%- else -%}
         <label class="visually-hidden" for="ChaosBandEmail">Email</label>
         <input id="ChaosBandEmail" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" required>
