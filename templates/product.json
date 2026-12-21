@@ -430,6 +430,10 @@
                 "made",
                 "ship"
               ]
+            },
+            "cx_set_note": {
+              "type": "cx-set-note",
+              "settings": {}
             }
           },
           "block_order": [
@@ -438,6 +442,7 @@
             "divider_VJhene",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
+            "cx_set_note",
             "text_aEtTtq",
             "chaos_info"
           ]
