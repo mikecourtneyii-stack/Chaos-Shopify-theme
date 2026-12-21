@@ -174,8 +174,10 @@
         assign vurl = ''
         assign anyav = false
       -%}
+      {%- assign ws = col | split: ' ' -%}
+      {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %} {% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ col | downcase | capitalize | json }},"x":{{ xx[i] | json }},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -191,6 +193,7 @@
         if init_c == '' or col == want
           if init_c == '' or col == want
             assign init_c = col
+            assign init_l = lbl
             assign init_f = cdn | append: vf
             assign init_b = ''
             if vb != ''
@@ -220,7 +223,7 @@
     </div>
     <div class="cxd-sw" data-cxd-sw>
       <div class="cxd-sw__dots" role="radiogroup" aria-label="Color"></div>
-      <span class="cxd-sw__name" data-cxd-sw-name>{{ init_c | downcase | capitalize }}</span>
+      <span class="cxd-sw__name" data-cxd-sw-name>{{ init_l }}</span>
     </div>
     <div class="cxd-qa" data-cxd-qa>
       <button type="button" class="cxd-qa__open" data-cxd-qa-open aria-expanded="false" aria-controls="cxd-qa-{{ uid }}">Quick add</button>
