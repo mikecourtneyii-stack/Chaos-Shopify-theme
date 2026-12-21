@@ -237,7 +237,7 @@
   <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 30%{% when 'mo' %}50% 35%{% when 'fp' %}50% 40%{% else %}88% 30%{% endcase %}">
     {%- if section.settings.launch_safe and still != '' -%}
       {% render 'cx-still', items: still, layout: 'pair', bg: still_bg %}
-    {%- elsif asset != blank -%}
+    {%- elsif asset != blank and section.settings.launch_safe != true -%}
       <img src="{{ asset | asset_img_url: '1600x' }}" srcset="{{ asset | asset_img_url: '800x' }} 800w, {{ asset | asset_img_url: '1600x' }} 1600w, {{ asset | asset_img_url: '2400x' }} 2400w" sizes="100vw" alt="" fetchpriority="high">
       <figcaption class="cxc-mood">Mood reference</figcaption>
     {%- elsif collection.image -%}

@@ -257,8 +257,10 @@
       assign bs = block.settings
       assign mood_src = ''
       assign still = ''
-      if section.settings.launch_safe and bs.still != blank
-        assign still = bs.still
+      if section.settings.launch_safe
+        if bs.still != blank
+          assign still = bs.still
+        endif
       elsif bs.asset != blank
         assign mood_src = bs.asset
       endif
@@ -268,7 +270,7 @@
         <section class="cxd-feature" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <figure class="cxd-feature__media cxd-reveal" data-cxd-reveal>
             {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 58vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
-            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- else -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
+            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
           </figure>
           <div class="cxd-feature__copy">
             <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
@@ -286,7 +288,7 @@
           <div class="cxd-split__media">
             <figure class="cxd-split__fig cxd-reveal" data-cxd-reveal>
               {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 44vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}">{%- endif -%}
-              {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- else -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
+              {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
             </figure>
           </div>
           <div class="cxd-split__body">
@@ -306,7 +308,7 @@
         <section class="cxd-wide" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <figure class="cxd-wide__fig cxd-reveal" data-cxd-reveal>
             {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="100vw" alt="" loading="lazy" class="cxd-img" style="--pos-m:{{ bs.pos | default: '50% 50%' }};--pos-d:{{ bs.pos_d | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
-            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- else -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
+            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
             <div class="cxd-wide__copy">
               <p class="cx3-kicker">{{ bs.kicker }}</p>
               <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
