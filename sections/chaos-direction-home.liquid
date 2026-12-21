@@ -574,6 +574,9 @@
   /* SIGNATURE SET: balanced desktop layout, uncropped garments */
   #cx3-{{ section.id }} .cx3-gal__slide{background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,var(--oat) 70%)}
   #cx3-{{ section.id }} .cx3-gal__slide img{object-fit:contain!important;padding:7% 8%;box-sizing:border-box;mix-blend-mode:multiply}
+  /* studio composites already sit on the oat studio color: no inset, no multiply, tile matches the photo edge to edge */
+  #cx3-{{ section.id }} .cx3-gal__slide.cx3-gal__slide--studio{background:#EEE5DE}
+  #cx3-{{ section.id }} .cx3-gal__slide--studio img{padding:0;mix-blend-mode:normal}
   #cx3-{{ section.id }} .cx3-set{padding-top:56px}
   @media(min-width:990px){
     #cx3-{{ section.id }} .cx3-set{display:grid;grid-template-columns:minmax(300px,4fr) 8fr;grid-template-rows:auto 1fr;grid-template-areas:"head grid" "bar grid";column-gap:5vw;padding:120px 6vw 0;align-items:start}
