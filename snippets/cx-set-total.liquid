@@ -1,0 +1,42 @@
+{%- comment -%}
+  ONE source for the Signature Set offer (Codex/ChatGPT review, PR 5).
+  Prices come from the live variants (lowest price in Black for each piece).
+  The saving comes from ONE theme setting, settings.cx_set_saving (Theme settings > CHAOS set offer).
+  Liquid cannot read automatic discounts, so that setting must match the live
+  "Hoodie + Sweatpants Set" automatic discount; verify with Admin draftOrderCalculate
+  (acceptAutomaticDiscounts: true) whenever the discount changes. Set it to 0 to hide every saving claim.
+  Usage: {% render 'cx-set-total', part: 'now' %}  part = now | base | save | save_cents
+{%- endcomment -%}
+{%- liquid
+  assign h = all_products['chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie']
+  assign j = all_products['chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants']
+  assign save = settings.cx_set_saving | default: 0 | times: 100
+  assign base = 0
+  for pp in (1..2)
+    if pp == 1
+      assign prod = h
+    else
+      assign prod = j
+    endif
+    assign lo = nil
+    for v in prod.variants
+      if v.options contains 'Black'
+        if lo == nil or v.price < lo
+          assign lo = v.price
+        endif
+      endif
+    endfor
+    assign base = base | plus: lo
+  endfor
+  assign now = base | minus: save
+  case part
+    when 'base'
+      echo base | money_without_trailing_zeros
+    when 'save'
+      echo save | money_without_trailing_zeros
+    when 'save_cents'
+      echo save
+    else
+      echo now | money_without_trailing_zeros
+  endcase
+-%}

@@ -31,17 +31,25 @@
         assign has_b = true
     endcase
   endfor
+  capture cx_sv
+    render 'cx-set-total', part: 'save'
+  endcapture
+  if settings.cx_set_saving > 0
+    assign cx_set_note = 'Complete the Signature Set and save ' | append: cx_sv | append: '.'
+  else
+    assign cx_set_note = 'Complete the Signature Set.'
+  endif
   assign rec = nil
   assign note = ''
   if has_h and has_j == false
     assign rec = all_products[j_handle]
     assign color = hcolor
-    assign note = 'Complete the Signature Set and save $18.'
+    assign note = cx_set_note
     assign rname = 'Signature Joggers'
   elsif has_j and has_h == false
     assign rec = all_products[h_handle]
     assign color = jcolor
-    assign note = 'Complete the Signature Set and save $18.'
+    assign note = cx_set_note
     assign rname = 'Signature Hoodie'
   elsif has_z and has_w == false
     assign rec = all_products[w_handle]
