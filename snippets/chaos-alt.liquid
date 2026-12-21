@@ -23,7 +23,36 @@
       break
     endif
   endfor
-  assign t = p.title
+  # Dec 21: color + view from the per-color media map when the image isn't linked to a variant
+  assign view = ''
+  capture cx_map
+    render 'cx-media-map', handle: p.handle
+  endcapture
+  assign cx_key = media.id | append: ':'
+  assign cx_rows = cx_map | strip | split: '|'
+  for r in cx_rows
+    assign rr = r | strip
+    if rr contains cx_key
+      assign parts = rr | split: ':'
+      if color == '' and parts[1] != '*'
+        assign color = parts[1]
+      endif
+      case parts[2]
+        when 'F', 'F2'
+          assign view = 'front view'
+        when 'B', 'B2'
+          assign view = 'back view'
+        when 'M'
+          assign view = 'worn by a model'
+        when 'MB'
+          assign view = 'back, worn by a model'
+        when 'D'
+          assign view = 'detail'
+      endcase
+      break
+    endif
+  endfor
+  assign t = p.title | split: ' | ' | first
   assign alt = ''
   if t contains 'Stacked CHAOS Oversized'
     assign alt = "Woman wearing the Stacked CHAOS Oversized Tee, a women's graphic tee"
@@ -60,6 +89,9 @@
     unless t contains 'Gift Card'
       assign alt = alt | append: ' in ' | append: color
     endunless
+  endif
+  if view != ''
+    assign alt = alt | append: ', ' | append: view
   endif
   echo alt
   endif
