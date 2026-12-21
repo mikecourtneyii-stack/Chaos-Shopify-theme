@@ -1,0 +1,73 @@
+{%- comment -%}
+  Creative-direction preview product card. Verified provider views only
+  (media alt card-front / card-back, else the featured image).
+  Usage: {% render 'cxd-card', product: p, size: 'md' %}
+{%- endcomment -%}
+{%- liquid
+  assign front = nil
+  assign back = nil
+  for m in product.media
+    if m.media_type != 'image'
+      continue
+    endif
+    if m.alt contains 'retired'
+      continue
+    endif
+    if front == nil and m.alt contains 'card-front'
+      assign front = m
+    elsif back == nil and m.alt contains 'card-back'
+      assign back = m
+    endif
+  endfor
+  if front == nil
+    assign front = product.featured_media
+  endif
+  assign color_opt = nil
+  assign size_opt = nil
+  for o in product.options_with_values
+    assign on = o.name | downcase
+    if on == 'color' or on == 'colour'
+      assign color_opt = o
+    elsif on == 'size'
+      assign size_opt = o
+    endif
+  endfor
+  assign uid = product.id | append: '-' | append: section.id
+-%}
+<article class="cxd-card cxd-card--{{ size | default: 'md' }}" data-cxd-card>
+  <div class="cxd-card__media{% if back %} has-back{% endif %}">
+    <a href="{{ product.url }}" class="cxd-card__link" tabindex="-1" aria-hidden="true">
+      {%- if front -%}{{ front | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 24vw, 62vw', widths: '360,540,720,900', alt: '', class: 'cxd-card__img cxd-card__img--front' }}{%- endif -%}
+      {%- if back -%}{{ back | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 24vw, 62vw', widths: '360,540,720,900', alt: '', class: 'cxd-card__img cxd-card__img--back' }}{%- endif -%}
+    </a>
+    {%- if back -%}
+      <button type="button" class="cxd-card__flip" data-cxd-flip aria-pressed="false">Back<span class="visually-hidden"> view of {% render 'cx-short-name', title: product.title %}</span></button>
+    {%- endif -%}
+  </div>
+  <div class="cxd-card__meta">
+    <h3 class="cxd-card__title"><a href="{{ product.url }}">{% render 'cx-short-name', title: product.title %}</a></h3>
+    <p class="cxd-card__price">{{ product.price_min | money_without_trailing_zeros }}</p>
+  </div>
+  {%- if color_opt and color_opt.values.size > 1 -%}
+    <p class="cxd-card__colors">{{ color_opt.values | join: ', ' | downcase | capitalize }}</p>
+  {%- elsif color_opt -%}
+    <p class="cxd-card__colors">{{ color_opt.values.first | downcase | capitalize }}</p>
+  {%- endif -%}
+  {%- if product.available and size_opt -%}
+  <div class="cxd-qa" data-cxd-qa>
+    <button type="button" class="cxd-qa__open" data-cxd-qa-open aria-expanded="false" aria-controls="cxd-qa-{{ uid }}">Quick add</button>
+    <div class="cxd-qa__panel" id="cxd-qa-{{ uid }}" hidden>
+      {%- if color_opt and color_opt.values.size > 1 -%}
+        <div class="cxd-qa__row" role="group" aria-label="Color">
+          {%- for v in color_opt.values -%}<button type="button" class="cxd-chip" data-cxd-color="{{ v | escape }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ v | downcase | capitalize }}</button>{%- endfor -%}
+        </div>
+      {%- endif -%}
+      <div class="cxd-qa__row" role="group" aria-label="Size" data-cxd-sizes></div>
+      <p class="cxd-qa__msg" data-cxd-msg aria-live="polite"></p>
+    </div>
+    <script type="application/json" data-cxd-variants>
+      {"c":{% if color_opt %}{{ color_opt.position | minus: 1 }}{% else %}-1{% endif %},"s":{{ size_opt.position | minus: 1 }},"sizes":{{ size_opt.values | json }},"v":[{%- for v in product.variants -%}[{{ v.id }},{{ v.options | json }},{{ v.available }}]{% unless forloop.last %},{% endunless %}{%- endfor -%}]}
+    </script>
+  </div>
+  {%- endif -%}
+</article>
