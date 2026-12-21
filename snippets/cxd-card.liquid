@@ -46,7 +46,13 @@
       when 'chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt'
         assign lead = 'Sage'
     endcase
-    if lead != ''
+    if lead == 'Blossom'
+      for m in product.media
+        if m.preview_image.src contains '441919278438605083'
+          assign front = m
+        endif
+      endfor
+    elsif lead != ''
       for v in product.variants
         if v.options contains lead and v.featured_media
           assign front = v.featured_media
