@@ -1,0 +1,34 @@
+{%- comment -%}
+  CHAOS: one tile color for every product photo. Product flats shot on pure white get
+  mix-blend-mode: multiply over the oat tile color, so white-background flats and the
+  oat-background product tiles sit on the same color (no white boxes next to tinted ones).
+{%- endcomment -%}
+<style>
+  .cxl__ph, .card-gallery, .product-media-container { background-color: #eee5de; }
+  .cxl__ph img.cx-white, .card-gallery img.cx-white, .product-media-container img.cx-white { mix-blend-mode: multiply; }
+</style>
+<script>
+  (function () {
+    var SEL = '.cxl__ph img, .card-gallery img, .product-media-container img';
+    function white(p) { return p[0] > 244 && p[1] > 244 && p[2] > 244; }
+    function check(img) {
+      if (img.dataset.cxTone) return;
+      var src = img.currentSrc || img.src;
+      if (!src || src.indexOf('data:') === 0) return;
+      img.dataset.cxTone = '1';
+      var s = new Image();
+      s.crossOrigin = 'anonymous';
+      s.onload = function () {
+        try {
+          var c = document.createElement('canvas'); c.width = 10; c.height = 10;
+          var x = c.getContext('2d'); x.drawImage(s, 0, 0, 10, 10);
+          if (white(x.getImageData(0, 0, 1, 1).data) && white(x.getImageData(9, 0, 1, 1).data) && white(x.getImageData(0, 9, 1, 1).data)) img.classList.add('cx-white');
+        } catch (e) {}
+      };
+      s.src = src.replace(/([?&])width=\d+/, '$1width=40');
+    }
+    function scan(root) { (root || document).querySelectorAll(SEL).forEach(function (img) { if (img.complete) check(img); else img.addEventListener('load', function () { check(img); }, { once: true }); }); }
+    document.addEventListener('DOMContentLoaded', function () { scan(); });
+    new MutationObserver(function (m) { m.forEach(function (r) { r.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
+  })();
+</script>

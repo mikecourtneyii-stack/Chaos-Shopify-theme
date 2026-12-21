@@ -246,10 +246,10 @@
           "type": "collection_header",
           "settings": {
             "collection": "signature-chaos",
-            "image": "shopify://shop_images/chaos-black-sweats-rainy-window.jpg",
-            "image_2": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
+            "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
             "heading": "Signature",
-            "text": "The everyday uniform. Small chaos, big comfort."
+            "text": "The everyday uniform. Small chaos, big comfort.",
+            "focal_style": "object-position: center 55%"
           }
         },
         "ch_pb": {

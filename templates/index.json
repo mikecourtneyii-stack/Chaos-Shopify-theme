@@ -99,14 +99,6 @@
             "label": "My Therapist Says This Counts. Tank"
           }
         },
-        "look_4": {
-          "type": "look",
-          "settings": {
-            "image": "shopify://shop_images/chaos-black-sweatsuit-kitchen-coffee.jpg",
-            "product": "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
-            "label": ""
-          }
-        },
         "look_5": {
           "type": "look",
           "settings": {
@@ -129,7 +121,6 @@
         "look_1",
         "look_2",
         "look_3",
-        "look_4",
         "look_5",
         "look_6"
       ]
@@ -144,9 +135,8 @@
           "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt",
           "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants"
         ],
-        "image": "shopify://shop_images/chaos-black-sweats-rainy-window.jpg",
-        "image_2": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
-        "focal": "center 35%",
+        "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
+        "focal": "center 55%",
         "heading": "Signature",
         "text": "The everyday uniform. Small chaos, big comfort.",
         "cta": "Shop Signature",
@@ -221,12 +211,6 @@
             "image": "shopify://shop_images/look-gossip-back-redhead.jpg"
           }
         },
-        "ph_4": {
-          "type": "photo",
-          "settings": {
-            "image": "shopify://shop_images/chaos-black-sweats-rainy-window.jpg"
-          }
-        },
         "ph_5": {
           "type": "photo",
           "settings": {
@@ -251,7 +235,6 @@
         "ph_1",
         "ph_2",
         "ph_3",
-        "ph_4",
         "ph_5",
         "ph_6",
         "ph_7"

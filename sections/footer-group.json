@@ -185,7 +185,8 @@
         "background_color": "#F4EFE8",
         "padding-block-start": 36,
         "padding-block-end": 36
-      }
+      },
+      "disabled": true
     },
     "utilities": {
       "type": "footer-utilities",
@@ -230,9 +231,23 @@
         "padding-block-start": 12,
         "padding-block-end": 16
       }
+    },
+    "chaos_footer": {
+      "type": "chaos-footer",
+      "settings": {
+        "heading": "Chaos looks good on her.",
+        "text": "Join the list for 10% off your first order and first dibs on new drops.",
+        "button_label": "Join",
+        "menu_1": "footer-shop",
+        "menu_1_title": "Shop",
+        "menu_2": "footer",
+        "menu_2_title": "Help",
+        "bg": "#f4efe8"
+      }
     }
   },
   "order": [
+    "chaos_footer",
     "footer",
     "utilities"
   ]
