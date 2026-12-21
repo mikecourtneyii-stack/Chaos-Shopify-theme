@@ -208,8 +208,8 @@
   ]</script>
   <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}" data-cxd-media>
     <a href="{{ init_url }}" class="cxd-card__link" data-cxd-link tabindex="-1" aria-hidden="true">
-      <img src="{{ init_f }}&width=720" srcset="{{ init_f }}&width=400 400w, {{ init_f }}&width=720 720w, {{ init_f }}&width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" data-cxd-front>
-      <img src="{% if init_b != '' %}{{ init_b }}&width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}&width=400 400w, {{ init_b }}&width=720 720w, {{ init_b }}&width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
+      <img src="{{ init_f }}?width=720" srcset="{{ init_f }}?width=400 400w, {{ init_f }}?width=720 720w, {{ init_f }}?width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" data-cxd-front>
+      <img src="{% if init_b != '' %}{{ init_b }}?width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}?width=400 400w, {{ init_b }}?width=720 720w, {{ init_b }}?width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
     </a>
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
