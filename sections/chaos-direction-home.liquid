@@ -53,7 +53,7 @@
         if hp != blank and hp != ''
           assign hu = hp | asset_img_url: 'master'
         elsif him
-          assign hu = him | image_url
+          assign hu = him | image_url: width: 1600
         else
           assign hu = ''
         endif
