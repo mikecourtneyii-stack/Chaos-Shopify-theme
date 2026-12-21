@@ -127,6 +127,13 @@
               {%- liquid
                 assign chaos_hex = ''
                 if chaos_is_color
+                  # Dec 21: hex sampled from each color's own product view first
+                  capture chaos_hex
+                    render 'cx-color-hex', name: product_option_value.name
+                  endcapture
+                  assign chaos_hex = chaos_hex | strip
+                endif
+                if chaos_is_color and chaos_hex == blank
                   case product_option_value.name
                     when 'White'
                       assign chaos_hex = '#ffffff'
@@ -201,7 +208,8 @@
                   {% render 'swatch',
                     swatch: product_option_value.swatch,
                     variant_image: featured_media,
-                    mode: 'unscaled'
+                    mode: 'unscaled',
+                    label: product_option_value.name
                   %}
                 {% else %}
                   {% if product_option_value.available == true %}

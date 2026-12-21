@@ -64,3 +64,29 @@
     }
   });
 </script>
+{%- if template.name == 'product' and product.featured_media.variants.size > 0 -%}
+  {%- liquid
+    assign cx_fv = product.featured_media.variants | where: 'available', true | first | default: product.featured_media.variants.first
+    assign cx_ci = nil
+    for o in product.options
+      assign on = o | downcase
+      if on == 'color' or on == 'colour'
+        assign cx_ci = forloop.index0
+      endif
+    endfor
+  -%}
+  {%- if cx_ci != nil -%}
+<script>
+  /* Dec 21: on a bare product URL, select the color the lead photo shows, so swatch and photo agree. */
+  (() => {
+    if (new URLSearchParams(location.search).has('variant')) return;
+    const want = {{ cx_fv.options[cx_ci] | json }};
+    const go = () => {
+      const inp = [...document.querySelectorAll('variant-picker input[type=radio]')].find((i) => i.value === want);
+      if (inp && !inp.checked) inp.click();
+    };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+  })();
+</script>
+  {%- endif -%}
+{%- endif -%}

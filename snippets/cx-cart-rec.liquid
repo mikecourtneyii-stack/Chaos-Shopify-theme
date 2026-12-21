@@ -71,13 +71,61 @@
         render 'cx-short-name', title: rec.title
       endcapture
     endif
+    # Verified Printify view for the shown color (Dec 21): no AI or studio renders in the cart.
+    assign cx_fn = ''
+    case rec.handle
+      when 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+        case color
+          when 'Black'
+            assign cx_fn = '3317571779994333553'
+          when 'Bone'
+            assign cx_fn = '7336761552598123902'
+          when 'Athletic Heather'
+            assign cx_fn = '11750155792742460103'
+        endcase
+      when 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie'
+        case color
+          when 'Black'
+            assign cx_fn = '13272654728152708415'
+          when 'Bone'
+            assign cx_fn = '7738417047076114914'
+          when 'Athletic Heather'
+            assign cx_fn = '14642550621424204727'
+        endcase
+      when 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+        case color
+          when 'Bone'
+            assign cx_fn = '7102257866190434824'
+          when 'Coffee'
+            assign cx_fn = '17330581854679348500'
+          when 'MATCHA'
+            assign cx_fn = '4172476517750878750'
+          when 'Black'
+            assign cx_fn = '2829384891901736645'
+        endcase
+      when 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee'
+        case color
+          when 'Pepper'
+            assign cx_fn = '15203729500135815616'
+          when 'Black'
+            assign cx_fn = '16453247327374053832'
+        endcase
+      when 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+        case color
+          when 'Savana'
+            assign cx_fn = '348207926133903906'
+          when 'Black'
+            assign cx_fn = '4553977307391309603'
+        endcase
+    endcase
     assign img = rec.featured_image
-    if rec.handle == j_handle and color == 'Black'
-      assign img = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg'] | default: rec.featured_image
-    elsif rec.handle == h_handle and color == 'Black'
-      assign img = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png'] | default: rec.featured_image
-    elsif rec.handle == b_handle
-      assign img = images['CHAOS_L01_S05_Pepper_Front_4x5_v02.png'] | default: rec.featured_image
+    if cx_fn != ''
+      for m in rec.media
+        if m.preview_image.src contains cx_fn
+          assign img = m.preview_image
+          break
+        endif
+      endfor
     endif
   -%}
   <div class="cx-rec" data-cx-rec>

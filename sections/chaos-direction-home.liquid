@@ -539,10 +539,10 @@
   #cx3-{{ section.id }} .cxd-card__media{position:relative;aspect-ratio:4/5;background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,var(--oat) 70%);overflow:hidden;border-radius:2px;transition:opacity .18s var(--ease)}
   #cx3-{{ section.id }} .cxd-card__media.is-swapping{opacity:.35}
   #cx3-{{ section.id }} .cxd-card__link{display:block;width:100%;height:100%}
-  #cx3-{{ section.id }} .cxd-card__img{position:absolute;inset:7% 8%;width:84%;height:86%;object-fit:contain;mix-blend-mode:multiply;transition:opacity .45s var(--ease),transform .9s var(--ease-out)}
+  #cx3-{{ section.id }} .cxd-card__img{position:absolute;inset:7% 8%;width:84%;height:86%;object-fit:contain;mix-blend-mode:multiply;transform:scale(var(--k,1));transition:opacity .45s var(--ease),transform .9s var(--ease-out)}
   #cx3-{{ section.id }} .cxd-card__img--back{opacity:0}
   @media(hover:hover){
-    #cx3-{{ section.id }} .cxd-card__media:hover .cxd-card__img{transform:scale(1.025)}
+    #cx3-{{ section.id }} .cxd-card__media:hover .cxd-card__img{transform:scale(calc(var(--k,1) * 1.025))}
     #cx3-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--back{opacity:1}
     #cx3-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--front{opacity:0}
   }
@@ -783,7 +783,7 @@
     card.querySelector('[data-cxd-sw-name]').textContent = x.l;
     const media = card.querySelector('[data-cxd-media]');
     const swap = () => {
-      setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b);
+      setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb);
       media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; side(card, 'front');
       card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
       media.classList.remove('is-swapping');

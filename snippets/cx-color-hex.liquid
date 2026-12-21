@@ -1,0 +1,38 @@
+{%- comment -%} Swatch hex sampled from each color's own Printify product view (Dec 21). Usage: render 'cx-color-hex', name: 'Pepper' {%- endcomment -%}
+{%- liquid
+  assign n = name | downcase | strip
+  case n
+    when 'athletic heather'
+      echo '#aba8b3'
+    when 'black'
+      echo '#1c1c1c'
+    when 'blossom'
+      echo '#f3ccd7'
+    when 'blue spruce'
+      echo '#3d6b6c'
+    when 'bone'
+      echo '#e9e6df'
+    when 'charcoal'
+      echo '#5c5a68'
+    when 'coffee'
+      echo '#635242'
+    when 'denim'
+      echo '#515467'
+    when 'ecru'
+      echo '#ede9de'
+    when 'ivory'
+      echo '#f1e9d2'
+    when 'matcha'
+      echo '#c6cdbb'
+    when 'pepper'
+      echo '#5b5c57'
+    when 'sage'
+      echo '#595844'
+    when 'savana'
+      echo '#7a6854'
+    when 'terracotta'
+      echo '#ed8a77'
+    when 'white'
+      echo '#f7f6f3'
+  endcase
+-%}
