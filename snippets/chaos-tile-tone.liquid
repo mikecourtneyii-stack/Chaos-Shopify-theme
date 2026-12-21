@@ -24,10 +24,12 @@
           var w = s.naturalWidth || 40, h = s.naturalHeight || 40;
           var c = document.createElement('canvas'); c.width = w; c.height = h;
           var x = c.getContext('2d'); x.drawImage(s, 0, 0, w, h);
-          if (white(x.getImageData(1, 1, 1, 1).data) && white(x.getImageData(w - 2, 1, 1, 1).data) && white(x.getImageData(1, h - 2, 1, 1).data) && white(x.getImageData(w - 2, h - 2, 1, 1).data)) img.classList.add('cx-white');
+          /* Top corners + both side edges at mid-height (cuffs of full-length flats can reach the bottom corners). */
+          var pts = [[1, 1], [w - 2, 1], [1, h >> 1], [w - 2, h >> 1]];
+          if (pts.every(function (q) { return white(x.getImageData(q[0], q[1], 1, 1).data); })) img.classList.add('cx-white');
         } catch (e) {}
       };
-      s.src = src.replace(/([?&])width=\d+/, '$1width=40');
+      s.src = src.replace(/([?&])width=\d+/, '$1width=80');
     }
     function scan(root) { (root || document).querySelectorAll(SEL).forEach(function (img) { if (img.complete) check(img); else img.addEventListener('load', function () { check(img); }, { once: true }); }); }
     document.addEventListener('DOMContentLoaded', function () { scan(); });
