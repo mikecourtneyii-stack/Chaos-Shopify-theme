@@ -1,0 +1,19 @@
+{%- comment -%}
+  Display name for a product (preview relaunch): drops the " | search suffix"
+  and the brand prefix the logo already says. Usage: {% render 'cx-short-name', title: product.title %}
+{%- endcomment -%}
+{%- liquid
+  assign n = title | split: ' | ' | first | strip
+  case n
+    when 'CHAOS Looks Good on Her Hoodie'
+      assign n = 'Signature Hoodie'
+    when 'CHAOS Looks Good on Her Sweatpants'
+      assign n = 'Signature Joggers'
+  endcase
+  if n contains 'CHAOS in Motion '
+    assign n = n | replace_first: 'CHAOS in Motion ', ''
+  elsif n contains 'CHAOS '
+    assign n = n | replace_first: 'CHAOS ', ''
+  endif
+  echo n
+-%}
