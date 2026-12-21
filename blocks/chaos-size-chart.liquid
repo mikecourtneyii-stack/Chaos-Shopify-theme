@@ -13,6 +13,8 @@
     assign kind = 'leggings'
   elsif p.title contains 'Zip'
     assign kind = 'zip'
+  elsif p.title contains 'Looks Good on Her Hoodie'
+    assign kind = 'heavyhood'
   elsif p.title contains 'Wide-Leg'
     assign kind = 'wideleg'
   elsif p.title contains 'Boxy'
@@ -39,13 +41,18 @@
 <div class="chaos-size-chart" {{ block.shopify_attributes }}>
   {%- assign r3n = '' -%}{%- assign r3 = '' -%}
   {%- case kind -%}
-    {%- comment -%} CHAOS Dec 21: the next five come from Printify's own size guides for each blank (catalog size-guide API), converted from mm to the nearest ¼ inch. {%- endcomment -%}
+    {%- comment -%} CHAOS Dec 21: the next six come from Printify's own size guides for each blank (catalog size-guide API), converted from mm to the nearest ¼ inch. {%- endcomment -%}
     {%- when 'aop_leggings' -%}
       <p>High-waisted, second-skin fit with lots of stretch. Take your usual size. Measurements are the garment laid flat, before stretch.</p>
       {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
       {%- assign r1n = 'Waist (flat)' -%}{%- assign r1 = '13½,13½,13¾,14,14¼,14¼' | split: ',' -%}
       {%- assign r2n = 'Hip (flat)' -%}{%- assign r2 = '16¼,16½,17½,18¼,19¼,20' | split: ',' -%}
       {%- assign r3n = 'Inseam' -%}{%- assign r3 = '27,27½,28¼,28¾,29¼,30' | split: ',' -%}
+    {%- when 'heavyhood' -%}
+      <p>Relaxed, heavyweight unisex fit with room to layer. Take your usual size, or size down for a neater fit.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '22½,23½,24¾,26,27¼,28¼,29½' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '27,28,29,30,31,32,33' | split: ',' -%}
     {%- when 'zip' -%}
       <p>Relaxed, cropped fit with drop shoulders. Take your usual size, or size up for a slouchier crop.</p>
       {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL' | split: ',' -%}
