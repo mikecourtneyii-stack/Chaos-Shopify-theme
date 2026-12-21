@@ -66,12 +66,13 @@
         "club": {
           "type": "line",
           "settings": {
-            "image": "shopify://shop_images/look-gossip-front-redhead.jpg",
-            "image_back": "shopify://shop_images/look-gossip-back-redhead.jpg",
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Front_4x5_v01.jpg",
+            "image_back": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
             "kicker": "Pickleball Club",
             "heading": "Courtside cute. Paddle optional.",
             "cta": "Shop Pickleball Club",
-            "link": "shopify://collections/out-of-the-kitchen-club"
+            "link": "shopify://collections/out-of-the-kitchen-club",
+            "text": "The Pickleball Club crewneck in Pepper. Paddle Ready on the back."
           }
         }
       },
