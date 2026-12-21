@@ -20,6 +20,20 @@
     }
   }
   @keyframes cxIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  /* Dec 21 motion polish: calm nav state changes, drawer that settles rather than snaps, reduced motion respected */
+  #header-component .header__row,#header-component .header{transition:background-color .45s var(--cx-ease),color .45s var(--cx-ease),box-shadow .45s var(--cx-ease),border-color .45s var(--cx-ease)}
+  .menu-list__link-title{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:2px;transition:background-size .4s var(--cx-ease)}
+  .menu-list__link:hover .menu-list__link-title,.menu-list__link--active .menu-list__link-title{background-size:100% 1px}
+  .cart-drawer .theme-drawer__dialog{transition-timing-function:var(--cx-ease)!important}
+  .cart-drawer .theme-drawer__dialog::backdrop{transition:background-color .45s var(--cx-ease),backdrop-filter .45s var(--cx-ease)}
+  @media (prefers-reduced-motion:no-preference){
+    .cart-drawer .theme-drawer__dialog[open] .cart-items__table-row,.cart-drawer .theme-drawer__dialog[open] .cx-rec{animation:cxRise .55s var(--cx-ease) both}
+    .cart-drawer .theme-drawer__dialog[open] .cart-items__table-row:nth-child(2){animation-delay:.05s}
+    .cart-drawer .theme-drawer__dialog[open] .cart-items__table-row:nth-child(3){animation-delay:.1s}
+    .cart-drawer .theme-drawer__dialog[open] .cx-rec{animation-delay:.14s}
+  }
+  @keyframes cxRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   /* Page-to-page fade (view transitions) a touch slower and softer */
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:var(--cx-ease)}
   /* Cart page + drawer: quiet premium */
