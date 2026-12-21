@@ -94,7 +94,8 @@
           class="sticky-add-to-cart__title"
           data-testid="sticky-product-title"
         >
-          {{ product.title | escape }}
+          {%- capture cx_sticky_title -%}{%- render 'cx-short-name', title: product.title -%}{%- endcapture -%}
+          {{ cx_sticky_title | strip | default: product.title | escape }}
         </p>
         <div
           class="sticky-add-to-cart__variant"
