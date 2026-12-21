@@ -85,6 +85,7 @@
             assign g2 = section.settings.p1_img_2
             assign g3 = section.settings.p1_img_3
             assign g4 = section.settings.p1_img_4
+            assign ga = section.settings.p1_assets
           else
             assign prod = p2
             assign name = section.settings.name_2
@@ -92,7 +93,9 @@
             assign g2 = section.settings.p2_img_2
             assign g3 = section.settings.p2_img_3
             assign g4 = section.settings.p2_img_4
+            assign ga = section.settings.p2_assets
           endif
+          assign ga_list = ga | split: ','
           assign size_index = 0
           for o in prod.options_with_values
             if o.name == 'Size'
@@ -112,6 +115,17 @@
           <div class="cx3-gal" data-gal>
             <div class="cx3-gal__track" data-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ name | escape }} photos">
               {%- assign gi = 0 -%}
+              {%- comment -%} Verified studio composites (theme assets, production art at Printify placement) lead when set {%- endcomment -%}
+              {%- for a in ga_list -%}
+                {%- assign an = a | strip -%}
+                {%- if an != '' -%}
+                  {%- assign gi = gi | plus: 1 -%}
+                  <figure class="cx3-gal__slide cx3-gal__slide--studio" aria-roledescription="slide" aria-label="{{ gi }}">
+                    <img src="{{ an | asset_img_url: '1200x' }}" srcset="{{ an | asset_img_url: '600x' }} 600w, {{ an | asset_img_url: '900x' }} 900w, {{ an | asset_img_url: '1200x' }} 1200w, {{ an | asset_img_url: '1600x' }} 1600w" sizes="(min-width: 990px) 40vw, 50vw" alt="{{ name | escape }} in {{ pair_color | escape }}, {% if an contains 'back' %}back{% else %}front{% endif %}" loading="lazy" width="1600" height="1600">
+                  </figure>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if gi == 0 -%}
               {%- for img in (1..4) -%}
                 {%- case img -%}{%- when 1 -%}{%- assign im = g1 -%}{%- when 2 -%}{%- assign im = g2 -%}{%- when 3 -%}{%- assign im = g3 -%}{%- else -%}{%- assign im = g4 -%}{%- endcase -%}
                 {%- if im -%}
@@ -121,6 +135,7 @@
                   </figure>
                 {%- endif -%}
               {%- endfor -%}
+              {%- endif -%}
             </div>
             {%- if gi > 1 -%}
             <div class="cx3-dots" role="group" aria-label="Choose photo">
@@ -358,6 +373,8 @@
   .cx3-gal__track::-webkit-scrollbar{display:none}
   .cx3-gal__slide{flex:0 0 100%;scroll-snap-align:start;margin:0;overflow:hidden}
   .cx3-gal__slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out)}
+  .cx3-gal__slide--studio{background:#EEE5DE}
+  .cx3-gal__slide--studio img{object-fit:contain}
   @media(hover:hover){.cx3-card:hover .cx3-gal__slide img{transform:scale(1.025)}}
   .cx3-dots{display:flex;gap:6px;justify-content:center;padding:10px 0 0}
   .cx3-dot{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;position:relative}
@@ -629,8 +646,8 @@
   const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
   const SAVE = {{ set_saving | default: 0 }};
   const NAMES = {
-    {%- if p1 -%}{{ p1.handle | json }}: {n: {{ section.settings.name_1 | json }}, i: {% if section.settings.p1_img_1 %}{{ section.settings.p1_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}},{%- endif -%}
-    {%- if p2 -%}{{ p2.handle | json }}: {n: {{ section.settings.name_2 | json }}, i: {% if section.settings.p2_img_1 %}{{ section.settings.p2_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}}{%- endif -%}
+    {%- if p1 -%}{{ p1.handle | json }}: {n: {{ section.settings.name_1 | json }}, i: {% if section.settings.p1_assets != blank %}{{ section.settings.p1_assets | split: ',' | first | strip | asset_img_url: '160x' | json }}{% elsif section.settings.p1_img_1 %}{{ section.settings.p1_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}},{%- endif -%}
+    {%- if p2 -%}{{ p2.handle | json }}: {n: {{ section.settings.name_2 | json }}, i: {% if section.settings.p2_assets != blank %}{{ section.settings.p2_assets | split: ',' | first | strip | asset_img_url: '160x' | json }}{% elsif section.settings.p2_img_1 %}{{ section.settings.p2_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}}{%- endif -%}
   };
 
   // Scroll reveals (see cxReveal below; defined in the second script)
@@ -901,12 +918,14 @@
     {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
     {"type":"product","id":"product_1","label":"Product 1"},
     {"type":"text","id":"name_1","label":"Product 1 display name","default":"Signature Hoodie"},
+    {"type":"text","id":"p1_assets","label":"Product 1 studio images (theme assets, comma list)"},
     {"type":"image_picker","id":"p1_img_1","label":"Product 1 photo 1"},
     {"type":"image_picker","id":"p1_img_2","label":"Product 1 photo 2"},
     {"type":"image_picker","id":"p1_img_3","label":"Product 1 photo 3"},
     {"type":"image_picker","id":"p1_img_4","label":"Product 1 photo 4"},
     {"type":"product","id":"product_2","label":"Product 2"},
     {"type":"text","id":"name_2","label":"Product 2 display name","default":"Signature Joggers"},
+    {"type":"text","id":"p2_assets","label":"Product 2 studio images (theme assets, comma list)"},
     {"type":"image_picker","id":"p2_img_1","label":"Product 2 photo 1"},
     {"type":"image_picker","id":"p2_img_2","label":"Product 2 photo 2"},
     {"type":"image_picker","id":"p2_img_3","label":"Product 2 photo 3"},
