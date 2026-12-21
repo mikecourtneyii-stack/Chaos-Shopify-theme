@@ -1,0 +1,138 @@
+{%- comment -%}
+  One collection line (Drop 02 style, restyled): full-width campaign banner (one wide photo,
+  or two portrait photos side by side), then a product row. Cards use the "card-front" /
+  "card-back" media alts (front flat, back on hover).
+{%- endcomment -%}
+{%- liquid
+  assign c = section.settings.collection
+  assign link = section.settings.link | default: c.url | default: routes.all_products_collection_url
+  assign img1 = section.settings.image
+  assign img2 = section.settings.image_2
+  assign has_banner = false
+  if img1 != blank
+    assign has_banner = true
+  endif
+  assign list = section.settings.products
+  if list == blank and c != blank
+    assign list = c.products
+  endif
+  assign count = 0
+  for p in list limit: section.settings.limit
+    assign count = count | plus: 1
+  endfor
+  assign cols = count
+  if cols > 4
+    assign cols = 4
+  endif
+-%}
+<style>
+  #cxl-{{ section.id }}{background:#fff;color:#2b211b;padding:0 0 clamp(56px,7vw,104px)}
+  #cxl-{{ section.id }} .cxl__banner{position:relative;display:grid;grid-template-columns:{% if img2 != blank %}1fr 1fr{% else %}1fr{% endif %};text-decoration:none;color:#fff;overflow:hidden;background:#e9e1d6}
+  #cxl-{{ section.id }} .cxl__img{display:block;width:100%;height:min(86vh,820px);object-fit:cover;object-position:{{ section.settings.focal }};transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+  #cxl-{{ section.id }} .cxl__banner:hover .cxl__img{transform:scale(1.015)}
+  #cxl-{{ section.id }} .cxl__banner::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(28,20,15,.55) 0%,rgba(28,20,15,.12) 32%,rgba(28,20,15,0) 50%);pointer-events:none}
+  #cxl-{{ section.id }} .cxl__copy{position:absolute;z-index:1;left:clamp(20px,4vw,64px);right:20px;bottom:clamp(28px,5vw,64px)}
+  #cxl-{{ section.id }} .cxl__title{font-family:var(--font-heading--family);font-weight:800;font-size:clamp(40px,5vw,80px);line-height:.92;letter-spacing:-.035em;text-transform:uppercase;margin:0 0 12px;color:#fff}
+  #cxl-{{ section.id }} .cxl__text{font:400 16px/1.5 var(--font-body--family);margin:0 0 22px;max-width:440px;color:#fff;opacity:.92}
+  #cxl-{{ section.id }} .cxl__cta{display:inline-block;font:600 12px/1 var(--font-body--family);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid currentColor;padding-bottom:7px}
+  #cxl-{{ section.id }} .cxl__head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:clamp(56px,6vw,96px) clamp(16px,3vw,48px) 0}
+  #cxl-{{ section.id }} .cxl__head .cxl__title{color:#2b211b;margin:0}
+  #cxl-{{ section.id }} .cxl__head .cxl__text{color:#6b5d53;margin:12px 0 0}
+  #cxl-{{ section.id }} .cxl__all{flex:0 0 auto;font:600 12px/1 var(--font-body--family);letter-spacing:.16em;text-transform:uppercase;color:#2b211b;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:7px}
+  #cxl-{{ section.id }} .cxl__row{display:grid;grid-template-columns:repeat({{ cols | at_least: 1 }},minmax(0,1fr));gap:clamp(10px,1.2vw,18px);padding:clamp(20px,2.2vw,32px) clamp(16px,3vw,48px) 0}
+  #cxl-{{ section.id }} .cxl__card{text-decoration:none;color:inherit;display:block}
+  #cxl-{{ section.id }} .cxl__ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#fff}
+  #cxl-{{ section.id }} .cxl__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s ease}
+  #cxl-{{ section.id }} .cxl__ph .cxl__b{opacity:0}
+  @media (hover:hover){#cxl-{{ section.id }} .cxl__card:hover .cxl__b{opacity:1}}
+  #cxl-{{ section.id }} .cxl__meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px}
+  #cxl-{{ section.id }} .cxl__name{font:500 14px/1.35 var(--font-body--family);margin:0}
+  #cxl-{{ section.id }} .cxl__price{font:400 14px/1.35 var(--font-body--family);color:#6b5d53;margin:0;white-space:nowrap}
+  #cxl-{{ section.id }} .cxl__colors{font:400 13px/1.35 var(--font-body--family);color:#8a7c71;margin:3px 0 0}
+  @media (max-width:749px){
+    #cxl-{{ section.id }} .cxl__img{height:{% if img2 != blank %}auto;aspect-ratio:4/5{% else %}78svh{% endif %}}
+    #cxl-{{ section.id }} .cxl__title{font-size:clamp(34px,10vw,48px)}
+    #cxl-{{ section.id }} .cxl__text{font-size:15px;margin-bottom:16px}
+    #cxl-{{ section.id }} .cxl__head{flex-direction:column;align-items:flex-start;gap:16px;padding:56px 16px 0}
+    #cxl-{{ section.id }} .cxl__row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:18px 16px 0;scrollbar-width:none}
+    #cxl-{{ section.id }} .cxl__row::-webkit-scrollbar{display:none}
+    #cxl-{{ section.id }} .cxl__card{flex:0 0 66%;scroll-snap-align:start}
+    #cxl-{{ section.id }} .cxl__meta{flex-direction:column;gap:2px}
+  }
+</style>
+<section id="cxl-{{ section.id }}" aria-label="{{ section.settings.heading | default: c.title | escape }}">
+  {%- if has_banner -%}
+    <a class="cxl__banner" href="{{ link }}">
+      {{ img1 | image_url: width: 2400 | image_tag: class: 'cxl__img', loading: 'lazy', sizes: '(min-width:750px) 50vw, 50vw', widths: '600,900,1200,1800,2400', alt: img1.alt }}
+      {%- if img2 != blank -%}
+        {{ img2 | image_url: width: 1600 | image_tag: class: 'cxl__img', loading: 'lazy', sizes: '50vw', widths: '600,900,1200,1600', alt: img2.alt }}
+      {%- endif -%}
+      <span class="cxl__copy">
+        <h2 class="cxl__title">{{ section.settings.heading | default: c.title }}</h2>
+        {%- if section.settings.text != blank -%}<p class="cxl__text">{{ section.settings.text }}</p>{%- endif -%}
+        {%- if section.settings.cta != blank -%}<span class="cxl__cta">{{ section.settings.cta }}</span>{%- endif -%}
+      </span>
+    </a>
+  {%- else -%}
+    <div class="cxl__head">
+      <div>
+        <h2 class="cxl__title">{{ section.settings.heading | default: c.title }}</h2>
+        {%- if section.settings.text != blank -%}<p class="cxl__text">{{ section.settings.text }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.cta != blank -%}<a class="cxl__all" href="{{ link }}">{{ section.settings.cta }}</a>{%- endif -%}
+    </div>
+  {%- endif -%}
+  {%- if count > 0 -%}
+  <div class="cxl__row">
+    {%- for p in list limit: section.settings.limit -%}
+      {%- liquid
+        assign f = nil
+        assign b = nil
+        for m in p.media
+          assign a = m.alt | downcase
+          if f == nil and a contains 'card-front'
+            assign f = m
+          elsif b == nil and a contains 'card-back'
+            assign b = m
+          endif
+        endfor
+        if f == nil
+          assign f = p.featured_media
+        endif
+        assign color_opt = nil
+        for o in p.options_with_values
+          assign on = o.name | downcase
+          if on == 'color' or on == 'colour'
+            assign color_opt = o
+          endif
+        endfor
+      -%}
+      <a class="cxl__card" href="{{ p.url }}">
+        <div class="cxl__ph">
+          {%- if f -%}{{ f.preview_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width:750px) 25vw, 66vw', widths: '400,600,900', alt: p.title }}{%- endif -%}
+          {%- if b -%}{{ b.preview_image | image_url: width: 900 | image_tag: class: 'cxl__b', loading: 'lazy', sizes: '(min-width:750px) 25vw, 66vw', widths: '400,600,900', alt: '' }}{%- endif -%}
+        </div>
+        <div class="cxl__meta">
+          <p class="cxl__name">{{ p.title | split: ' | ' | first }}</p>
+          <p class="cxl__price">{%- if p.price_varies -%}From {% endif -%}{{ p.price_min | money_without_trailing_zeros }}</p>
+        </div>
+        {%- if color_opt and color_opt.values.size > 1 -%}<p class="cxl__colors">{{ color_opt.values.size }} colors</p>{%- endif -%}
+      </a>
+    {%- endfor -%}
+  </div>
+  {%- endif -%}
+</section>
+{% schema %}
+{"name":"CHAOS line","settings":[
+{"type":"collection","id":"collection","label":"Collection"},
+{"type":"product_list","id":"products","label":"Products (optional, overrides the collection)","limit":8},
+{"type":"url","id":"link","label":"Link (defaults to the collection)"},
+{"type":"image_picker","id":"image","label":"Campaign photo (leave empty for a text header)"},
+{"type":"image_picker","id":"image_2","label":"Second photo (shows side by side)"},
+{"type":"text","id":"focal","label":"Focal point (CSS)","default":"center 30%"},
+{"type":"text","id":"heading","label":"Heading"},
+{"type":"text","id":"text","label":"Text"},
+{"type":"text","id":"cta","label":"Link label","default":"Shop the line"},
+{"type":"range","id":"limit","label":"Products","min":2,"max":8,"step":1,"default":4}],
+"presets":[{"name":"CHAOS line"}]}
+{% endschema %}

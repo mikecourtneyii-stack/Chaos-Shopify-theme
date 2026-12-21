@@ -146,17 +146,39 @@
     assign sorted_media = selected_product.media
   endif
   # CHAOS: curated gallery. Lead image, then lifestyle (non-square) shots, then a few square mockups; max 6.
-  # With 2+ lifestyle photos, flat Printify mockups (sleeve/shoulder/back close-ups) are hidden entirely.
+  # With 2+ lifestyle photos, flat Printify mockups are hidden, except one whose alt text contains "back".
   if sorted_media.size > 1
     assign chaos_head = sorted_media | slice: 0, 1
     assign chaos_life = '' | split: ','
     assign chaos_square = '' | split: ','
+    assign chaos_back = '' | split: ','
+    assign chaos_video = '' | split: ','
     for media in sorted_media offset: 1
       assign chaos_one = sorted_media | where: 'id', media.id
-      if media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
+      assign chaos_alt_check = media.alt | downcase
+      if chaos_alt_check contains 'retired'
+        # photos retired for accuracy (alt text "retired-photo"): kept in Shopify, never shown
+        continue
+      endif
+      if media.media_type == 'video' or media.media_type == 'external_video'
+        # CHAOS: product videos show right after the lead photo
+        if chaos_video.size == 0
+          assign chaos_video = chaos_one
+        endif
+        continue
+      endif
+      if media.aspect_ratio < 0.6
+        # tall Printify flat drawings (e.g. sweatpants 972x2048): never shown
+        continue
+      elsif media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
         assign chaos_life = chaos_life | concat: chaos_one
       else
-        assign chaos_square = chaos_square | concat: chaos_one
+        assign chaos_alt_down = media.alt | downcase
+        if chaos_back.size == 0 and chaos_alt_down contains 'back'
+          assign chaos_back = chaos_one
+        else
+          assign chaos_square = chaos_square | concat: chaos_one
+        endif
       endif
     endfor
     assign chaos_life_total = chaos_life.size
@@ -176,7 +198,14 @@
     else
       assign chaos_square = chaos_square | slice: 0, chaos_square_max
     endif
-    assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_square | slice: 0, 6
+    # CHAOS: a mockup whose alt text says "back" always shows, so shoppers see the back print.
+    assign chaos_head_alt = chaos_head.first.alt | downcase
+    if chaos_head_alt contains 'laid flat'
+      # CHAOS: gallery leads with the front flat, so the back flat and model photos come before the video
+      assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_video | concat: chaos_back | concat: chaos_square | slice: 0, 6
+    else
+      assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
+    endif
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
@@ -641,6 +670,7 @@
                         assign focal_point_style = 'object-position: ' | append: media.presentation.focal_point | append: ';'
                       endif
                     %}
+                    {%- capture chaos_thumb_alt -%}{%- render 'chaos-alt', media: media -%}{%- endcapture -%}
                     {{
                       media.preview_image
                       | image_url: width: 1024
@@ -648,7 +678,7 @@
                         loading: 'lazy',
                         sizes: 'auto, 110, (min-width: 750px) 160',
                         widths: '240, 352, 832, 1200',
-                        alt: media.alt,
+                        alt: chaos_thumb_alt,
                         style: focal_point_style
                       | escape
                     }}

@@ -31,19 +31,19 @@
   <span class="chaos-garment-badge__origin">
     {%- if origin == 'Made in USA' -%}★ {% endif -%}{{ origin }}
   </span>
-  <span class="chaos-garment-badge__note">{{ origin_note }}</span>
+  {%- if origin == 'Made in USA' -%}<span class="chaos-garment-badge__note">{{ origin_note }}</span>{%- endif -%}
   {%- if fabric != '' -%}
     <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
   {%- endif -%}
+  <span class="chaos-garment-badge__photo-note">Photos are styled to show fit and feel. Your piece is printed to order, so color and placement may vary slightly.</span>
 </div>
 {%- endunless -%}
 
 {% stylesheet %}
   .chaos-garment-badge {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    align-items: baseline;
+    flex-direction: column;
+    gap: 6px;
     padding: 10px 0 4px;
     font-size: 0.8rem;
     letter-spacing: 0.08em;
@@ -58,9 +58,13 @@
   .chaos-garment-badge__fabric {
     opacity: 0.75;
   }
-  .chaos-garment-badge__fabric::before {
-    content: '·';
-    margin-inline-end: 14px;
+  .chaos-garment-badge__photo-note {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.75rem;
+    font-style: italic;
+    opacity: 0.6;
+    line-height: 1.4;
   }
 {% endstylesheet %}
 
