@@ -92,16 +92,42 @@
     if cx_want == ''
       assign cx_ci = nil
     endif
+    assign cx_opts = ''
+    if cx_ci != nil
+      for v in product.variants
+        if v.available and v.options[cx_ci] == cx_want
+          assign cx_opts = v.options | join: '|~|'
+          break
+        endif
+      endfor
+    endif
   -%}
   {%- if cx_ci != nil -%}
 <script>
   /* Dec 21: on a bare product URL, select the color the lead photo shows, so swatch and photo agree. */
   (() => {
-    if (new URLSearchParams(location.search).has('variant')) return;
-    const want = {{ cx_want | json }};
+    /* CHAOS: never override a size/color the shopper or a link already chose. */
+    const q = new URLSearchParams(location.search);
+    if (q.has('variant') || q.has('option_values')) return;
+    const raw = {{ cx_opts | json }};
+    /* No in-stock variant in the lead color: keep Shopify's own available default. */
+    if (!raw) return;
+    const opts = raw.split('|~|');
+    const pick = (v) => [...document.querySelectorAll('variant-picker input[type=radio]')].find((i) => i.value === v);
+    let stopped = false;
+    const stop = (e) => { if (e.isTrusted) stopped = true; };
+    ['pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('variant-picker')) stop(e); }, true));
     const go = () => {
-      const inp = [...document.querySelectorAll('variant-picker input[type=radio]')].find((i) => i.value === want);
-      if (inp && !inp.checked) inp.click();
+      let tries = 0, last = '', at = 0;
+      const step = () => {
+        if (stopped) return;
+        const next = opts.find((v) => pick(v) && !pick(v).checked);
+        if (!next || ++tries > 60) return;
+        /* wait for Horizon to re-render the picker before the next click */
+        if (next !== last || Date.now() - at > 1500) { pick(next).click(); last = next; at = Date.now(); }
+        setTimeout(step, 120);
+      };
+      step();
     };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
   })();

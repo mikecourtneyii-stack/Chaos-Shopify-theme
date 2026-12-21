@@ -1,0 +1,85 @@
+{%- comment -%}
+  CHAOS: splits the listing description (theme side only, no listing edits) into
+  the intro paragraph and the "Product features" / "Care instructions" lists that
+  Printify appends, so the PDP shows a short intro plus tidy Details and Care rows.
+  part: intro | features | care. If the markers are missing, intro shows the whole
+  description and the features/care rows hide themselves.
+{%- endcomment -%}
+{%- liquid
+  assign part = block.settings.part
+  assign d = closest.product.description | default: product.description
+  assign norm = d | replace: '</p>', '<br>' | replace: '<p>', '' | replace: '<br/>', '<br>' | replace: '<br />', '<br>'
+  assign has_f = false
+  if norm contains 'Product features'
+    assign has_f = true
+  endif
+  assign has_c = false
+  if norm contains 'Care instructions'
+    assign has_c = true
+  endif
+  assign intro = norm
+  assign feats = ''
+  assign care = ''
+  if has_f
+    assign bits = norm | split: 'Product features'
+    assign intro = bits[0]
+    assign rest = bits[1]
+    if has_c
+      assign b2 = rest | split: 'Care instructions'
+      assign feats = b2[0]
+      assign care = b2[1]
+    else
+      assign feats = rest
+    endif
+  elsif has_c
+    assign bits = norm | split: 'Care instructions'
+    assign intro = bits[0]
+    assign care = bits[1]
+  endif
+  case part
+    when 'features'
+      assign src = feats
+    when 'care'
+      assign src = care
+    else
+      assign src = intro
+  endcase
+-%}
+{%- if part == 'intro' or part == blank -%}
+  {%- if has_f or has_c -%}
+    <div class="cx-desc cx-desc--intro rte" {{ block.shopify_attributes }}>
+      {%- assign paras = intro | split: '<br><br>' -%}
+      {%- for para in paras -%}{%- assign t = para | strip | remove: '<br>' | strip -%}{%- if t != '' -%}<p>{{ para | strip }}</p>{%- endif -%}{%- endfor -%}
+    </div>
+  {%- else -%}
+    <div class="cx-desc cx-desc--intro rte" {{ block.shopify_attributes }}>{{ d }}</div>
+  {%- endif -%}
+{%- else -%}
+  {%- assign lines = src | split: '<br>' -%}
+  {%- capture items -%}{%- for l in lines -%}{%- assign t = l | strip_html | strip -%}{%- if t != '' -%}{%- if t.size > 2 and t contains '- ' -%}{%- assign first2 = t | slice: 0, 2 -%}{%- if first2 == '- ' -%}{%- assign t = t | slice: 2, 400 -%}{%- endif -%}{%- endif -%}<li>{{ t }}</li>{%- endif -%}{%- endfor -%}{%- endcapture -%}
+  {%- if items != '' -%}
+    <ul class="cx-desc cx-desc--list" {{ block.shopify_attributes }}>{{ items }}</ul>
+  {%- else -%}
+    <span class="cx-desc--empty" hidden></span>
+  {%- endif -%}
+{%- endif -%}
+{%- if part == 'intro' or part == blank -%}
+<style>
+  .cx-desc--intro p{margin:0 0 .8em}
+  .cx-desc--intro p:last-child{margin-bottom:0}
+  .cx-desc--list{margin:0;padding:0 0 4px 1.1em;display:grid;gap:6px;font-size:14px;line-height:1.5}
+  .cx-desc--list li::marker{color:#9a8f86}
+  details:has(.cx-desc--empty), accordion-custom:has(.cx-desc--empty){display:none!important}
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "CHAOS description part",
+  "tag": null,
+  "settings": [
+    {"type":"select","id":"part","label":"Part","default":"intro","options":[{"value":"intro","label":"Intro"},{"value":"features","label":"Product features"},{"value":"care","label":"Care instructions"}]}
+  ],
+  "presets": [{"name":"CHAOS description part"}]
+}
+{% endschema %}
