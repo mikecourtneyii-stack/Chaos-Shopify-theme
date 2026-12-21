@@ -145,9 +145,108 @@
   else
     assign sorted_media = selected_product.media
   endif
+  # CHAOS (Dec 21): per-color gallery. Every media item is classified by color + view in snippets/cx-media-map.
+  # The selected color shows only its own photos (front, back, on-model, lifestyle, video, details); other colors and
+  # anything unverified are hidden rather than shown under the wrong color.
+  assign cx_gallery_done = false
+  capture cx_map
+    render 'cx-media-map', handle: selected_product.handle
+  endcapture
+  assign cx_map = cx_map | strip
+  assign cx_color_i = nil
+  for o in selected_product.options_with_values
+    assign cx_on = o.name | downcase
+    if cx_on == 'color' or cx_on == 'colour'
+      assign cx_color_i = forloop.index0
+    endif
+  endfor
+  if cx_map != blank and cx_color_i != nil
+    assign cx_sel = selected_product.selected_variant.options[cx_color_i]
+    if selected_product.selected_variant == blank
+      # bare URL: the color the lead photo shows (cx-cart-js then selects that swatch)
+      assign cx_sel = ''
+      assign cx_fid = selected_product.featured_media.id | append: ''
+      assign cx_entries = cx_map | split: '|'
+      for e in cx_entries
+        assign cx_p = e | split: ':'
+        if cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
+          assign cx_sel = cx_p[1]
+        endif
+      endfor
+      if cx_sel == ''
+        assign cx_sel = selected_product.selected_or_first_available_variant.options[cx_color_i]
+      endif
+    endif
+    assign cx_views = 'F,B,M,MB,L,V,D' | split: ','
+    assign cx_out = '' | split: ','
+    assign cx_has_f = false
+    assign cx_has_b = false
+    assign cx_d = 0
+    assign cx_entries = cx_map | split: '|'
+    for v in cx_views
+      for e in cx_entries
+        assign cx_p = e | split: ':'
+        if cx_p[2] != v
+          continue
+        endif
+        if cx_p[1] != cx_sel and cx_p[1] != '*'
+          continue
+        endif
+        assign cx_mid = cx_p[0] | plus: 0
+        assign cx_one = selected_product.media | where: 'id', cx_mid
+        if cx_one.size == 0
+          continue
+        endif
+        assign cx_alt = cx_one.first.alt | downcase
+        if cx_alt contains 'retired'
+          continue
+        endif
+        if v == 'D'
+          if cx_d >= 2
+            continue
+          endif
+          assign cx_d = cx_d | plus: 1
+        endif
+        if v == 'F'
+          assign cx_has_f = true
+        endif
+        if v == 'B'
+          assign cx_has_b = true
+        endif
+        assign cx_out = cx_out | concat: cx_one
+      endfor
+      # our own laid-flat front/back only when the provider has none for this color
+      if v == 'B'
+        for e in cx_entries
+          assign cx_p = e | split: ':'
+          if cx_p[1] != cx_sel and cx_p[1] != '*'
+            continue
+          endif
+          assign cx_mid = cx_p[0] | plus: 0
+          assign cx_one = selected_product.media | where: 'id', cx_mid
+          if cx_one.size == 0
+            continue
+          endif
+          assign cx_alt = cx_one.first.alt | downcase
+          if cx_alt contains 'retired'
+            continue
+          endif
+          if cx_p[2] == 'F2' and cx_has_f == false
+            assign cx_out = cx_one | concat: cx_out
+          elsif cx_p[2] == 'B2' and cx_has_b == false
+            assign cx_out = cx_out | concat: cx_one
+          endif
+        endfor
+      endif
+    endfor
+    if cx_out.size > 0
+      assign sorted_media = cx_out | slice: 0, 8
+      assign cx_gallery_done = true
+    endif
+  endif
   # CHAOS: curated gallery. Lead image, then lifestyle (non-square) shots, then a few square mockups; max 6.
   # With 2+ lifestyle photos, flat Printify mockups are hidden, except one whose alt text contains "back".
-  if sorted_media.size > 1
+  if sorted_media.size > 1 and cx_gallery_done != true
     assign chaos_head = sorted_media | slice: 0, 1
     assign chaos_life = '' | split: ','
     assign chaos_square = '' | split: ','

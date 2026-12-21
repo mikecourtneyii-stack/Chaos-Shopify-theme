@@ -24,8 +24,8 @@
       assign mode = 'sig'
       assign asset = 'mood-signature.jpg'
       assign kicker = 'Signature'
-      assign heading = 'Chaos looks good on her.'
-      assign text = 'The pieces everything else is built around. Heavy fleece, small marks, nothing loud.'
+      assign heading = 'The Signature Collection'
+      assign text = ''
       assign lead_h = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie,chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
       assign lead_c = 'Black,Black'
       assign lead_title = 'The Signature Set'
@@ -37,14 +37,14 @@
       assign asset = 'mood-fineprint.jpg'
       assign kicker = 'The Fine Print'
       assign heading = 'Read it twice.'
-      assign text = 'One line, worn plainly. For the women who already know the punchline.'
+      assign text = ''
       assign colors = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt:Blossom|chaos-personal-summer-club-tee-my-thermostat-has-trust-issues:Ivory'
     when 'chaos-in-motion'
       assign mode = 'mo'
       assign asset = 'mood-motion.jpg'
       assign kicker = 'In Motion'
       assign heading = 'The Coffee Edit'
-      assign text = 'The crop zip and the waistband leggings, dyed to match in four colors. Built to hold it together, just like you do.'
+      assign text = 'The crop zip and the waistband leggings, in Coffee, Black, Bone and Matcha.'
       assign lead_h = 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
       assign lead_c = 'Coffee'
       assign group_h = 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
@@ -56,7 +56,7 @@
       assign asset = 'mood-club.jpg'
       assign kicker = 'Pickleball Club'
       assign heading = 'Pickleball Club'
-      assign text = 'For the women who play hard and talk more.'
+      assign text = 'On and off the court.'
       assign colors = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt:Blue Spruce|chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip:Ivory|chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama:White|chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt:Blossom'
   endcase
   assign skip = skip | append: ',' | append: lead_h | append: ',' | append: group_h
@@ -128,8 +128,7 @@
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__side{padding:12vh 6vw 0 5vw}
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__copy{padding:0}
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-block{padding:56px 0 0}
-    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-grid{--cols:2}
-    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-grid > li:nth-child(even){margin-top:64px}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__side{padding-bottom:9vh}
   }
   /* CLUB: wide court photo, copy over it, four across */
   #cxc-{{ section.id }}.cxc--club .cxc-hero__media{aspect-ratio:4/5}
@@ -141,10 +140,10 @@
     #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{padding:0 6vw 7vh}
   }
   /* reveals */
-  #cxc-{{ section.id }} .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
-  #cxc-{{ section.id }} .cxd-rise.is-in{opacity:1;transform:none}
-  #cxc-{{ section.id }} .cxc-hero__media img{transform:scale(1.06);transition:transform 1.6s var(--ease-out)}
-  #cxc-{{ section.id }} .cxc-hero__media.is-in img{transform:scale(1)}
+  #cxc-{{ section.id }}.cxd-ready .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
+  #cxc-{{ section.id }}.cxd-ready .cxd-rise.is-in{opacity:1;transform:none}
+  #cxc-{{ section.id }}.cxd-ready .cxc-hero__media img{transform:scale(1.06);transition:transform 1.6s var(--ease-out)}
+  #cxc-{{ section.id }}.cxd-ready .cxc-hero__media.is-in img{transform:scale(1)}
   /* CARDS v2 (shared with the direction homepage) */
   #cxc-{{ section.id }} .cxd-card{display:flex;flex-direction:column;height:100%}
   #cxc-{{ section.id }} .cxd-card__media{position:relative;aspect-ratio:4/5;background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,var(--oat) 70%);overflow:hidden;border-radius:2px;transition:opacity .18s var(--ease)}
@@ -242,12 +241,8 @@
   {%- endif -%}
 {%- endcapture -%}
 {%- capture rest -%}
-  <ul class="cxc-grid" style="--cols:{% case mode %}{% when 'club' %}4{% when 'mo' %}2{% when 'fp' %}2{% else %}3{% endcase %}">
+  <ul class="cxc-grid" style="--cols:{% case mode %}{% when 'club' %}4{% when 'mo' %}3{% when 'fp' %}2{% else %}3{% endcase %}">
     {%- assign n = 0 -%}
-    {%- if mode == 'mo' -%}
-      <li class="cxd-rise" data-cxd-reveal>{% render 'cxd-card', product: all_products[lead_h], color: lead_c, size: 'md' %}</li>
-      <li class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card', group: group_h, color: group_c, size: 'md' %}</li>
-    {%- endif -%}
     {%- assign hlist = collection.products | map: 'handle' -%}
     {%- if mode == 'fp' or mode == 'club' -%}
       {%- if mode == 'fp' -%}{%- assign fp_first = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}{%- else -%}{%- assign fp_first = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' -%}{%- endif -%}
@@ -261,7 +256,6 @@
       {%- if skip_list contains p.handle -%}{%- continue -%}{%- endif -%}
       {%- assign c = '' -%}
       {%- for pair in color_pairs -%}{%- assign kv = pair | split: ':' -%}{%- if kv[0] == p.handle -%}{%- assign c = kv[1] -%}{%- endif -%}{%- endfor -%}
-      {%- if mode == 'mo' and n == 0 -%}{%- assign n = 1 -%}</ul></div><div class="cxc-block"><div class="cxc-block__head"><h2>{{ lead_title }}</h2></div><ul class="cxc-grid">{%- endif -%}
       <li class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | modulo: 3 | times: 90 }}ms">{% render 'cxd-card', product: p, color: c, size: 'sm' %}</li>
     {%- endfor -%}
   </ul>
@@ -273,12 +267,18 @@
         {{ hero_media }}
         <div class="cxc-hero__side">
           {{ hero_copy }}
-          <div class="cxc-block">{{ rest }}</div>
+          <div class="cxc-block">
+            <ul class="cxc-grid cxc-grid--pair" style="--cols:2">
+              <li class="cxd-rise" data-cxd-reveal>{% render 'cxd-card', product: all_products[lead_h], color: lead_c, size: 'md' %}</li>
+              <li class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card', group: group_h, color: group_c, size: 'md' %}</li>
+            </ul>
+          </div>
         </div>
       </section>
+      <div class="cxc-block"><div class="cxc-block__head"><h2>{{ lead_title }}</h2></div>{{ rest }}</div>
     {%- when 'club' -%}
       <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
-      <div class="cxc-block"><div class="cxc-block__head"><h2>The kit</h2><p class="cxc-block__note">{{ collection.products_count }} pieces</p></div>{{ rest }}</div>
+      <div class="cxc-block"><div class="cxc-block__head"><h2>Club Essentials</h2><p class="cxc-block__note">{{ collection.products_count }} pieces</p></div>{{ rest }}</div>
     {%- when 'fp' -%}
       <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
       <div class="cxc-block">{{ rest }}</div>
@@ -293,13 +293,22 @@
   const root = document.getElementById('cxc-{{ section.id }}');
   if (!root) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Reveals
-  const els = root.querySelectorAll('[data-cxd-reveal]');
-  if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('is-in')); }
-  else {
-    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
-    els.forEach(e => io.observe(e));
-  }
+  // Reveals that can never leave content hidden: only below-the-fold items animate, anything scrolled past
+  // (fast scroll) is shown at once, and if nobody scrolls within 4s (screenshot tools, readers) all are shown.
+  const cxReveal = (root, sel, readyCls, margin) => {
+    const els = [...root.querySelectorAll(sel)];
+    const show = (e) => e.classList.add('is-in');
+    if (reduce || !('IntersectionObserver' in window)) { els.forEach(show); return; }
+    els.forEach(e => { if (e.getBoundingClientRect().top < innerHeight * 0.92) show(e); });
+    root.classList.add(readyCls);
+    const io = new IntersectionObserver((es) => es.forEach(x => { if (x.isIntersecting || x.boundingClientRect.bottom < 0) { show(x.target); io.unobserve(x.target); } }), { rootMargin: margin, threshold: 0 });
+    els.forEach(e => { if (!e.classList.contains('is-in')) io.observe(e); });
+    let raf = 0, moved = false;
+    document.addEventListener('scroll', () => { moved = true; if (raf) return; raf = requestAnimationFrame(() => { raf = 0; els.forEach(e => { if (!e.classList.contains('is-in') && e.getBoundingClientRect().top < innerHeight) show(e); }); }); }, { passive: true, capture: true });
+    const late = () => setTimeout(() => { root.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; }); if (!moved) els.forEach(show); }, 4000);
+    document.readyState === 'complete' ? late() : addEventListener('load', late, { once: true });
+  };
+  cxReveal(root, '[data-cxd-reveal]', 'cxd-ready', '0px 0px 8% 0px');
   // Gentle drift on large campaign images
   const drift = [...root.querySelectorAll('[data-cxd-drift]')];
   if (!reduce && drift.length) {
