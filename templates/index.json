@@ -35,7 +35,7 @@
         "p2_img_2": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png",
         "ed_front": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
         "ed_back": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png",
-        "ed_label": "Quiet on the front. The point is on the back."
+        "ed_label": ""
       },
       "blocks": {
         "boxy": {
@@ -45,7 +45,7 @@
             "image_back": "shopify://shop_images/CHAOS_L01_S05_Pepper_Back_4x5_v01.png",
             "kicker": "Signature",
             "heading": "Life's a mess. Dress accordingly.",
-            "text": "The boxy tee in Pepper. Small chaos on the front, the advice on the back.",
+            "text": "The boxy tee in Pepper.",
             "cta": "Shop the boxy tee",
             "link": "shopify://collections/signature-chaos"
           }
@@ -57,8 +57,8 @@
             "image_back": "shopify://shop_images/CHAOS_L02_M07_Coffee_Back_4x5_v01.png",
             "flip": true,
             "kicker": "In Motion",
-            "heading": "Coffee, head to toe.",
-            "text": "The cropped zip and waistband leggings in Coffee.",
+            "heading": "The Coffee Edit",
+            "text": "Cropped zip and waistband leggings.",
             "cta": "Shop In Motion",
             "link": "shopify://collections/chaos-in-motion"
           }
@@ -68,11 +68,11 @@
           "settings": {
             "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Front_4x5_v01.jpg",
             "image_back": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
-            "kicker": "Pickleball Club",
-            "heading": "Courtside cute. Paddle optional.",
+            "kicker": "The Collection",
+            "heading": "Pickleball Club",
             "cta": "Shop Pickleball Club",
             "link": "shopify://collections/out-of-the-kitchen-club",
-            "text": "The Pickleball Club crewneck in Pepper. Paddle Ready on the back."
+            "text": "The crewneck in Pepper."
           }
         }
       },
