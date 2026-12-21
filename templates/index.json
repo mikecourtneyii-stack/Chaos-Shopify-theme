@@ -98,8 +98,8 @@
           "chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings"
         ],
         "link": "shopify://collections/all",
-        "heading": "Fresh off the to-do list",
-        "text": "New drops for the woman with 47 tabs open.",
+        "heading": "Just dropped",
+        "text": "New pieces for the woman with 47 tabs open.",
         "cta": "Shop new",
         "limit": 4
       }
@@ -126,8 +126,8 @@
     "looks": {
       "type": "chaos-looks",
       "settings": {
-        "heading": "Caught in the wild",
-        "text": "School run, pickleball, group chat meltdown. Still cute."
+        "heading": "Spotted in the wild",
+        "text": "School run, court, group chat meltdown. Still cute."
       },
       "blocks": {
         "look_0": {
@@ -201,7 +201,7 @@
         "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
         "focal": "center 55%",
         "heading": "Signature",
-        "text": "The uniform for running everyone's life. Small logo, big energy.",
+        "text": "Looks expensive. Acts like sweats.",
         "cta": "Shop Signature",
         "limit": 4
       }
@@ -220,7 +220,7 @@
         "image_2": "shopify://shop_images/look-gossip-back-redhead.jpg",
         "focal": "center 30%",
         "heading": "Pickleball Club",
-        "text": "Came for the pickleball. Stayed for the gossip.",
+        "text": "Courtside cute. Paddle optional.",
         "cta": "Shop Pickleball Club",
         "limit": 4,
         "lead": "back"
@@ -235,7 +235,7 @@
           "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt"
         ],
         "heading": "The Fine Print",
-        "text": "Says the quiet part on the back. Read it twice.",
+        "text": "Quiet on the front. Unfiltered on the back.",
         "cta": "Shop The Fine Print",
         "limit": 4,
         "lead": "back"
@@ -245,7 +245,7 @@
       "type": "chaos-lookbook",
       "settings": {
         "heading": "#chaoslooksgoodonher",
-        "text": "Proof it's working.",
+        "text": "Your chaos, styled. Tag us and we'll hype you.",
         "link_label": "Follow on Instagram",
         "link": "https://www.instagram.com/chaoslooksgood",
         "speed": 70
