@@ -1,0 +1,12 @@
+{
+  "sections": {
+    "campaign": {
+      "type": "chaos-campaign-coll",
+      "settings": {
+        "ui_font": "dm_sans_n4",
+        "launch_safe": true
+      }
+    }
+  },
+  "order": ["campaign"]
+}

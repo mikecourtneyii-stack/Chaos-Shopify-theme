@@ -19,10 +19,13 @@
   assign group_c = ''
   assign skip = ''
   assign colors = ''
+  assign still = ''
+  assign still_bg = '#EEE5DE'
   case h
     when 'signature-chaos'
       assign mode = 'sig'
       assign asset = 'mood-signature.jpg'
+      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/13272654728152708415_2048.jpg~1~Signature Hoodie in Black,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/3317571779994333553_2048.jpg~1~Signature Joggers in Black'
       assign kicker = 'Signature'
       assign heading = 'The Signature Collection'
       assign text = ''
@@ -35,6 +38,8 @@
     when 'the-fine-print'
       assign mode = 'fp'
       assign asset = 'mood-fineprint.jpg'
+      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back'
+      assign still_bg = '#E6DACD'
       assign kicker = 'The Fine Print'
       assign heading = 'Read it twice.'
       assign text = ''
@@ -42,6 +47,8 @@
     when 'chaos-in-motion'
       assign mode = 'mo'
       assign asset = 'mood-motion.jpg'
+      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front'
+      assign still_bg = '#E9DFD3'
       assign kicker = 'In Motion'
       assign heading = 'The Coffee Edit'
       assign text = 'The crop zip and the waistband leggings, in Coffee, Black, Bone and Matcha.'
@@ -54,6 +61,8 @@
     when 'out-of-the-kitchen-club'
       assign mode = 'club'
       assign asset = 'mood-club.jpg'
+      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/16889450686958668414_2048.jpg~1.15~Pickleball Club Crewneck in Blue Spruce, front,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17608331524497305681_2048.jpg~1.15~Pickleball Club Crewneck in Pepper, back'
+      assign still_bg = '#E8E0D3'
       assign kicker = 'Pickleball Club'
       assign heading = 'Pickleball Club'
       assign text = ''
@@ -221,7 +230,9 @@
 {%- endcapture -%}
 {%- capture hero_media -%}
   <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 30%{% when 'mo' %}50% 35%{% when 'fp' %}50% 40%{% else %}88% 30%{% endcase %}">
-    {%- if asset != blank -%}
+    {%- if section.settings.launch_safe and still != '' -%}
+      {% render 'cx-still', items: still, layout: 'pair', bg: still_bg %}
+    {%- elsif asset != blank -%}
       <img src="{{ asset | asset_img_url: '1600x' }}" srcset="{{ asset | asset_img_url: '800x' }} 800w, {{ asset | asset_img_url: '1600x' }} 1600w, {{ asset | asset_img_url: '2400x' }} 2400w" sizes="100vw" alt="" fetchpriority="high">
       <figcaption class="cxc-mood">Mood reference</figcaption>
     {%- elsif collection.image -%}
@@ -391,7 +402,8 @@
 {
   "name": "CHAOS campaign page",
   "settings": [
-    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"}
+    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
+    {"type":"checkbox","id":"launch_safe","label":"Launch-safe: product stills, no mood images","default":false}
   ],
   "presets": []
 }
