@@ -236,9 +236,9 @@
           "type": "collection_header",
           "settings": {
             "collection": "chaos-in-motion",
-            "image": "shopify://shop_images/nat-04-pilates-clean.jpg",
-            "image_2": "shopify://shop_images/nat-03-trail-clean.jpg",
-            "heading": "CHAOS in Motion",
+            "image": "shopify://shop_images/CHAOS_L02_M07_Coffee_Front_4x5_v02.png",
+            "image_2": "shopify://shop_images/CHAOS_L02_M07_Coffee_Back_4x5_v01.png",
+            "heading": "chaos in motion",
             "text": "Built to hold it together, just like you do."
           }
         },
@@ -246,19 +246,19 @@
           "type": "collection_header",
           "settings": {
             "collection": "signature-chaos",
-            "image": "shopify://shop_images/emb-hoodie-detail-v2.jpg",
-            "heading": "Signature",
+            "image": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
+            "heading": "signature",
             "text": "Looks expensive. Acts like sweats.",
-            "focal_style": "object-position: center 55%"
+            "image_2": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png"
           }
         },
         "ch_pb": {
           "type": "collection_header",
           "settings": {
             "collection": "out-of-the-kitchen-club",
-            "image": "shopify://shop_images/look-gossip-front-redhead.jpg",
-            "image_2": "shopify://shop_images/look-gossip-back-redhead.jpg",
-            "heading": "Pickleball Club",
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Front_4x5_v01.jpg",
+            "image_2": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
+            "heading": "pickleball club",
             "text": "Courtside cute. Paddle optional."
           }
         }
