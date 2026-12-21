@@ -3,9 +3,9 @@
   {% assign product_title = '<p role="heading" aria-level="3">' | append: text | append: '</p>' %}
   {% render 'text', fallback_text: product_title, block: block %}
 {% else %}
-  {% assign display_title = closest.product.title | split: ' | ' | first %}
+  {% capture display_title %}{% render 'cx-short-name', title: closest.product.title %}{% endcapture %}{% assign display_title = display_title | strip %}
   {% assign override_text = nil %}
-  {% if closest.product.title contains ' | ' %}
+  {% if display_title != closest.product.title %}
     {% assign override_text = block.settings.text | replace: closest.product.title, display_title %}
   {% endif %}
   {% assign product_title = '<p role="heading" aria-level="3">' | append: display_title | append: '</p>' %}

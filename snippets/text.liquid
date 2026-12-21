@@ -12,9 +12,12 @@
 
 {% liquid
   assign block_settings = block.settings
-  if override_text == blank and closest.product.title contains ' | '
+  if override_text == blank and closest.product.title != blank
     assign cx_full_title = closest.product.title | escape
-    assign cx_short_title = closest.product.title | split: ' | ' | first | escape
+    capture cx_short_title
+      render 'cx-short-name', title: closest.product.title
+    endcapture
+    assign cx_short_title = cx_short_title | strip | escape
     if block_settings.text contains closest.product.title
       assign override_text = block_settings.text | replace: closest.product.title, cx_short_title
     elsif block_settings.text contains cx_full_title
