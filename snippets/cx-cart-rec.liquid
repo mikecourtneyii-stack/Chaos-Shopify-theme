@@ -76,6 +76,8 @@
       assign img = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg'] | default: rec.featured_image
     elsif rec.handle == h_handle and color == 'Black'
       assign img = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png'] | default: rec.featured_image
+    elsif rec.handle == b_handle
+      assign img = images['CHAOS_L01_S05_Pepper_Front_4x5_v02.png'] | default: rec.featured_image
     endif
   -%}
   <div class="cx-rec" data-cx-rec>
