@@ -1,0 +1,808 @@
+{%- comment -%}
+  Creative direction preview (unpublished theme only, ?view=direction).
+  Campaign images are INTERNAL MOOD REFERENCES stored as theme assets
+  (mood-*.jpg). Never move them into Files, listings, feeds or ads.
+  Shopping components use verified provider views only (cxd-card).
+  Full-bleed campaign hero (dedicated mobile + desktop crops) under a
+  transparent header, The Signature Set (studio galleries, separate sizes,
+  set price), front/back editorial, line stories, and a small motion system.
+{%- endcomment -%}
+{%- liquid
+  assign p1 = section.settings.product_1
+  assign p2 = section.settings.product_2
+  assign pair_color = section.settings.pair_color
+  assign set_saving = section.settings.set_saving | times: 100
+-%}
+<div class="cx3" id="cx3-{{ section.id }}" data-cx3>
+  {%- comment -%} HERO {%- endcomment -%}
+  <section class="cx3-hero" aria-labelledby="cx3-h1">
+    <div class="cx3-hero__media" data-parallax="0.18">
+      <picture>
+        {%- if section.settings.hero_wide -%}
+          <source media="(min-width: 990px)" srcset="{{ section.settings.hero_wide | image_url: width: 1600 }} 1600w, {{ section.settings.hero_wide | image_url: width: 2400 }} 2400w, {{ section.settings.hero_wide | image_url: width: 3000 }} 3000w" sizes="100vw">
+        {%- endif -%}
+        {%- if section.settings.hero_mobile -%}
+          {{ section.settings.hero_mobile | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '600,900,1200,1400', alt: section.settings.hero_alt, class: 'cx3-hero__img' }}
+        {%- endif -%}
+      </picture>
+      {%- if section.settings.hero_asset != blank -%}
+        <img src="{{ section.settings.hero_asset | asset_img_url: '2400x' }}" srcset="{{ section.settings.hero_asset | asset_img_url: '900x' }} 900w, {{ section.settings.hero_asset | asset_img_url: '1400x' }} 1400w, {{ section.settings.hero_asset | asset_img_url: 'master' }} 1536w" sizes="100vw" alt="" class="cx3-hero__img cxd-hero__img" fetchpriority="high">
+      {%- endif -%}
+      {%- if section.settings.hero_mobile == blank and section.settings.hero_asset == blank and section.settings.hero_reserved != blank -%}
+        <div class="cx3-reserved cx3-reserved--hero" role="img" aria-label="Photo reserved"><span>{{ section.settings.hero_reserved }}</span></div>
+      {%- endif -%}
+    </div>
+    <div class="cx3-hero__shade" aria-hidden="true"></div>
+    <div class="cx3-hero__copy">
+      <h1 id="cx3-h1" class="cx3-display cx3-h1">
+        {%- assign words = section.settings.heading | split: ' ' -%}
+        {%- for w in words -%}<span class="cx3-w" style="--i:{{ forloop.index0 }}"><span>{{ w }}</span></span>{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}
+      </h1>
+      <a class="cx3-cta" href="#signature-set">{{ section.settings.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>
+    </div>
+  </section>
+
+  {%- comment -%} THE SIGNATURE SET {%- endcomment -%}
+  {%- if p1 and p2 -%}
+  <section class="cx3-set" id="signature-set" aria-labelledby="cx3-set-h">
+    <header class="cx3-set__head" data-reveal>
+      <p class="cx3-kicker">Signature</p>
+      <h2 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }}</h2>
+      <p class="cx3-set__price">
+        <span class="cx3-set__now">{{ section.settings.set_price }} for the set</span>
+        <span class="cx3-set__was"><span class="visually-hidden">Regular price </span><s>{{ section.settings.set_regular }}</s> separately</span>
+        <span class="cx3-set__save">Save {{ section.settings.set_saving | prepend: '$' }}</span>
+      </p>
+    </header>
+    <div class="cx3-set__grid">
+      {%- for n in (1..2) -%}
+        {%- liquid
+          if n == 1
+            assign prod = p1
+            assign name = section.settings.name_1
+            assign g1 = section.settings.p1_img_1
+            assign g2 = section.settings.p1_img_2
+            assign g3 = section.settings.p1_img_3
+            assign g4 = section.settings.p1_img_4
+          else
+            assign prod = p2
+            assign name = section.settings.name_2
+            assign g1 = section.settings.p2_img_1
+            assign g2 = section.settings.p2_img_2
+            assign g3 = section.settings.p2_img_3
+            assign g4 = section.settings.p2_img_4
+          endif
+          assign size_index = 0
+          for o in prod.options_with_values
+            if o.name == 'Size'
+              assign size_index = forloop.index0
+            endif
+          endfor
+          assign low = nil
+          for v in prod.variants
+            if v.options contains pair_color
+              if low == nil or v.price < low
+                assign low = v.price
+              endif
+            endif
+          endfor
+        -%}
+        <article class="cx3-card" data-card data-short="{% if n == 1 %}hoodie{% else %}joggers{% endif %}" data-reveal style="--d:{{ n | minus: 1 | times: 120 }}ms">
+          <div class="cx3-gal" data-gal>
+            <div class="cx3-gal__track" data-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ name | escape }} photos">
+              {%- assign gi = 0 -%}
+              {%- for img in (1..4) -%}
+                {%- case img -%}{%- when 1 -%}{%- assign im = g1 -%}{%- when 2 -%}{%- assign im = g2 -%}{%- when 3 -%}{%- assign im = g3 -%}{%- else -%}{%- assign im = g4 -%}{%- endcase -%}
+                {%- if im -%}
+                  {%- assign gi = gi | plus: 1 -%}
+                  <figure class="cx3-gal__slide" aria-roledescription="slide" aria-label="{{ gi }}">
+                    {{ im | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 40vw, 50vw', widths: '400,600,900,1200', alt: im.alt }}
+                  </figure>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            {%- if gi > 1 -%}
+            <div class="cx3-dots" role="group" aria-label="Choose photo">
+              {%- for d in (1..gi) -%}
+                <button type="button" class="cx3-dot" data-dot="{{ forloop.index0 }}" aria-label="Photo {{ d }} of {{ gi }}" {% if forloop.first %}aria-current="true"{% endif %}></button>
+              {%- endfor -%}
+            </div>
+            {%- endif -%}
+          </div>
+          <div class="cx3-card__row">
+            <h3 class="cx3-card__title"><a href="{{ prod.url }}">{{ name }}</a></h3>
+            <p class="cx3-card__price" data-price>{{ low | money_without_trailing_zeros }}</p>
+          </div>
+          <fieldset class="cx3-sizes">
+            <legend class="visually-hidden">{{ name }} size</legend>
+            {%- for v in prod.variants -%}
+              {%- if v.options contains pair_color -%}
+                {%- assign vsize = v.options[size_index] -%}
+                <button type="button" class="cx3-size" data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
+              {%- endif -%}
+            {%- endfor -%}
+          </fieldset>
+          <button type="button" class="cx3-solo" data-add-one disabled>Or add this piece only</button>
+        </article>
+      {%- endfor -%}
+    </div>
+    <div class="cx3-set__bar" data-reveal>
+      <button type="button" class="cx3-btn" data-add-both disabled>
+        <span data-both-label>Choose your size</span>
+      </button>
+      <p class="cx3-hint" data-hint aria-live="polite"></p>
+      <p class="cx3-fine">{{ section.settings.set_note }}</p>
+      <p class="cx3-err" data-err role="alert" hidden></p>
+    </div>
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} FRONT / BACK EDITORIAL {%- endcomment -%}
+  {%- if section.settings.ed_front and section.settings.ed_back -%}
+  <section class="cx3-ed" aria-label="{{ section.settings.ed_label | default: 'Front and back' | escape }}">
+    <figure class="cx3-ed__fig cx3-mask" data-reveal>
+      {{ section.settings.ed_front | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '50vw', widths: '500,800,1100,1400', alt: section.settings.ed_front.alt }}
+      <figcaption>Front</figcaption>
+    </figure>
+    <figure class="cx3-ed__fig cx3-mask" data-reveal style="--d:140ms">
+      {{ section.settings.ed_back | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '50vw', widths: '500,800,1100,1400', alt: section.settings.ed_back.alt }}
+      <figcaption>Back</figcaption>
+    </figure>
+    {%- if section.settings.ed_label != blank -%}<p class="cx3-ed__line cx3-display" data-reveal>{{ section.settings.ed_label }}</p>{%- endif -%}
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} CANDID STRIP: photography carries it, captions stay small {%- endcomment -%}
+  {%- if section.settings.st_img_1 -%}
+  <section class="cx3-strip" aria-label="Lookbook">
+    <div class="cx3-strip__track" tabindex="0" role="region" aria-label="Lookbook photos, scroll sideways">
+      {%- for i in (1..4) -%}
+        {%- case i -%}
+          {%- when 1 -%}{%- assign im = section.settings.st_img_1 -%}{%- assign cap = section.settings.st_cap_1 -%}{%- assign lk = section.settings.st_link_1 -%}
+          {%- when 2 -%}{%- assign im = section.settings.st_img_2 -%}{%- assign cap = section.settings.st_cap_2 -%}{%- assign lk = section.settings.st_link_2 -%}
+          {%- when 3 -%}{%- assign im = section.settings.st_img_3 -%}{%- assign cap = section.settings.st_cap_3 -%}{%- assign lk = section.settings.st_link_3 -%}
+          {%- else -%}{%- assign im = section.settings.st_img_4 -%}{%- assign cap = section.settings.st_cap_4 -%}{%- assign lk = section.settings.st_link_4 -%}
+        {%- endcase -%}
+        {%- if im -%}
+          <figure class="cx3-strip__item">
+            <a href="{{ lk | default: '#' }}" class="cx3-strip__link">
+              <span class="cx3-strip__img cx3-mask" data-reveal style="--d:{{ forloop.index0 | times: 90 }}ms">{{ im | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 30vw, 78vw', widths: '400,600,800,1000', alt: im.alt }}</span>
+              {%- if cap != blank -%}<figcaption>{{ cap }}</figcaption>{%- endif -%}
+            </a>
+          </figure>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} CAMPAIGN MODULES + CURATED SHOPPING {%- endcomment -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign bs = block.settings
+      assign mood_src = ''
+      if bs.asset != blank
+        assign mood_src = bs.asset
+      endif
+    -%}
+    {%- case block.type -%}
+      {%- when 'feature' -%}
+        <section class="cxd-feature" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
+          <figure class="cxd-feature__media cxd-reveal" data-cxd-reveal>
+            {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 58vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
+            <figcaption class="cxd-mood">Mood reference</figcaption>
+          </figure>
+          <div class="cxd-feature__copy">
+            <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
+            <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2 cxd-rise" data-cxd-reveal>{{ bs.heading }}</h2>
+            {%- if bs.text != blank -%}<p class="cxd-text cxd-rise" data-cxd-reveal>{{ bs.text }}</p>{%- endif -%}
+            <div class="cxd-feature__cards">
+              {%- for p in bs.products limit: 2 -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 120 }}ms">{% render 'cxd-card-v1', product: p, size: 'md' %}</div>{%- endfor -%}
+            </div>
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink cxd-rise" data-cxd-reveal href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+          </div>
+        </section>
+
+      {%- when 'split' -%}
+        <section class="cxd-split" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
+          <div class="cxd-split__media">
+            <figure class="cxd-split__fig cxd-reveal" data-cxd-reveal>
+              {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 44vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}">{%- endif -%}
+              <figcaption class="cxd-mood">Mood reference</figcaption>
+            </figure>
+          </div>
+          <div class="cxd-split__body">
+            <header class="cxd-split__head">
+              <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
+              <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2 cxd-rise" data-cxd-reveal>{{ bs.heading }}</h2>
+              {%- if bs.text != blank -%}<p class="cxd-text cxd-rise" data-cxd-reveal>{{ bs.text }}</p>{%- endif -%}
+            </header>
+            <div class="cxd-grid">
+              {%- for p in bs.products -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | modulo: 2 | times: 110 }}ms">{% render 'cxd-card-v1', product: p, size: 'sm' %}</div>{%- endfor -%}
+            </div>
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+          </div>
+        </section>
+
+      {%- when 'wide' -%}
+        <section class="cxd-wide" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
+          <figure class="cxd-wide__fig cxd-reveal" data-cxd-reveal>
+            {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="100vw" alt="" loading="lazy" class="cxd-img" style="--pos-m:{{ bs.pos | default: '50% 50%' }};--pos-d:{{ bs.pos_d | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
+            <figcaption class="cxd-mood">Mood reference</figcaption>
+            <div class="cxd-wide__copy">
+              <p class="cx3-kicker">{{ bs.kicker }}</p>
+              <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
+              {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+            </div>
+          </figure>
+          {%- if bs.products.count > 0 -%}
+            <div class="cxd-row" data-cxd-row>
+              <div class="cxd-row__track" tabindex="0" role="region" aria-label="{{ bs.heading | escape }} pieces, scroll sideways" data-cxd-track>
+                {%- for p in bs.products -%}<div class="cxd-row__item cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 80 }}ms">{% render 'cxd-card-v1', product: p, size: 'md' %}</div>{%- endfor -%}
+              </div>
+              <div class="cxd-row__nav"><button type="button" data-cxd-prev aria-label="Previous pieces">←</button><button type="button" data-cxd-next aria-label="Next pieces">→</button></div>
+            </div>
+          {%- endif -%}
+        </section>
+
+      {%- when 'row' -%}
+        <section class="cxd-shop{% if bs.tone %} cxd-shop--tone{% endif %}" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
+          <header class="cxd-shop__head">
+            <h2 id="cxd-h-{{ block.id }}" class="cxd-h3">{{ bs.heading }}</h2>
+            {%- if bs.cta != blank -%}<a class="cxd-link" href="{{ bs.link }}">{{ bs.cta }}</a>{%- endif -%}
+          </header>
+          <div class="cxd-row" data-cxd-row>
+            <div class="cxd-row__track" tabindex="0" role="region" aria-label="{{ bs.heading | escape }}, scroll sideways" data-cxd-track>
+              {%- for p in bs.products -%}<div class="cxd-row__item cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 70 }}ms">{% render 'cxd-card-v1', product: p, size: 'sm' %}</div>{%- endfor -%}
+            </div>
+            <div class="cxd-row__nav"><button type="button" data-cxd-prev aria-label="Previous pieces">←</button><button type="button" data-cxd-next aria-label="Next pieces">→</button></div>
+          </div>
+        </section>
+    {%- endcase -%}
+  {%- endfor -%}
+
+  {%- comment -%} MOCK BAG {%- endcomment -%}
+  <div class="cx3-bag" data-bag hidden>
+    <div class="cx3-bag__scrim" data-bag-close></div>
+    <div class="cx3-bag__panel" role="dialog" aria-modal="true" aria-labelledby="cx3-bag-h" tabindex="-1">
+      <div class="cx3-bag__top"><h2 id="cx3-bag-h">Your bag</h2><button type="button" class="cx3-bag__x" data-bag-close aria-label="Close bag">Close</button></div>
+      <ul class="cx3-bag__lines" data-lines></ul>
+      <p class="cx3-bag__sub"><span>Subtotal</span> <strong data-sub></strong></p>
+      <p class="cx3-fine" data-bag-save hidden></p>
+      <a class="cx3-btn" href="{{ routes.cart_url }}">View bag</a>
+    </div>
+  </div>
+</div>
+
+{%- assign ui_med = section.settings.ui_font | font_modify: 'weight', '500' -%}
+<style>
+  {{ section.settings.ui_font | font_face: font_display: 'swap' }}
+  {{ ui_med | font_face: font_display: 'swap' }}
+  @font-face{font-family:'Chaos Wordmark';src:url({{ 'unbounded-latin-var.woff2' | asset_url }}) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+  #cx3-{{ section.id }}{--ink:#171716;--paper:#F8F6F1;--rose:#BE858B;--line:#d9d2c8;--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);color:var(--ink);background:var(--paper);font-family:{{ section.settings.ui_font.family }},{{ section.settings.ui_font.fallback_families }};font-weight:400;overflow:clip}
+  #cx3-{{ section.id }} .cx3-reserved{position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px;background:#D7C5B6;color:#493A32}
+  #cx3-{{ section.id }} .cx3-reserved span{font-size:12px;letter-spacing:.04em;line-height:1.4;max-width:28ch;border-top:1px solid currentColor;padding-top:8px}
+  #cx3-{{ section.id }} .cx3-reserved--hero{background:#493A32;color:#F8F6F1;align-items:center;justify-content:flex-end;padding:0 20px 18vh}
+  @media(min-width:990px){#cx3-{{ section.id }} .cx3-reserved--hero{padding:0 6vw}}
+  #cx3-{{ section.id }} .cx3-gal__slide,#cx3-{{ section.id }} .cx3-line__media{background:#EEE7DF}
+  #cx3-{{ section.id }} .cx3-gal__slide img,#cx3-{{ section.id }} .cx3-line__img img{mix-blend-mode:multiply}
+  #cx3-{{ section.id }} .cx3-line__img{background:#EEE7DF}
+  #cx3-{{ section.id }} h1,#cx3-{{ section.id }} h2,#cx3-{{ section.id }} h3{margin:0;color:inherit;text-transform:none}
+  #cx3-{{ section.id }} .cx3-display{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.02}
+  .cx3-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;opacity:.7}
+
+  /* Home: the campaign opens the page; the shipping line lives in the footer/product pages */
+  body:has(#cx3-{{ section.id }}) .announcement-bar,body:has(#cx3-{{ section.id }}) [class*="announcement-bar"]{display:none}
+
+  /* HERO */
+  .cx3-hero{position:relative;height:100svh;min-height:560px;max-height:1000px;color:var(--paper);overflow:hidden;background:#3b2f29}
+  .cx3-hero__media{position:absolute;inset:-4% 0 0 0;will-change:transform}
+  .cx3-hero__media picture,.cx3-hero__img{display:block;width:100%;height:100%}
+  .cx3-hero__img{object-fit:cover;object-position:50% 28%;transform:scale(1.08);animation:cx3settle 2.2s var(--ease-out) .05s forwards}
+  .cx3-hero__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,25,24,.38) 0%,rgba(25,25,24,0) 22%,rgba(25,25,24,0) 52%,rgba(25,25,24,.55) 100%);pointer-events:none}
+  .cx3-hero__copy{position:absolute;left:20px;right:20px;bottom:max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+  .cx3-h1{font-size:clamp(34px,10vw,46px);max-width:9ch;color:var(--paper)}
+  .cx3-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
+  .cx3-w>span{display:inline-block;transform:translateY(105%);animation:cx3rise .9s var(--ease-out) forwards;animation-delay:calc(.35s + var(--i) * 70ms)}
+  .cx3-cta{display:inline-flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font-size:15px;font-weight:500;letter-spacing:.01em;padding:6px 0;border-bottom:1px solid currentColor;opacity:0;animation:cx3fade .7s var(--ease) .95s forwards}
+  .cx3-cta--ink{color:var(--ink);opacity:1;animation:none}
+  .cx3-cta__arrow{display:inline-block;transition:transform .35s var(--ease)}
+  .cx3-cta:hover .cx3-cta__arrow,.cx3-cta:focus-visible .cx3-cta__arrow{transform:translateX(5px)}
+  @media(min-width:990px){
+    .cx3-hero{height:min(100vh,920px)}
+    .cx3-hero__img{object-position:60% 40%}
+    .cx3-hero__shade{background:linear-gradient(90deg,rgba(25,25,24,.34) 0%,rgba(25,25,24,.12) 34%,rgba(25,25,24,0) 55%),linear-gradient(180deg,rgba(25,25,24,.3) 0%,rgba(25,25,24,0) 18%)}
+    .cx3-hero__copy{left:6vw;right:auto;bottom:auto;top:56%;transform:translateY(-50%);gap:26px}
+    .cx3-h1{font-size:clamp(38px,3.4vw,54px);max-width:8.5ch}
+  }
+  @keyframes cx3settle{to{transform:scale(1)}}
+  @keyframes cx3rise{to{transform:none}}
+  @keyframes cx3fade{to{opacity:1}}
+
+  /* SIGNATURE SET */
+  .cx3-set{padding:72px 0 24px}
+  .cx3-set__head{padding:0 20px 28px;max-width:720px}
+  .cx3-h2{font-size:clamp(28px,6.6vw,52px)}
+  .cx3-set__price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:16px 0 0;font-size:15px}
+  .cx3-set__now{font-size:20px;font-weight:500}
+  .cx3-set__was{opacity:.6}
+  .cx3-set__save{color:#8E5F5B;font-weight:500}
+  .cx3-set__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px}
+  @media(min-width:990px){.cx3-set{padding-top:120px}.cx3-set__head{padding:0 6vw 40px}.cx3-set__grid{gap:28px;padding:0 6vw;max-width:1280px}}
+  .cx3-gal{position:relative}
+  .cx3-gal__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5;background:#efe9e1;outline-offset:3px}
+  .cx3-gal__track::-webkit-scrollbar{display:none}
+  .cx3-gal__slide{flex:0 0 100%;scroll-snap-align:start;margin:0;overflow:hidden}
+  .cx3-gal__slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease-out)}
+  @media(hover:hover){.cx3-card:hover .cx3-gal__slide img{transform:scale(1.025)}}
+  .cx3-dots{display:flex;gap:6px;justify-content:center;padding:10px 0 0}
+  .cx3-dot{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+  .cx3-dot::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ink);opacity:.22;transition:opacity .3s,transform .3s var(--ease)}
+  .cx3-dot[aria-current=true]::after{opacity:.9;transform:scale(1.25)}
+  .cx3-card__row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:6px 0 10px}
+  .cx3-card__title{font-size:15px;font-weight:500;line-height:1.3}
+  .cx3-card__title a{color:inherit;text-decoration:none}
+  .cx3-card__price{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
+  .cx3-sizes{border:0;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+  .cx3-size{font:inherit;font-size:12px;letter-spacing:.04em;height:38px;padding:0 4px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s,box-shadow .2s}
+  .cx3-size:hover{border-color:var(--ink)}
+  .cx3-size:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  .cx3-size[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .cx3-size:disabled{color:rgb(25 25 24/.32);background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(25 25 24/.18) 50%,transparent calc(50% + .5px));cursor:not-allowed}
+  .cx3-btn{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;background:var(--ink);color:var(--paper);border:0;padding:16px 26px;border-radius:2px;cursor:pointer;text-decoration:none;overflow:hidden;transition:opacity .25s,transform .25s var(--ease),background .25s}
+  .cx3-btn:active{transform:scale(.985)}
+  .cx3-btn:disabled{opacity:.35;cursor:not-allowed}
+  .cx3-solo{font:inherit;font-size:13px;background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgb(25 25 24/.35);cursor:pointer;text-align:left}
+  .cx3-solo:disabled{opacity:.4;text-decoration:none;cursor:default}
+  .cx3-set__bar{padding:24px 10px 0;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:560px}
+  .cx3-set__bar .cx3-btn{width:100%}
+  @media(min-width:990px){.cx3-set__bar{padding:32px 6vw 0}}
+  .cx3-hint{margin:0;font-size:13px;min-height:1.2em;color:var(--ink);opacity:.8}
+  .cx3-hint:empty{display:none}
+  .cx3-fine{margin:0;font-size:12px;opacity:.62;line-height:1.5}
+  .cx3-err{color:#8a2a2a;font-size:14px;margin:0}
+  .cx3-both-was{opacity:.55;margin-left:8px;font-weight:400}
+
+  /* FRONT / BACK EDITORIAL */
+  .cx3-ed{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:96px;position:relative}
+  .cx3-ed__fig{margin:0;position:relative;aspect-ratio:4/5;overflow:hidden}
+  .cx3-ed__fig img{width:100%;height:100%;object-fit:cover;display:block}
+  .cx3-ed__fig figcaption{position:absolute;left:12px;bottom:10px;color:var(--paper);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  .cx3-ed__line{grid-column:1/-1;font-size:clamp(22px,5vw,40px);padding:24px 20px 0;margin:0}
+  @media(min-width:990px){.cx3-ed{margin-top:160px}.cx3-ed__line{padding:32px 6vw 0}}
+
+  /* CANDID STRIP */
+  .cx3-strip{margin-top:96px}
+  .cx3-strip__track{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 10px;scroll-padding:0 10px;outline-offset:-3px}
+  .cx3-strip__track::-webkit-scrollbar{display:none}
+  .cx3-strip__item{flex:0 0 78%;margin:0;scroll-snap-align:start}
+  .cx3-strip__link{color:inherit;text-decoration:none;display:block}
+  .cx3-strip__img{display:block;aspect-ratio:4/5;overflow:hidden;background:#e9e3da}
+  .cx3-strip__img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.4s var(--ease-out)}
+  @media(hover:hover){.cx3-strip__link:hover img{transform:scale(1.03)}}
+  .cx3-strip figcaption{font-size:12px;letter-spacing:.04em;padding:10px 2px 0;opacity:.75}
+  @media(min-width:990px){.cx3-strip{margin-top:160px}.cx3-strip__track{padding:0 6vw;scroll-padding:0 6vw;gap:12px}.cx3-strip__item{flex-basis:calc((100% - 36px)/3.4)}}
+
+  /* LINE STORIES */
+  .cx3-line{display:grid;grid-template-columns:1fr;margin-top:96px}
+  .cx3-line__media{position:relative;aspect-ratio:4/5;overflow:hidden;background:#e9e3da}
+  .cx3-line__img{position:absolute;inset:-3% 0;transition:opacity .6s var(--ease)}
+  .cx3-line__img img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+  .cx3-line__img.is-back{opacity:0}
+  [data-swap].is-back .cx3-line__img.is-back{opacity:1}
+  [data-swap].is-back .cx3-line__img.is-front{opacity:0}
+  .cx3-seg{position:absolute;right:10px;bottom:10px;display:flex;background:rgba(250,248,244,.86);backdrop-filter:blur(6px);border-radius:2px;padding:3px}
+  .cx3-seg button{font:inherit;font-size:11px;letter-spacing:.04em;border:0;background:none;color:var(--ink);padding:6px 11px;border-radius:2px;cursor:pointer;min-height:32px;transition:background .3s var(--ease),color .3s}
+  .cx3-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .cx3-line__copy{padding:24px 20px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+  .cx3-line__text{margin:0;font-size:16px;line-height:1.5;max-width:40ch}
+  @media(min-width:990px){
+    .cx3-line{grid-template-columns:1.35fr 1fr;align-items:end;gap:5vw;padding:0 6vw 0 0;margin-top:160px}
+    .cx3-line--flip{grid-template-columns:1fr 1.35fr;padding:0 0 0 6vw}
+    .cx3-line--flip .cx3-line__media{order:2}
+    .cx3-line__copy{padding:0 0 6vw}
+  }
+
+  /* MOTION: reveal on scroll (only once JS is ready, so content never hides without it) */
+  [data-cx3].m-ready [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease) var(--d,0ms),transform 1.1s var(--ease-out) var(--d,0ms)}
+  [data-cx3].m-ready [data-reveal].is-in{opacity:1;transform:none}
+  [data-cx3].m-ready .cx3-mask[data-reveal]{opacity:1;transform:none;clip-path:inset(12% 0 0 0);transition:clip-path 1.2s var(--ease-out) var(--d,0ms)}
+  [data-cx3].m-ready .cx3-mask[data-reveal] img{transform:scale(1.1);transition:transform 1.6s var(--ease-out) var(--d,0ms)}
+  [data-cx3].m-ready .cx3-mask[data-reveal].is-in{clip-path:inset(0 0 0 0)}
+  [data-cx3].m-ready .cx3-mask[data-reveal].is-in img{transform:none}
+
+  /* BAG */
+  .cx3-bag[hidden]{display:none}
+  .cx3-bag{position:fixed;inset:0;z-index:1000}
+  .cx3-bag__scrim{position:absolute;inset:0;background:rgba(25,25,24,.38);opacity:0;transition:opacity .35s var(--ease)}
+  .cx3-bag.is-open .cx3-bag__scrim{opacity:1}
+  .cx3-bag__panel{position:absolute;right:0;top:0;bottom:0;width:min(420px,92vw);background:var(--paper);padding:22px;display:flex;flex-direction:column;gap:14px;transform:translateX(100%);transition:transform .45s var(--ease-out)}
+  .cx3-bag.is-open .cx3-bag__panel{transform:none}
+  .cx3-bag__top{display:flex;justify-content:space-between;align-items:center}
+  .cx3-bag__top h2{font-size:20px;font-weight:500}
+  .cx3-bag__x{font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--ink)}
+  .cx3-bag__lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;overflow:auto;flex:1}
+  .cx3-bag__lines li{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .6s var(--ease-out)}
+  .cx3-bag.is-open .cx3-bag__lines li{opacity:1;transform:none}
+  .cx3-bag__lines img{width:64px;height:80px;object-fit:cover;background:#efe9e1}
+  .cx3-bag__lines strong{font-weight:500}
+  .cx3-bag__sub{display:flex;justify-content:space-between;margin:0}
+
+  @media (prefers-reduced-motion:reduce){
+    #cx3-{{ section.id }} *,#cx3-{{ section.id }} *::before,#cx3-{{ section.id }} *::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;transition-delay:0ms!important}
+    [data-cx3].m-ready [data-reveal],[data-cx3].m-ready .cx3-mask[data-reveal]{opacity:1;transform:none;clip-path:none}
+  }
+  /* ===== CREATIVE DIRECTION ===== */
+  #cx3-{{ section.id }} .cx3-hero__media picture:empty{display:none}
+  #cx3-{{ section.id }}{--espresso:#493A32;--sand:#D7C5B6;--oat:#EEE7DF;--oxblood:#612D36}
+  #cx3-{{ section.id }} .cxd-hero__img{object-position:84% 40%}
+  @media(min-width:990px){#cx3-{{ section.id }} .cxd-hero__img{object-position:60% 30%}}
+  #cx3-{{ section.id }} .cxd-img{display:block;width:100%;height:100%;object-fit:cover}
+  #cx3-{{ section.id }} .cxd-mood{position:absolute;right:10px;bottom:10px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(248,246,241,.78);background:rgba(23,23,22,.32);padding:3px 6px;border-radius:2px;pointer-events:none}
+  #cx3-{{ section.id }} .cxd-h2{font-size:clamp(34px,8.6vw,72px);margin:10px 0 0}
+  #cx3-{{ section.id }} .cxd-h3{font-size:clamp(20px,5vw,26px);font-weight:500;letter-spacing:-.01em;margin:0}
+  #cx3-{{ section.id }} .cxd-text{font-size:16px;line-height:1.55;max-width:34ch;margin:16px 0 0;opacity:.82}
+  #cx3-{{ section.id }} .cxd-link{font-size:14px;color:inherit;text-underline-offset:4px}
+  /* reveals */
+  #cx3-{{ section.id }} .cxd-reveal{position:relative;overflow:hidden;margin:0;clip-path:inset(10% 0 0 0);transition:clip-path 1.15s var(--ease-out)}
+  #cx3-{{ section.id }} .cxd-reveal .cxd-img{transform:scale(1.08);transition:transform 1.6s var(--ease-out)}
+  #cx3-{{ section.id }} .cxd-reveal.is-in{clip-path:inset(0 0 0 0)}
+  #cx3-{{ section.id }} .cxd-reveal.is-in .cxd-img{transform:scale(1)}
+  #cx3-{{ section.id }} .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
+  #cx3-{{ section.id }} .cxd-rise.is-in{opacity:1;transform:none}
+  /* FEATURE (The Fine Print) */
+  #cx3-{{ section.id }} .cxd-feature{background:var(--ink);color:var(--paper);margin-top:120px;display:grid;grid-template-columns:1fr}
+  #cx3-{{ section.id }} .cxd-feature__media{aspect-ratio:4/5}
+  #cx3-{{ section.id }} .cxd-feature__copy{padding:40px 20px 64px}
+  #cx3-{{ section.id }} .cxd-feature .cx3-kicker{color:var(--rose)}
+  #cx3-{{ section.id }} .cxd-feature__cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:36px 0 28px}
+  #cx3-{{ section.id }} .cxd-feature .cx3-cta--ink{color:var(--paper);border-color:var(--paper)}
+  @media(min-width:990px){
+    #cx3-{{ section.id }} .cxd-feature{grid-template-columns:7fr 5fr;margin-top:180px;min-height:100vh}
+    #cx3-{{ section.id }} .cxd-feature__media{aspect-ratio:auto;min-height:100vh}
+    #cx3-{{ section.id }} .cxd-feature__copy{padding:12vh 5vw;align-self:center}
+    #cx3-{{ section.id }} .cxd-feature__cards{gap:18px;margin:48px 0 36px}
+  }
+  /* SPLIT (In Motion) */
+  #cx3-{{ section.id }} .cxd-split{display:grid;grid-template-columns:1fr;margin-top:120px}
+  #cx3-{{ section.id }} .cxd-split__fig{aspect-ratio:4/5}
+  #cx3-{{ section.id }} .cxd-split__body{padding:36px 20px 0}
+  #cx3-{{ section.id }} .cxd-split__head{margin-bottom:32px}
+  #cx3-{{ section.id }} .cxd-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px 12px;margin-bottom:36px}
+  @media(min-width:990px){
+    #cx3-{{ section.id }} .cxd-split{grid-template-columns:5fr 6fr;gap:5vw;margin-top:200px;padding-right:6vw}
+    #cx3-{{ section.id }} .cxd-split__media{position:relative}
+    #cx3-{{ section.id }} .cxd-split__fig{position:sticky;top:0;height:100vh;aspect-ratio:auto}
+    #cx3-{{ section.id }} .cxd-split__body{padding:14vh 0 8vh}
+    #cx3-{{ section.id }} .cxd-grid{grid-template-columns:repeat(3,1fr);gap:44px 20px}
+    #cx3-{{ section.id }} .cxd-grid > :nth-child(3n+2){transform:translateY(48px)}
+    #cx3-{{ section.id }} .cxd-grid > .cxd-rise.is-in:nth-child(3n+2){transform:translateY(48px)}
+  }
+  /* WIDE (Pickleball Club) */
+  #cx3-{{ section.id }} .cxd-wide{margin-top:120px}
+  #cx3-{{ section.id }} .cxd-wide__fig{aspect-ratio:4/5}
+  #cx3-{{ section.id }} .cxd-wide__fig .cxd-img{object-position:var(--pos-m)}
+  #cx3-{{ section.id }} .cxd-wide__fig::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,22,0) 45%,rgba(23,23,22,.55) 100%);pointer-events:none}
+  #cx3-{{ section.id }} .cxd-wide__copy{position:absolute;left:20px;right:20px;bottom:36px;color:var(--paper);z-index:1}
+  #cx3-{{ section.id }} .cxd-wide__copy .cx3-kicker{color:rgba(248,246,241,.85)}
+  #cx3-{{ section.id }} .cxd-wide__copy .cx3-cta{margin-top:20px}
+  #cx3-{{ section.id }} .cxd-wide .cxd-mood{top:10px;bottom:auto}
+  @media(min-width:990px){
+    #cx3-{{ section.id }} .cxd-wide{margin-top:200px}
+    #cx3-{{ section.id }} .cxd-wide__fig{aspect-ratio:21/9}
+    #cx3-{{ section.id }} .cxd-wide__fig .cxd-img{object-position:var(--pos-d)}
+    #cx3-{{ section.id }} .cxd-wide__copy{left:6vw;bottom:8vh;max-width:40vw}
+  }
+  /* ROWS */
+  #cx3-{{ section.id }} .cxd-shop{margin-top:110px}
+  #cx3-{{ section.id }} .cxd-shop--tone{background:var(--oat);padding:56px 0 64px}
+  #cx3-{{ section.id }} .cxd-shop__head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 20px 22px}
+  #cx3-{{ section.id }} .cxd-wide .cxd-row{margin-top:28px}
+  #cx3-{{ section.id }} .cxd-row{position:relative}
+  #cx3-{{ section.id }} .cxd-row__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 8px;scrollbar-width:none;scroll-padding:0 20px;overscroll-behavior-x:contain}
+  #cx3-{{ section.id }} .cxd-row__track::-webkit-scrollbar{display:none}
+  #cx3-{{ section.id }} .cxd-row__item{flex:0 0 64vw;scroll-snap-align:start}
+  #cx3-{{ section.id }} .cxd-row__nav{display:none}
+  @media(min-width:990px){
+    #cx3-{{ section.id }} .cxd-shop{margin-top:170px}
+    #cx3-{{ section.id }} .cxd-shop__head{padding:0 6vw 28px}
+    #cx3-{{ section.id }} .cxd-row__track{gap:20px;padding:0 6vw 8px;scroll-padding:0 6vw}
+    #cx3-{{ section.id }} .cxd-row__item{flex:0 0 calc((100vw - 12vw - 60px)/4.25)}
+    #cx3-{{ section.id }} .cxd-row__nav{display:flex;gap:8px;justify-content:flex-end;padding:18px 6vw 0}
+    #cx3-{{ section.id }} .cxd-row__nav button{width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:2px;cursor:pointer;font:inherit;color:inherit;transition:background .25s var(--ease),border-color .25s var(--ease)}
+    #cx3-{{ section.id }} .cxd-row__nav button:hover{border-color:var(--ink)}
+    #cx3-{{ section.id }} .cxd-row__nav button:disabled{opacity:.3;cursor:default}
+  }
+  #cx3-{{ section.id }} .cxd-row__nav[hidden]{display:none}
+  /* CARDS */
+  #cx3-{{ section.id }} .cxd-card__media{position:relative;aspect-ratio:4/5;background:var(--oat);overflow:hidden;border-radius:2px}
+  #cx3-{{ section.id }} .cxd-card__link{display:block;width:100%;height:100%}
+  #cx3-{{ section.id }} .cxd-card__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;transition:opacity .5s var(--ease),transform 1.1s var(--ease-out)}
+  #cx3-{{ section.id }} .cxd-card__img--back{opacity:0}
+  @media(hover:hover){
+    #cx3-{{ section.id }} .cxd-card__media:hover .cxd-card__img{transform:scale(1.03)}
+    #cx3-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--back{opacity:1}
+    #cx3-{{ section.id }} .cxd-card__media.has-back:hover .cxd-card__img--front{opacity:0}
+  }
+  #cx3-{{ section.id }} .cxd-card.is-back .cxd-card__img--back{opacity:1}
+  #cx3-{{ section.id }} .cxd-card.is-back .cxd-card__img--front{opacity:0}
+  #cx3-{{ section.id }} .cxd-card__flip{position:absolute;right:8px;bottom:8px;font:inherit;font-size:11px;letter-spacing:.04em;padding:6px 9px;min-height:30px;background:rgba(248,246,241,.92);color:var(--ink);border:0;border-radius:2px;cursor:pointer}
+  #cx3-{{ section.id }} .cxd-card__flip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  #cx3-{{ section.id }} .cxd-card__meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
+  #cx3-{{ section.id }} .cxd-card__title{font-size:14px;font-weight:500;margin:0;line-height:1.35}
+  #cx3-{{ section.id }} .cxd-card__title a{color:inherit;text-decoration:none}
+  #cx3-{{ section.id }} .cxd-card__title a:hover{text-decoration:underline;text-underline-offset:3px}
+  #cx3-{{ section.id }} .cxd-card__price{margin:0;white-space:nowrap;opacity:.8}
+  #cx3-{{ section.id }} .cxd-card__colors{font-size:12px;opacity:.6;margin:4px 0 0}
+  #cx3-{{ section.id }} .cxd-qa{margin-top:10px}
+  #cx3-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:0;padding:6px 0;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(127,127,127,.5)}
+  #cx3-{{ section.id }} .cxd-qa__panel{padding-top:8px}
+  #cx3-{{ section.id }} .cxd-qa__row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  #cx3-{{ section.id }} .cxd-chip,#cx3-{{ section.id }} .cxd-sz{font:inherit;font-size:12px;min-height:34px;min-width:40px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:2px;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
+  #cx3-{{ section.id }} .cxd-chip[aria-pressed="true"]{border-color:currentColor}
+  #cx3-{{ section.id }} .cxd-sz:hover:not(:disabled){border-color:currentColor}
+  #cx3-{{ section.id }} .cxd-sz:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+  #cx3-{{ section.id }} .cxd-qa__msg{font-size:12px;margin:0;min-height:1em;opacity:.75}
+  #cx3-{{ section.id }} .cxd-feature .cxd-chip,#cx3-{{ section.id }} .cxd-feature .cxd-sz{border-color:rgba(248,246,241,.3)}
+  @media (prefers-reduced-motion:reduce){
+    #cx3-{{ section.id }} .cxd-reveal{clip-path:none!important;transition:none}
+    #cx3-{{ section.id }} .cxd-reveal .cxd-img{transform:none!important;transition:none}
+    #cx3-{{ section.id }} .cxd-rise{opacity:1;transform:none;transition:none}
+    #cx3-{{ section.id }} .cxd-card__img{transition:none}
+    #cx3-{{ section.id }} [data-cxd-drift]{transform:none!important}
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('cx3-{{ section.id }}');
+  if (!root) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+  const SAVE = {{ set_saving | default: 0 }};
+  const NAMES = {
+    {%- if p1 -%}{{ p1.handle | json }}: {n: {{ section.settings.name_1 | json }}, i: {% if section.settings.p1_img_1 %}{{ section.settings.p1_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}},{%- endif -%}
+    {%- if p2 -%}{{ p2.handle | json }}: {n: {{ section.settings.name_2 | json }}, i: {% if section.settings.p2_img_1 %}{{ section.settings.p2_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}}{%- endif -%}
+  };
+
+  // Scroll reveals
+  if ('IntersectionObserver' in window && !reduce) {
+    root.classList.add('m-ready');
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -12% 0px', threshold: 0.08});
+    root.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+  }
+
+  // Light parallax (transform only, rAF, only while on screen)
+  const px = [...root.querySelectorAll('[data-parallax]')];
+  if (px.length && !reduce) {
+    let ticking = false;
+    const run = () => {
+      const vh = innerHeight;
+      px.forEach(el => {
+        const r = el.parentElement.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        const f = +el.dataset.parallax;
+        const off = el.closest('.cx3-hero') ? -r.top * f : ((r.top + r.height / 2) - vh / 2) * -f;
+        el.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+      });
+      ticking = false;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, {passive: true});
+    run();
+  }
+
+  // Galleries: dots + scroll sync + desktop hover shows the next photo
+  root.querySelectorAll('[data-gal]').forEach(gal => {
+    const track = gal.querySelector('[data-track]');
+    const dots = [...gal.querySelectorAll('[data-dot]')];
+    const go = (i) => track.scrollTo({left: i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth'});
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((d, k) => d.setAttribute('aria-current', k === i));
+    }); }, {passive: true});
+    track.addEventListener('keydown', e => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(Math.min(i + 1, dots.length - 1)); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(Math.max(i - 1, 0)); }
+    });
+    if (matchMedia('(hover: hover)').matches && dots.length > 1) {
+      gal.addEventListener('mouseenter', () => go(1));
+      gal.addEventListener('mouseleave', () => go(0));
+    }
+  });
+
+  // Front / back on line stories
+  root.querySelectorAll('[data-swap]').forEach(s => s.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => {
+    const back = b.dataset.side === 'back';
+    s.classList.toggle('is-back', back);
+    s.querySelectorAll('[data-side]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  })));
+
+  // The Signature Set: separate sizes, one bag
+  const cards = [...root.querySelectorAll('[data-card]')];
+  const pick = new Map();
+  const both = root.querySelector('[data-add-both]');
+  const label = root.querySelector('[data-both-label]');
+  const err = root.querySelector('[data-err]');
+  const refresh = () => {
+    if (!both) return;
+    if (pick.size === cards.length) {
+      let t = 0; pick.forEach(v => t += +v.price);
+      label.innerHTML = '';
+      label.append('Add the set · ' + money(t - SAVE));
+      if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.textContent = money(t); label.append(w); }
+      both.disabled = false;
+    } else { label.textContent = pick.size ? 'Choose the other size' : 'Choose your size'; both.disabled = true; }
+  };
+  const hint = root.querySelector('[data-hint]');
+  const choose = (card, btn, auto) => {
+    card.querySelectorAll('.cx3-size').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, auto});
+    card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
+    const one = card.querySelector('[data-add-one]');
+    one.disabled = false; one.textContent = 'Add ' + card.dataset.short + ' only, ' + btn.textContent.trim();
+  };
+  cards.forEach(card => {
+    const one = card.querySelector('[data-add-one]');
+    card.querySelectorAll('.cx3-size').forEach(btn => btn.addEventListener('click', () => {
+      choose(card, btn, false);
+      // Most people wear the same size in both: fill the other piece once, never overwrite a choice.
+      let filled = '';
+      cards.forEach(other => {
+        if (other === card || (pick.has(other) && !pick.get(other).auto)) return;
+        const match = [...other.querySelectorAll('.cx3-size')].find(x => !x.disabled && x.dataset.size === btn.dataset.size);
+        if (match) { choose(other, match, true); filled = other.dataset.short; }
+      });
+      if (hint) { hint.textContent = filled ? filled.charAt(0).toUpperCase() + filled.slice(1) + ' set to ' + btn.dataset.size + ' too. Tap to change.' : ''; }
+      refresh();
+    }));
+    one.addEventListener('click', () => add([{id: pick.get(card).id, quantity: 1}], one));
+  });
+  both && both.addEventListener('click', () => add([...pick.values()].map(v => ({id: v.id, quantity: 1})), both));
+  let busy = false;
+  async function add(items, btn) {
+    if (busy) return; busy = true; btn.disabled = true; err.hidden = true;
+    try {
+      if (window.cxCart) { await window.cxCart.add(items, btn); const t = btn.innerHTML; btn.textContent = 'Added'; setTimeout(() => { btn.innerHTML = t; }, 1600); return; }
+      const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({items})});
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.description || 'Could not add to bag. Nothing was added.'); }
+      await openBag(btn);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    finally { busy = false; btn.disabled = false; }
+  }
+
+  // Bag
+  const bag = root.querySelector('[data-bag]'); const panel = bag.querySelector('.cx3-bag__panel'); let ret = null;
+  async function openBag(from) {
+    ret = from; const c = await (await fetch('/cart.js')).json();
+    const ul = bag.querySelector('[data-lines]'); ul.innerHTML = '';
+    c.items.forEach((i, k) => { const li = document.createElement('li'); li.style.transitionDelay = (120 + k * 70) + 'ms'; const img = document.createElement('img'); const nm = NAMES[i.handle]; img.src = nm && nm.i ? nm.i : (i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''); img.alt = ''; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = nm ? nm.n : i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '').replace(' / ', ' · ') + ' · ' + money(i.final_line_price) + (i.quantity > 1 ? ' · Qty ' + i.quantity : ''); d.append(t, v); li.append(img, d); ul.append(li); });
+    bag.querySelector('[data-sub]').textContent = money(c.total_price);
+    const sv = bag.querySelector('[data-bag-save]');
+    if (c.total_discount > 0) { sv.textContent = 'You saved ' + money(c.total_discount) + ' with the set.'; sv.hidden = false; } else sv.hidden = true;
+    bag.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { bag.classList.add('is-open'); panel.focus(); }));
+    document.dispatchEvent(new CustomEvent('cart:update', {bubbles: true}));
+  }
+  const closeBag = () => { bag.classList.remove('is-open'); setTimeout(() => { bag.hidden = true; ret && ret.focus(); }, reduce ? 0 : 450); };
+  bag.querySelectorAll('[data-bag-close]').forEach(b => b.addEventListener('click', closeBag));
+  bag.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeBag();
+    if (e.key === 'Tab') { const f = [...panel.querySelectorAll('a,button')]; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+})();
+</script>
+
+<script>
+(() => {
+  const root = document.getElementById('cx3-{{ section.id }}');
+  if (!root) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reveals
+  const els = root.querySelectorAll('[data-cxd-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('is-in')); }
+  else {
+    const io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
+    els.forEach(e => io.observe(e));
+  }
+  // Gentle drift on large campaign images
+  const drift = [...root.querySelectorAll('[data-cxd-drift]')];
+  if (!reduce && drift.length) {
+    let raf = 0;
+    const tick = () => { raf = 0; const vh = innerHeight; drift.forEach(img => { const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; const p = (r.top + r.height / 2 - vh / 2) / vh; img.style.translate = '0 ' + (p * -3.5).toFixed(2) + '%'; }); };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+    tick();
+  }
+  // Rows
+  root.querySelectorAll('[data-cxd-row]').forEach(row => {
+    const t = row.querySelector('[data-cxd-track]'), prev = row.querySelector('[data-cxd-prev]'), next = row.querySelector('[data-cxd-next]');
+    const step = () => (t.querySelector('.cxd-row__item')?.getBoundingClientRect().width || 300) + 20;
+    const upd = () => { if (!prev) return; prev.parentElement.hidden = t.scrollWidth <= t.clientWidth + 4; prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; };
+    prev?.addEventListener('click', () => t.scrollBy({ left: -step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
+    next?.addEventListener('click', () => t.scrollBy({ left: step() * 2, behavior: reduce ? 'auto' : 'smooth' }));
+    t.addEventListener('scroll', upd, { passive: true }); upd();
+  });
+  // Cards: back view toggle, quick add
+  root.addEventListener('click', async (e) => {
+    const flip = e.target.closest('[data-cxd-flip]');
+    if (flip) { const c = flip.closest('[data-cxd-card]'); const on = flip.getAttribute('aria-pressed') !== 'true'; flip.setAttribute('aria-pressed', String(on)); flip.firstChild.textContent = on ? 'Front' : 'Back'; c.classList.toggle('is-back', on); return; }
+    const open = e.target.closest('[data-cxd-qa-open]');
+    if (open) { const qa = open.closest('[data-cxd-qa]'); const p = qa.querySelector('.cxd-qa__panel'); const on = p.hidden; p.hidden = !on; open.setAttribute('aria-expanded', String(on)); if (on) { draw(qa); qa.querySelector('.cxd-chip,.cxd-sz:not(:disabled)')?.focus(); } return; }
+    const chip = e.target.closest('[data-cxd-color]');
+    if (chip) { const qa = chip.closest('[data-cxd-qa]'); qa.querySelectorAll('[data-cxd-color]').forEach(b => b.setAttribute('aria-pressed', String(b === chip))); draw(qa); return; }
+    const sz = e.target.closest('[data-cxd-variant]');
+    if (sz && !sz.disabled) {
+      const qa = sz.closest('[data-cxd-qa]'); const msg = qa.querySelector('[data-cxd-msg]');
+      sz.disabled = true; msg.textContent = 'Adding ' + sz.textContent + '…';
+      try { if (!window.cxCart) throw new Error('cart'); await window.cxCart.add([{ id: Number(sz.dataset.cxdVariant), quantity: 1 }], sz); msg.textContent = 'Added to your bag.'; }
+      catch (err) { msg.textContent = 'Could not add. Try again.'; }
+      sz.disabled = false;
+    }
+  });
+  function draw(qa) {
+    const d = JSON.parse(qa.querySelector('[data-cxd-variants]').textContent);
+    const col = qa.querySelector('[data-cxd-color][aria-pressed="true"]')?.dataset.cxdColor;
+    const box = qa.querySelector('[data-cxd-sizes]'); box.textContent = '';
+    d.sizes.forEach(s => {
+      const v = d.v.find(x => x[1][d.s] === s && (d.c < 0 || !col || x[1][d.c] === col));
+      if (!v) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = v[0];
+      if (!v[2]) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); }
+      box.append(b);
+    });
+  }
+})();
+</script>
+
+{% schema %}
+{
+  "name": "CHAOS direction v1",
+  "settings": [
+    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
+    {"type":"text","id":"hero_reserved","label":"Reserved hero label (shown when no hero photo)"},
+    {"type":"text","id":"hero_asset","label":"Hero theme asset (internal mood reference only)"},
+    {"type":"text","id":"heading","label":"H1","default":"chaos looks good on her"},
+    {"type":"text","id":"cta","label":"Hero link","default":"Shop the Signature Set"},
+    {"type":"image_picker","id":"hero_mobile","label":"Hero, phone (portrait)"},
+    {"type":"image_picker","id":"hero_wide","label":"Hero, desktop (wide)"},
+    {"type":"text","id":"hero_alt","label":"Hero alt text"},
+    {"type":"header","content":"The Signature Set"},
+    {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
+    {"type":"text","id":"set_price","label":"Set price","default":"$148"},
+    {"type":"text","id":"set_regular","label":"Separate total","default":"$166"},
+    {"type":"number","id":"set_saving","label":"Saving in dollars (must match the live automatic discount)","default":18},
+    {"type":"text","id":"set_note","label":"Small note"},
+    {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
+    {"type":"product","id":"product_1","label":"Product 1"},
+    {"type":"text","id":"name_1","label":"Product 1 display name","default":"Signature Hoodie"},
+    {"type":"image_picker","id":"p1_img_1","label":"Product 1 photo 1"},
+    {"type":"image_picker","id":"p1_img_2","label":"Product 1 photo 2"},
+    {"type":"image_picker","id":"p1_img_3","label":"Product 1 photo 3"},
+    {"type":"image_picker","id":"p1_img_4","label":"Product 1 photo 4"},
+    {"type":"product","id":"product_2","label":"Product 2"},
+    {"type":"text","id":"name_2","label":"Product 2 display name","default":"Signature Joggers"},
+    {"type":"image_picker","id":"p2_img_1","label":"Product 2 photo 1"},
+    {"type":"image_picker","id":"p2_img_2","label":"Product 2 photo 2"},
+    {"type":"image_picker","id":"p2_img_3","label":"Product 2 photo 3"},
+    {"type":"image_picker","id":"p2_img_4","label":"Product 2 photo 4"},
+    {"type":"header","content":"Front / back editorial"},
+    {"type":"image_picker","id":"ed_front","label":"Front"},
+    {"type":"image_picker","id":"ed_back","label":"Back"},
+    {"type":"header","content":"Lookbook strip"},
+    {"type":"image_picker","id":"st_img_1","label":"Photo 1"},{"type":"text","id":"st_cap_1","label":"Caption 1"},{"type":"url","id":"st_link_1","label":"Link 1"},
+    {"type":"image_picker","id":"st_img_2","label":"Photo 2"},{"type":"text","id":"st_cap_2","label":"Caption 2"},{"type":"url","id":"st_link_2","label":"Link 2"},
+    {"type":"image_picker","id":"st_img_3","label":"Photo 3"},{"type":"text","id":"st_cap_3","label":"Caption 3"},{"type":"url","id":"st_link_3","label":"Link 3"},
+    {"type":"image_picker","id":"st_img_4","label":"Photo 4"},{"type":"text","id":"st_cap_4","label":"Caption 4"},{"type":"url","id":"st_link_4","label":"Link 4"},
+    {"type":"text","id":"ed_label","label":"Line under the pair"}
+  ],
+  "blocks": [
+    {"type":"feature","name":"Editorial feature","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12}]},
+    {"type":"split","name":"Campaign split","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12}]},
+    {"type":"wide","name":"Wide campaign","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12}]},
+    {"type":"row","name":"Shopping row","settings":[{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"checkbox","id":"tone","label":"Oat band","default":false},{"type":"product_list","id":"products","label":"Products","limit":12}]}
+  ],
+  "presets": [{"name":"CHAOS direction v1"}]
+}
+{% endschema %}
