@@ -1,0 +1,35 @@
+{%- comment -%} Product page: quiet link to the Signature Set (only on the hoodie and joggers). {%- endcomment -%}
+{%- liquid
+  assign h = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie'
+  assign j = 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+  if closest.product.handle == h
+    assign other = 'Signature Joggers'
+    assign img = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg']
+  elsif closest.product.handle == j
+    assign other = 'Signature Hoodie'
+    assign img = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png']
+  endif
+-%}
+{%- if other -%}
+  <a class="cx-setnote" href="{{ routes.root_url }}#signature-set" {{ block.shopify_attributes }}>
+    {%- if img -%}{{ img | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
+    <span class="cx-setnote__t">
+      <strong>The Signature Set · $148</strong>
+      <span>Pair it with the {{ other }} and save $18.</span>
+    </span>
+    <span class="cx-setnote__go" aria-hidden="true">→</span>
+  </a>
+  <style>
+    .cx-setnote{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid rgb(25 25 24/.14);border-radius:2px;color:inherit;text-decoration:none;transition:border-color .2s}
+    .cx-setnote:hover{border-color:rgb(25 25 24/.5)}
+    .cx-setnote img{width:52px;height:64px;object-fit:cover;background:#eee9e2;border-radius:2px}
+    .cx-setnote__t{display:flex;flex-direction:column;gap:2px;font-size:13px}
+    .cx-setnote__t strong{font-weight:500;font-size:14px}
+    .cx-setnote__t span{opacity:.72}
+    .cx-setnote__go{font-size:16px;transition:transform .25s}
+    .cx-setnote:hover .cx-setnote__go{transform:translateX(3px)}
+  </style>
+{%- endif -%}
+{% schema %}
+{ "name": "Signature Set link", "settings": [] }
+{% endschema %}
