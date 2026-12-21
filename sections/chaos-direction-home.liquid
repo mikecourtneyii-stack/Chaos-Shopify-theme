@@ -11,7 +11,7 @@
   assign p1 = section.settings.product_1
   assign p2 = section.settings.product_2
   assign pair_color = section.settings.pair_color
-  assign set_saving = section.settings.set_saving | times: 100
+  assign set_saving = settings.cx_set_saving | default: 0 | times: 100
   assign set_base = 0
   if p1 and p2
     for prod in (1..2)
@@ -206,7 +206,20 @@
         <span data-both-label>Choose your size</span>
       </button>
       <p class="cx3-hint" data-hint aria-live="polite">Pick a size for each piece. The set price comes off in your bag.</p>
-      <p class="cx3-fine">{{ section.settings.set_note }}</p>
+      {%- capture cx_sur -%}
+        {%- for prod in (1..2) -%}
+          {%- if prod == 1 -%}{%- assign pp = p1 -%}{%- assign pn = section.settings.name_1 -%}{%- else -%}{%- assign pp = p2 -%}{%- assign pn = section.settings.name_2 -%}{%- endif -%}
+          {%- assign lo = nil -%}
+          {%- for v in pp.variants -%}{%- if v.options contains pair_color -%}{%- if lo == nil or v.price < lo -%}{%- assign lo = v.price -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+          {%- assign up_sizes = '' -%}{%- assign up_amt = 0 -%}{%- assign up_min = 0 -%}
+          {%- for v in pp.variants -%}{%- if v.options contains pair_color and v.price > lo -%}
+            {%- assign vs = '' -%}{%- for o in v.options -%}{%- if o != pair_color -%}{%- assign vs = o -%}{%- endif -%}{%- endfor -%}
+            {%- assign up_sizes = up_sizes | append: vs | append: '/' -%}{%- assign d = v.price | minus: lo -%}{%- if d > up_amt -%}{%- assign up_amt = d -%}{%- endif -%}{%- if up_min == 0 or d < up_min -%}{%- assign up_min = d -%}{%- endif -%}
+          {%- endif -%}{%- endfor -%}
+          {%- if up_amt > 0 -%}{%- assign up_list = up_sizes | split: '/' | join: '/' -%}{{ pn }} in {{ up_list }} add {% if up_min < up_amt %}up to {% endif %}{{ up_amt | money_without_trailing_zeros }}. {% endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      <p class="cx3-fine">{{ cx_sur | strip }} {{ section.settings.set_note }}</p>
       <p class="cx3-err" data-err role="alert" hidden></p>
     </div>
   </section>
@@ -265,6 +278,16 @@
         assign mood_src = bs.asset
       endif
     -%}
+    {%- liquid
+      assign blink = bs.link
+      if section.settings.launch_safe and blink contains '/collections/'
+        if blink contains '?'
+          assign blink = blink | append: '&view=launch'
+        else
+          assign blink = blink | append: '?view=launch'
+        endif
+      endif
+    -%}
     {%- case block.type -%}
       {%- when 'feature' -%}
         <section class="cxd-feature" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
@@ -279,7 +302,7 @@
             <div class="cxd-feature__cards">
               {%- assign cl = bs.colors | split: ',' -%}{%- for p in bs.products limit: 2 -%}{%- assign c = cl[forloop.index0] | strip -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 120 }}ms">{% render 'cxd-card', product: p, color: c, size: 'md' %}</div>{%- endfor -%}
             </div>
-            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink cxd-rise" data-cxd-reveal href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink cxd-rise" data-cxd-reveal href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
           </div>
         </section>
 
@@ -300,7 +323,7 @@
             <div class="cxd-grid">
               {%- assign cl = bs.colors | split: ',' -%}{%- for p in bs.products -%}{%- assign c = cl[forloop.index0] | strip -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | modulo: 2 | times: 110 }}ms">{% render 'cxd-card', product: p, color: c, size: 'md' %}</div>{%- if forloop.index == bs.group_pos and bs.group_handles != blank -%}<div class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card', group: bs.group_handles, color: bs.group_color, size: 'md' %}</div>{%- endif -%}{%- endfor -%}
             </div>
-            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink" href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
           </div>
         </section>
 
@@ -312,7 +335,7 @@
             <div class="cxd-wide__copy">
               <p class="cx3-kicker">{{ bs.kicker }}</p>
               <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
-              {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+              {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
             </div>
           </figure>
           {%- if bs.products.count > 0 -%}
@@ -329,7 +352,7 @@
         <section class="cxd-shop{% if bs.tone %} cxd-shop--tone{% endif %}" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <header class="cxd-shop__head">
             <h2 id="cxd-h-{{ block.id }}" class="cxd-h3">{{ bs.heading }}</h2>
-            {%- if bs.cta != blank -%}<a class="cxd-link" href="{{ bs.link }}">{{ bs.cta }}</a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cxd-link" href="{{ blink }}">{{ bs.cta }}</a>{%- endif -%}
           </header>
           <div class="cxd-row" data-cxd-row style="--cols:{{ bs.cols | default: 4.25 }}">
             <div class="cxd-row__track" tabindex="0" role="region" aria-label="{{ bs.heading | escape }}, scroll sideways" data-cxd-track>
@@ -975,10 +998,8 @@
     {"type":"text","id":"hero_alt","label":"Hero alt text"},
     {"type":"header","content":"The Signature Set"},
     {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
-    {"type":"text","id":"set_price","label":"Set price","default":"$148"},
-    {"type":"text","id":"set_regular","label":"Separate total","default":"$166"},
-    {"type":"number","id":"set_saving","label":"Saving in dollars (must match the live automatic discount)","default":18},
-    {"type":"text","id":"set_note","label":"Small note"},
+    {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
+    {"type":"text","id":"set_note","label":"Small note (size surcharges are added automatically from variant prices)"},
     {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
     {"type":"product","id":"product_1","label":"Product 1"},
     {"type":"text","id":"name_1","label":"Product 1 display name","default":"Signature Hoodie"},

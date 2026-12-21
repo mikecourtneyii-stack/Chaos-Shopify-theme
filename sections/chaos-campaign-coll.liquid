@@ -32,7 +32,17 @@
       assign lead_h = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie,chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
       assign lead_c = 'Black,Black'
       assign lead_title = 'The Signature Set'
-      assign lead_note = '$148 together, $166 apart. Pick each size on its own.'
+      capture cx_now
+        render 'cx-set-total', part: 'now'
+      endcapture
+      capture cx_base
+        render 'cx-set-total', part: 'base'
+      endcapture
+      if settings.cx_set_saving > 0
+        assign lead_note = cx_now | append: ' together, ' | append: cx_base | append: ' apart. Pick each size on its own.'
+      else
+        assign lead_note = 'Pick each size on its own.'
+      endif
       assign skip = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
       assign colors = 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee:Pepper|chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt:Black|chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt:Sage'
     when 'the-fine-print'

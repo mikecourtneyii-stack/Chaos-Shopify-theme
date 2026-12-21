@@ -14,8 +14,8 @@
   <a class="cx-setnote" href="{{ routes.root_url }}#signature-set" {{ block.shopify_attributes }}>
     {%- if img -%}{{ img | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
     <span class="cx-setnote__t">
-      <strong>The Signature Set · $148</strong>
-      <span>Pair it with the {{ other }} and save $18.</span>
+      <strong>The Signature Set · {% render 'cx-set-total', part: 'now' %}</strong>
+      {%- capture cx_sv -%}{% render 'cx-set-total', part: 'save_cents' %}{%- endcapture -%}<span>Pair it with the {{ other }}{% if cx_sv != '0' %} and save {% render 'cx-set-total', part: 'save' %}{% endif %}.</span>
     </span>
     <span class="cx-setnote__go" aria-hidden="true">→</span>
   </a>
