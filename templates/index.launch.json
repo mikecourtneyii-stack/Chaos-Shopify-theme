@@ -1,0 +1,148 @@
+{
+  "sections": {
+    "v3": {
+      "type": "chaos-direction-home",
+      "settings": {
+        "heading": "chaos looks good on her",
+        "cta": "Shop the Signature Set",
+        "hero_alt": "",
+        "set_heading": "The Signature Set",
+        "set_note": "Made to order, ships in 1–2 weeks. One free size exchange.",
+        "pair_color": "Black",
+        "product_1": "chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie",
+        "name_1": "Signature Hoodie",
+        "p1_img_1": "shopify://shop_images/13272654728152708415_2048.jpg",
+        "product_2": "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
+        "name_2": "Signature Joggers",
+        "p2_img_1": "shopify://shop_images/3317571779994333553_2048.jpg",
+        "ed_label": "",
+        "st_cap_1": "The Signature Set",
+        "st_link_1": "#signature-set",
+        "st_cap_2": "The Club Crewneck",
+        "st_link_2": "shopify://products/chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+        "st_cap_3": "Cropped Zip Hoodie",
+        "st_link_3": "shopify://products/chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+        "st_cap_4": "Pickleball Club",
+        "st_link_4": "shopify://collections/out-of-the-kitchen-club",
+        "ui_font": "dm_sans_n4",
+        "p1_img_2": "shopify://shop_images/7795755290540793444_2048.jpg",
+        "hero_asset": "mood-signature.jpg",
+        "p1_assets": "",
+        "p2_assets": "",
+        "launch_safe": true
+      },
+      "blocks": {
+        "sig_row": {
+          "type": "row",
+          "settings": {
+            "heading": "More from Signature",
+            "cta": "Shop Signature",
+            "link": "shopify://collections/signature-chaos",
+            "tone": true,
+            "products": [
+              "chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee",
+              "chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt",
+              "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt"
+            ],
+            "colors": "Pepper,Black,Sage",
+            "cols": 3
+          }
+        },
+        "fine": {
+          "type": "feature",
+          "settings": {
+            "asset": "mood-fineprint.jpg",
+            "pos": "50% 30%",
+            "kicker": "The Fine Print",
+            "heading": "Side Quest Club",
+            "text": "",
+            "cta": "Shop The Fine Print",
+            "link": "shopify://collections/the-fine-print",
+            "products": [
+              "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt",
+              "chaos-personal-summer-club-tee-my-thermostat-has-trust-issues"
+            ],
+            "colors": "Blossom,Ivory",
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back",
+            "still_bg": "#E6DACD",
+            "still_layout": "pair"
+          }
+        },
+        "motion": {
+          "type": "split",
+          "settings": {
+            "asset": "mood-motion.jpg",
+            "pos": "50% 40%",
+            "kicker": "In Motion",
+            "heading": "The Coffee Edit",
+            "text": "",
+            "cta": "Shop In Motion",
+            "link": "shopify://collections/chaos-in-motion",
+            "products": [
+              "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up"
+            ],
+            "colors": "Coffee",
+            "group_handles": "chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings",
+            "group_color": "Coffee",
+            "group_pos": 1,
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front",
+            "still_bg": "#E9DFD3",
+            "still_layout": "pair"
+          }
+        },
+        "train": {
+          "type": "row",
+          "settings": {
+            "heading": "Training",
+            "cta": "Shop In Motion",
+            "link": "shopify://collections/chaos-in-motion",
+            "tone": false,
+            "products": [
+              "chaos-in-motion-leggings",
+              "chaos-in-motion-bra",
+              "chaos-in-motion-racerback-bra",
+              "my-therapist-says-this-counts-crop-tank",
+              "not-late-warming-up-crop-tank",
+              "chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants"
+            ],
+            "colors": "Black,Charcoal,Black,Bone,White,Savana",
+            "cols": 4.25
+          }
+        },
+        "club": {
+          "type": "wide",
+          "settings": {
+            "asset": "mood-club.jpg",
+            "pos": "50% 45%",
+            "pos_d": "50% 28%",
+            "kicker": "Pickleball Club",
+            "heading": "The Club Crewneck",
+            "cta": "Shop Pickleball Club",
+            "link": "shopify://collections/out-of-the-kitchen-club",
+            "products": [
+              "chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+              "chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip",
+              "chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama",
+              "chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt"
+            ],
+            "colors": "Blue Spruce,Ivory,White,Blossom",
+            "cols": 4,
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/16889450686958668414_2048.jpg~1.15~Pickleball Club Crewneck in Blue Spruce, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17608331524497305681_2048.jpg~1.15~Pickleball Club Crewneck in Pepper, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/14068590797964565812_2048.jpg~1.15~Pickleball Club Crewneck in Denim, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/11165741653623467302_2048.jpg~1.15~Pickleball Club Crewneck in Terracotta, front",
+            "still_bg": "#E8E0D3",
+            "still_layout": "rack"
+          }
+        }
+      },
+      "block_order": [
+        "sig_row",
+        "fine",
+        "motion",
+        "train",
+        "club"
+      ]
+    }
+  },
+  "order": [
+    "v3"
+  ]
+}

@@ -11,7 +11,7 @@
   assign p1 = section.settings.product_1
   assign p2 = section.settings.product_2
   assign pair_color = section.settings.pair_color
-  assign set_saving = section.settings.set_saving | times: 100
+  assign set_saving = settings.cx_set_saving | default: 0 | times: 100
   assign set_base = 0
   if p1 and p2
     for prod in (1..2)
@@ -36,7 +36,42 @@
 -%}
 <div class="cx3" id="cx3-{{ section.id }}" data-cx3>
   {%- comment -%} HERO {%- endcomment -%}
-  <section class="cx3-hero" aria-labelledby="cx3-h1">
+  {%- liquid
+    assign safe = section.settings.launch_safe
+    if safe
+      assign hero_items = ''
+      for n in (1..2)
+        if n == 1
+          assign hp = section.settings.p1_assets | split: ',' | first | strip
+          assign him = section.settings.p1_img_1
+          assign hname = section.settings.name_1
+        else
+          assign hp = section.settings.p2_assets | split: ',' | first | strip
+          assign him = section.settings.p2_img_1
+          assign hname = section.settings.name_2
+        endif
+        if hp != blank and hp != ''
+          assign hu = hp | asset_img_url: 'master'
+        elsif him
+          assign hu = him | image_url: width: 1600
+        else
+          assign hu = ''
+        endif
+        if hu != ''
+          if n == 1
+            assign hk = '~1.05~'
+          else
+            assign hk = '~0.8~'
+          endif
+          assign hero_items = hero_items | append: hu | append: hk | append: hname | append: ' in ' | append: pair_color | append: ';'
+        endif
+      endfor
+    endif
+  -%}
+  <section class="cx3-hero{% if safe %} cx3-hero--still{% endif %}" aria-labelledby="cx3-h1">
+    {%- if safe -%}
+    <div class="cx3-hero__media cx3-hero__media--still">{% render 'cx-still', items: hero_items, layout: 'hero', bg: '#EEE5DE' %}</div>
+    {%- else -%}
     <div class="cx3-hero__media" data-parallax="0.18">
       <picture>
         {%- if section.settings.hero_wide -%}
@@ -53,6 +88,7 @@
         <div class="cx3-reserved cx3-reserved--hero" role="img" aria-label="Photo reserved"><span>{{ section.settings.hero_reserved }}</span></div>
       {%- endif -%}
     </div>
+    {%- endif -%}
     <div class="cx3-hero__shade" aria-hidden="true"></div>
     <div class="cx3-hero__copy">
       <h1 id="cx3-h1" class="cx3-display cx3-h1">
@@ -170,7 +206,20 @@
         <span data-both-label>Choose your size</span>
       </button>
       <p class="cx3-hint" data-hint aria-live="polite">Pick a size for each piece. The set price comes off in your bag.</p>
-      <p class="cx3-fine">{{ section.settings.set_note }}</p>
+      {%- capture cx_sur -%}
+        {%- for prod in (1..2) -%}
+          {%- if prod == 1 -%}{%- assign pp = p1 -%}{%- assign pn = section.settings.name_1 -%}{%- else -%}{%- assign pp = p2 -%}{%- assign pn = section.settings.name_2 -%}{%- endif -%}
+          {%- assign lo = nil -%}
+          {%- for v in pp.variants -%}{%- if v.options contains pair_color -%}{%- if lo == nil or v.price < lo -%}{%- assign lo = v.price -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+          {%- assign up_sizes = '' -%}{%- assign up_amt = 0 -%}{%- assign up_min = 0 -%}
+          {%- for v in pp.variants -%}{%- if v.options contains pair_color and v.price > lo -%}
+            {%- assign vs = '' -%}{%- for o in v.options -%}{%- if o != pair_color -%}{%- assign vs = o -%}{%- endif -%}{%- endfor -%}
+            {%- assign up_sizes = up_sizes | append: vs | append: '/' -%}{%- assign d = v.price | minus: lo -%}{%- if d > up_amt -%}{%- assign up_amt = d -%}{%- endif -%}{%- if up_min == 0 or d < up_min -%}{%- assign up_min = d -%}{%- endif -%}
+          {%- endif -%}{%- endfor -%}
+          {%- if up_amt > 0 -%}{%- assign up_list = up_sizes | split: '/' | join: '/' -%}{{ pn }} in {{ up_list }} add {% if up_min < up_amt %}up to {% endif %}{{ up_amt | money_without_trailing_zeros }}. {% endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      <p class="cx3-fine">{{ cx_sur | strip }} {{ section.settings.set_note }}</p>
       <p class="cx3-err" data-err role="alert" hidden></p>
     </div>
   </section>
@@ -220,8 +269,23 @@
     {%- liquid
       assign bs = block.settings
       assign mood_src = ''
-      if bs.asset != blank
+      assign still = ''
+      if section.settings.launch_safe
+        if bs.still != blank
+          assign still = bs.still
+        endif
+      elsif bs.asset != blank
         assign mood_src = bs.asset
+      endif
+    -%}
+    {%- liquid
+      assign blink = bs.link
+      if section.settings.launch_safe and blink contains '/collections/'
+        if blink contains '?'
+          assign blink = blink | append: '&view=launch'
+        else
+          assign blink = blink | append: '?view=launch'
+        endif
       endif
     -%}
     {%- case block.type -%}
@@ -229,7 +293,7 @@
         <section class="cxd-feature" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <figure class="cxd-feature__media cxd-reveal" data-cxd-reveal>
             {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 58vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
-            <figcaption class="cxd-mood">Mood reference</figcaption>
+            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
           </figure>
           <div class="cxd-feature__copy">
             <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
@@ -238,7 +302,7 @@
             <div class="cxd-feature__cards">
               {%- assign cl = bs.colors | split: ',' -%}{%- for p in bs.products limit: 2 -%}{%- assign c = cl[forloop.index0] | strip -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | times: 120 }}ms">{% render 'cxd-card', product: p, color: c, size: 'md' %}</div>{%- endfor -%}
             </div>
-            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink cxd-rise" data-cxd-reveal href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink cxd-rise" data-cxd-reveal href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
           </div>
         </section>
 
@@ -247,7 +311,7 @@
           <div class="cxd-split__media">
             <figure class="cxd-split__fig cxd-reveal" data-cxd-reveal>
               {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="(min-width: 990px) 44vw, 100vw" alt="" loading="lazy" class="cxd-img" style="object-position:{{ bs.pos | default: '50% 50%' }}">{%- endif -%}
-              <figcaption class="cxd-mood">Mood reference</figcaption>
+              {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
             </figure>
           </div>
           <div class="cxd-split__body">
@@ -259,7 +323,7 @@
             <div class="cxd-grid">
               {%- assign cl = bs.colors | split: ',' -%}{%- for p in bs.products -%}{%- assign c = cl[forloop.index0] | strip -%}<div class="cxd-rise" data-cxd-reveal style="--d:{{ forloop.index0 | modulo: 2 | times: 110 }}ms">{% render 'cxd-card', product: p, color: c, size: 'md' %}</div>{%- if forloop.index == bs.group_pos and bs.group_handles != blank -%}<div class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card', group: bs.group_handles, color: bs.group_color, size: 'md' %}</div>{%- endif -%}{%- endfor -%}
             </div>
-            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cx3-cta cx3-cta--ink" href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
           </div>
         </section>
 
@@ -267,11 +331,11 @@
         <section class="cxd-wide" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <figure class="cxd-wide__fig cxd-reveal" data-cxd-reveal>
             {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="100vw" alt="" loading="lazy" class="cxd-img" style="--pos-m:{{ bs.pos | default: '50% 50%' }};--pos-d:{{ bs.pos_d | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
-            <figcaption class="cxd-mood">Mood reference</figcaption>
+            {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
             <div class="cxd-wide__copy">
               <p class="cx3-kicker">{{ bs.kicker }}</p>
               <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
-              {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ bs.link }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
+              {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
             </div>
           </figure>
           {%- if bs.products.count > 0 -%}
@@ -288,7 +352,7 @@
         <section class="cxd-shop{% if bs.tone %} cxd-shop--tone{% endif %}" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
           <header class="cxd-shop__head">
             <h2 id="cxd-h-{{ block.id }}" class="cxd-h3">{{ bs.heading }}</h2>
-            {%- if bs.cta != blank -%}<a class="cxd-link" href="{{ bs.link }}">{{ bs.cta }}</a>{%- endif -%}
+            {%- if bs.cta != blank -%}<a class="cxd-link" href="{{ blink }}">{{ bs.cta }}</a>{%- endif -%}
           </header>
           <div class="cxd-row" data-cxd-row style="--cols:{{ bs.cols | default: 4.25 }}">
             <div class="cxd-row__track" tabindex="0" role="region" aria-label="{{ bs.heading | escape }}, scroll sideways" data-cxd-track>
@@ -478,6 +542,25 @@
   }
   /* ===== CREATIVE DIRECTION ===== */
   #cx3-{{ section.id }} .cx3-hero__media picture:empty{display:none}
+  /* LAUNCH-SAFE: verified product stills instead of mood images */
+  body:has(.cx3-hero--still) .header[transparent]{--header-logo-display:block;--header-logo-inverse-display:none}
+  body:has(.cx3-hero--still) .header[transparent],body:has(.cx3-hero--still) .header[transparent] .header__row{--color-transparent-text:#191918;--color-transparent-text-rgb:25 25 24;--color-transparent-text-contrast:#FAF8F4}
+  @media(max-width:989px){
+    #cx3-{{ section.id }} .cx3-hero.cx3-hero--still{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;padding-top:64px}
+    #cx3-{{ section.id }} .cx3-hero.cx3-hero--still .cx3-hero__media--still{position:relative;inset:auto;width:100%;aspect-ratio:1/1;flex:none}
+    #cx3-{{ section.id }} .cx3-hero--still .cx-still--hero .cx-still__row{inset:4% 4% 2%}
+    #cx3-{{ section.id }} .cx3-hero.cx3-hero--still .cx3-hero__copy{position:relative;left:auto;right:auto;bottom:auto;top:auto;transform:none;padding:8px 20px 36px}
+  }
+  #cx3-{{ section.id }} .cx3-hero--still{background:#EEE5DE;color:var(--ink)}
+  #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__media--still{position:absolute;inset:0}
+  #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__shade{display:none}
+  #cx3-{{ section.id }} .cx3-hero--still .cx3-cta{color:var(--ink);border-color:var(--ink)}
+  #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still)::after{display:none}
+  #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cxd-wide__copy{color:var(--ink)}
+  #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cxd-wide__copy .cx3-kicker{color:rgba(23,23,22,.7)}
+  #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cx3-cta{color:var(--ink);border-color:var(--ink)}
+  #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cx-still__row{inset:6% 4% 36% 4%}
+  @media(min-width:990px){#cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cx-still__row{inset:9% 4% 9% 38%}}
   #cx3-{{ section.id }}{--espresso:#493A32;--sand:#D7C5B6;--oat:#EEE7DF;--oxblood:#612D36}
   #cx3-{{ section.id }} .cxd-hero__img{object-position:84% 40%}
   @media(min-width:990px){#cx3-{{ section.id }} .cxd-hero__img{object-position:60% 30%}}
@@ -906,6 +989,7 @@
   "settings": [
     {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
     {"type":"text","id":"hero_reserved","label":"Reserved hero label (shown when no hero photo)"},
+    {"type":"checkbox","id":"launch_safe","label":"Launch-safe: verified product imagery instead of mood images","default":false},
     {"type":"text","id":"hero_asset","label":"Hero theme asset (internal mood reference only)"},
     {"type":"text","id":"heading","label":"H1","default":"chaos looks good on her"},
     {"type":"text","id":"cta","label":"Hero link","default":"Shop the Signature Set"},
@@ -914,10 +998,8 @@
     {"type":"text","id":"hero_alt","label":"Hero alt text"},
     {"type":"header","content":"The Signature Set"},
     {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
-    {"type":"text","id":"set_price","label":"Set price","default":"$148"},
-    {"type":"text","id":"set_regular","label":"Separate total","default":"$166"},
-    {"type":"number","id":"set_saving","label":"Saving in dollars (must match the live automatic discount)","default":18},
-    {"type":"text","id":"set_note","label":"Small note"},
+    {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
+    {"type":"text","id":"set_note","label":"Small note","info":"Size surcharges are added automatically from variant prices."},
     {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
     {"type":"product","id":"product_1","label":"Product 1"},
     {"type":"text","id":"name_1","label":"Product 1 display name","default":"Signature Hoodie"},
@@ -944,9 +1026,9 @@
     {"type":"text","id":"ed_label","label":"Line under the pair"}
   ],
   "blocks": [
-    {"type":"feature","name":"Editorial feature","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
-    {"type":"split","name":"Campaign split","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
-    {"type":"wide","name":"Wide campaign","settings":[{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
+    {"type":"feature","name":"Editorial feature","settings":[{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
+    {"type":"split","name":"Campaign split","settings":[{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
+    {"type":"wide","name":"Wide campaign","settings":[{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
     {"type":"row","name":"Shopping row","settings":[{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"checkbox","id":"tone","label":"Oat band","default":false},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]}
   ],
   "presets": [{"name":"CHAOS creative direction"}]
