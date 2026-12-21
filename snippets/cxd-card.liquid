@@ -39,12 +39,21 @@
     comment
       Preview-only picks: the plain provider flat instead of a provider model render.
     endcomment
+    assign lead = ''
     case product.handle
       when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
-        assign front = product.media[4]
+        assign lead = 'Blossom'
       when 'chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt'
-        assign front = product.media[3]
+        assign lead = 'Sage'
     endcase
+    if lead != ''
+      for v in product.variants
+        if v.options contains lead and v.featured_media
+          assign front = v.featured_media
+          break
+        endif
+      endfor
+    endif
   endif
   assign color_opt = nil
   assign size_opt = nil
