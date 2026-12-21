@@ -180,7 +180,16 @@
                       style="--ratio:{{ ratio }};"
                     >
                       {%- liquid
-                        echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
+                        assign cx_thumb = item.image
+                        assign cx_color = item.variant.option1 | downcase
+                        if cx_color == 'black'
+                          if item.product.handle contains 'heavy-hoodie'
+                            assign cx_thumb = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png'] | default: item.image
+                          elsif item.product.handle contains 'relax-sweatpants'
+                            assign cx_thumb = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg'] | default: item.image
+                          endif
+                        endif
+                        echo cx_thumb | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override, alt: item.product.title
                       -%}
                     </a>
                   {%- endif %}
@@ -205,7 +214,7 @@
                           aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
                         {% endif %}
                       >
-                        {{- item.product.title -}}
+                        {%- render 'cx-short-name', title: item.product.title -%}
                       </a>
                       {%- render 'cart-disclosure-tooltip',
                         product: item.product,

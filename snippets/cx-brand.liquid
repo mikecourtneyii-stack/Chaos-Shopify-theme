@@ -21,4 +21,12 @@
   @keyframes cxIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
   /* Page-to-page fade (view transitions) a touch slower and softer */
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:var(--cx-ease)}
+  /* Cart page + drawer: quiet premium */
+  .cart-items__title{font-weight:500;text-transform:none!important;letter-spacing:0}
+  .cart-items__media-container{border-radius:12px;overflow:hidden;background:#eee9e2}
+  .cart-items__media-image{object-fit:cover}
+  .cart-items .quantity-selector,.cart-drawer .quantity-selector{border-radius:999px!important;border:1px solid rgb(25 25 24/.18)!important;overflow:hidden}
+  .cart-totals__installments,.cart__summary-inner shop-pay-installments-banner,.cart-totals__container--has-installments shopify-payment-terms{display:none!important}
+  .cart__checkout-button,.cart-drawer .button,.cart-page .button{border-radius:999px!important}
+  .cart-page__title h1,.cart-page__title .h1,.cart-drawer__heading,.cart-title{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;text-transform:none;letter-spacing:-.02em}
 </style>
