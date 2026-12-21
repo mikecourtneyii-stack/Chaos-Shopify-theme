@@ -1,0 +1,99 @@
+{%- comment -%}
+  One complementary product in the cart drawer (preview relaunch).
+  Hoodie <-> joggers complete the Signature Set; the crop zip gets the wide-leg;
+  everything else gets the boxy tee. Hidden once the pair is already in the bag.
+{%- endcomment -%}
+{%- liquid
+  assign h_handle = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie'
+  assign j_handle = 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+  assign z_handle = 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+  assign w_handle = 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+  assign b_handle = 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee'
+  assign has_h = false
+  assign has_j = false
+  assign has_z = false
+  assign has_w = false
+  assign has_b = false
+  assign color = ''
+  for item in cart.items
+    case item.product.handle
+      when h_handle
+        assign has_h = true
+        assign hcolor = item.variant.option1
+      when j_handle
+        assign has_j = true
+        assign jcolor = item.variant.option1
+      when z_handle
+        assign has_z = true
+      when w_handle
+        assign has_w = true
+      when b_handle
+        assign has_b = true
+    endcase
+  endfor
+  assign rec = nil
+  assign note = ''
+  if has_h and has_j == false
+    assign rec = all_products[j_handle]
+    assign color = hcolor
+    assign note = 'Complete the Signature Set and save $18.'
+    assign rname = 'Signature Joggers'
+  elsif has_j and has_h == false
+    assign rec = all_products[h_handle]
+    assign color = jcolor
+    assign note = 'Complete the Signature Set and save $18.'
+    assign rname = 'Signature Hoodie'
+  elsif has_z and has_w == false
+    assign rec = all_products[w_handle]
+    assign note = 'Pairs with the crop zip.'
+  elsif has_b == false
+    assign rec = all_products[b_handle]
+    assign note = 'Goes with everything here.'
+  endif
+-%}
+{%- if rec and rec.available -%}
+  {%- liquid
+    assign color_index = nil
+    for o in rec.options_with_values
+      assign oname = o.name | downcase
+      if oname == 'color' or oname == 'colour'
+        assign color_index = forloop.index0
+      endif
+      if oname == 'size'
+        assign size_index = forloop.index0
+      endif
+    endfor
+    if color == '' and color_index != nil
+      assign color = rec.selected_or_first_available_variant.options[color_index]
+    endif
+    if rname == blank
+      capture rname
+        render 'cx-short-name', title: rec.title
+      endcapture
+    endif
+    assign img = rec.featured_image
+    if rec.handle == j_handle and color == 'Black'
+      assign img = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg'] | default: rec.featured_image
+    elsif rec.handle == h_handle and color == 'Black'
+      assign img = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png'] | default: rec.featured_image
+    endif
+  -%}
+  <div class="cx-rec" data-cx-rec>
+    <p class="cx-rec__kicker">{{ note }}</p>
+    <div class="cx-rec__row">
+      <a class="cx-rec__img" href="{{ rec.url }}">{{ img | image_url: width: 200 | image_tag: loading: 'lazy', alt: rname }}</a>
+      <div class="cx-rec__body">
+        <a class="cx-rec__name" href="{{ rec.url }}">{{ rname | strip }}</a>
+        <p class="cx-rec__meta">{% if color != '' %}{{ color }} · {% endif %}{{ rec.price | money_without_trailing_zeros }}</p>
+        <div class="cx-rec__sizes" role="group" aria-label="Size for {{ rname | strip | escape }}">
+          {%- for v in rec.variants -%}
+            {%- if color_index == nil or v.options[color_index] == color -%}
+              <button type="button" class="cx-size" data-cx-pick="{{ v.id }}" {% unless v.available %}disabled{% endunless %} aria-pressed="false">{{ v.options[size_index] | default: v.title }}</button>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
+    <button type="button" class="cx-rec__add" data-cx-rec-add disabled>Choose a size</button>
+  </div>
+{%- endif -%}

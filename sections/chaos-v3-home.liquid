@@ -78,7 +78,7 @@
             endif
           endfor
         -%}
-        <article class="cx3-card" data-card data-reveal style="--d:{{ n | minus: 1 | times: 120 }}ms">
+        <article class="cx3-card" data-card data-short="{% if n == 1 %}hoodie{% else %}joggers{% endif %}" data-reveal style="--d:{{ n | minus: 1 | times: 120 }}ms">
           <div class="cx3-gal" data-gal>
             <div class="cx3-gal__track" data-track tabindex="0" role="region" aria-roledescription="carousel" aria-label="{{ name | escape }} photos">
               {%- assign gi = 0 -%}
@@ -109,18 +109,19 @@
             {%- for v in prod.variants -%}
               {%- if v.options contains pair_color -%}
                 {%- assign vsize = v.options[size_index] -%}
-                <button type="button" class="cx3-size" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
+                <button type="button" class="cx3-size" data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
               {%- endif -%}
             {%- endfor -%}
           </fieldset>
-          <button type="button" class="cx3-btn cx3-btn--line" data-add-one disabled>Choose a size</button>
+          <button type="button" class="cx3-solo" data-add-one disabled>Or add this piece only</button>
         </article>
       {%- endfor -%}
     </div>
     <div class="cx3-set__bar" data-reveal>
       <button type="button" class="cx3-btn" data-add-both disabled>
-        <span data-both-label>Choose both sizes</span>
+        <span data-both-label>Choose your size</span>
       </button>
+      <p class="cx3-hint" data-hint aria-live="polite"></p>
       <p class="cx3-fine">{{ section.settings.set_note }}</p>
       <p class="cx3-err" data-err role="alert" hidden></p>
     </div>
@@ -129,7 +130,7 @@
 
   {%- comment -%} FRONT / BACK EDITORIAL {%- endcomment -%}
   {%- if section.settings.ed_front and section.settings.ed_back -%}
-  <section class="cx3-ed" aria-label="{{ section.settings.ed_label | escape }}">
+  <section class="cx3-ed" aria-label="{{ section.settings.ed_label | default: 'Front and back' | escape }}">
     <figure class="cx3-ed__fig cx3-mask" data-reveal>
       {{ section.settings.ed_front | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '50vw', widths: '500,800,1100,1400', alt: section.settings.ed_front.alt }}
       <figcaption>Front</figcaption>
@@ -138,7 +139,7 @@
       {{ section.settings.ed_back | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '50vw', widths: '500,800,1100,1400', alt: section.settings.ed_back.alt }}
       <figcaption>Back</figcaption>
     </figure>
-    <p class="cx3-ed__line cx3-display" data-reveal>{{ section.settings.ed_label }}</p>
+    {%- if section.settings.ed_label != blank -%}<p class="cx3-ed__line cx3-display" data-reveal>{{ section.settings.ed_label }}</p>{%- endif -%}
   </section>
   {%- endif -%}
 
@@ -240,18 +241,23 @@
   .cx3-card__title{font-size:15px;font-weight:500;line-height:1.3}
   .cx3-card__title a{color:inherit;text-decoration:none}
   .cx3-card__price{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
-  .cx3-sizes{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
-  .cx3-size{font:inherit;font-size:13px;min-width:40px;min-height:40px;padding:0 8px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;transition:background .25s var(--ease),color .25s var(--ease),border-color .25s}
+  .cx3-sizes{border:0;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+  .cx3-size{font:inherit;font-size:12px;letter-spacing:.04em;height:38px;padding:0 4px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s,box-shadow .2s}
   .cx3-size:hover{border-color:var(--ink)}
+  .cx3-size:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
   .cx3-size[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-  .cx3-size:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
-  .cx3-btn{position:relative;display:inline-flex;justify-content:center;align-items:center;font:inherit;font-size:15px;font-weight:500;background:var(--ink);color:var(--paper);border:0;padding:15px 24px;border-radius:999px;cursor:pointer;text-decoration:none;overflow:hidden;transition:opacity .25s,transform .25s var(--ease)}
-  .cx3-btn:active{transform:scale(.98)}
+  .cx3-size:disabled{color:rgb(25 25 24/.32);background:linear-gradient(to top left,transparent calc(50% - .5px),rgb(25 25 24/.18) 50%,transparent calc(50% + .5px));cursor:not-allowed}
+  .cx3-btn{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;background:var(--ink);color:var(--paper);border:0;padding:16px 26px;border-radius:2px;cursor:pointer;text-decoration:none;overflow:hidden;transition:opacity .25s,transform .25s var(--ease),background .25s}
+  .cx3-btn:active{transform:scale(.985)}
   .cx3-btn:disabled{opacity:.35;cursor:not-allowed}
-  .cx3-btn--line{background:transparent;color:var(--ink);border:1px solid var(--ink);width:100%;padding:11px;font-size:14px}
-  .cx3-set__bar{padding:28px 20px 0;display:flex;flex-direction:column;gap:12px;align-items:stretch;max-width:520px}
-  @media(min-width:990px){.cx3-set__bar{padding:36px 6vw 0;align-items:flex-start}}
-  .cx3-fine{margin:0;font-size:13px;opacity:.68;line-height:1.5}
+  .cx3-solo{font:inherit;font-size:13px;background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgb(25 25 24/.35);cursor:pointer;text-align:left}
+  .cx3-solo:disabled{opacity:.4;text-decoration:none;cursor:default}
+  .cx3-set__bar{padding:24px 10px 0;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:560px}
+  .cx3-set__bar .cx3-btn{width:100%}
+  @media(min-width:990px){.cx3-set__bar{padding:32px 6vw 0}}
+  .cx3-hint{margin:0;font-size:13px;min-height:1.2em;color:var(--ink);opacity:.8}
+  .cx3-hint:empty{display:none}
+  .cx3-fine{margin:0;font-size:12px;opacity:.62;line-height:1.5}
   .cx3-err{color:#8a2a2a;font-size:14px;margin:0}
   .cx3-both-was{opacity:.55;margin-left:8px;font-weight:400}
 
@@ -271,8 +277,8 @@
   .cx3-line__img.is-back{opacity:0}
   [data-swap].is-back .cx3-line__img.is-back{opacity:1}
   [data-swap].is-back .cx3-line__img.is-front{opacity:0}
-  .cx3-seg{position:absolute;right:10px;bottom:10px;display:flex;background:rgba(250,248,244,.86);backdrop-filter:blur(6px);border-radius:999px;padding:3px}
-  .cx3-seg button{font:inherit;font-size:11px;letter-spacing:.04em;border:0;background:none;color:var(--ink);padding:6px 11px;border-radius:999px;cursor:pointer;min-height:32px;transition:background .3s var(--ease),color .3s}
+  .cx3-seg{position:absolute;right:10px;bottom:10px;display:flex;background:rgba(250,248,244,.86);backdrop-filter:blur(6px);border-radius:2px;padding:3px}
+  .cx3-seg button{font:inherit;font-size:11px;letter-spacing:.04em;border:0;background:none;color:var(--ink);padding:6px 11px;border-radius:2px;cursor:pointer;min-height:32px;transition:background .3s var(--ease),color .3s}
   .cx3-seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
   .cx3-line__copy{padding:24px 20px 0;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
   .cx3-line__text{margin:0;font-size:16px;line-height:1.5;max-width:40ch}
@@ -395,16 +401,29 @@
       label.append('Add the set · ' + money(t - SAVE));
       if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.textContent = money(t); label.append(w); }
       both.disabled = false;
-    } else { label.textContent = pick.size ? 'Choose the other size' : 'Choose both sizes'; both.disabled = true; }
+    } else { label.textContent = pick.size ? 'Choose the other size' : 'Choose your size'; both.disabled = true; }
+  };
+  const hint = root.querySelector('[data-hint]');
+  const choose = (card, btn, auto) => {
+    card.querySelectorAll('.cx3-size').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, auto});
+    card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
+    const one = card.querySelector('[data-add-one]');
+    one.disabled = false; one.textContent = 'Add ' + card.dataset.short + ' only, ' + btn.textContent.trim();
   };
   cards.forEach(card => {
     const one = card.querySelector('[data-add-one]');
     card.querySelectorAll('.cx3-size').forEach(btn => btn.addEventListener('click', () => {
-      card.querySelectorAll('.cx3-size').forEach(x => x.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price});
-      card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
-      one.disabled = false; one.textContent = 'Add ' + btn.textContent.trim() + ' to bag';
+      choose(card, btn, false);
+      // Most people wear the same size in both: fill the other piece once, never overwrite a choice.
+      let filled = '';
+      cards.forEach(other => {
+        if (other === card || (pick.has(other) && !pick.get(other).auto)) return;
+        const match = [...other.querySelectorAll('.cx3-size')].find(x => !x.disabled && x.dataset.size === btn.dataset.size);
+        if (match) { choose(other, match, true); filled = other.dataset.short; }
+      });
+      if (hint) { hint.textContent = filled ? filled.charAt(0).toUpperCase() + filled.slice(1) + ' set to ' + btn.dataset.size + ' too. Tap to change.' : ''; }
       refresh();
     }));
     one.addEventListener('click', () => add([{id: pick.get(card).id, quantity: 1}], one));
@@ -414,6 +433,7 @@
   async function add(items, btn) {
     if (busy) return; busy = true; btn.disabled = true; err.hidden = true;
     try {
+      if (window.cxCart) { await window.cxCart.add(items, btn); const t = btn.innerHTML; btn.textContent = 'Added'; setTimeout(() => { btn.innerHTML = t; }, 1600); return; }
       const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({items})});
       if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.description || 'Could not add to bag. Nothing was added.'); }
       await openBag(btn);
@@ -473,7 +493,7 @@
     {"type":"header","content":"Front / back editorial"},
     {"type":"image_picker","id":"ed_front","label":"Front"},
     {"type":"image_picker","id":"ed_back","label":"Back"},
-    {"type":"text","id":"ed_label","label":"Line under the pair","default":"Quiet on the front. The point is on the back."}
+    {"type":"text","id":"ed_label","label":"Line under the pair"}
   ],
   "blocks": [
     {"type":"line","name":"Line story","settings":[
