@@ -5,7 +5,7 @@
 {%- endcomment -%}
 <style>
   .cxl__ph, .card-gallery, .product-media-container { background-color: #eee5de; }
-  .cxl__ph img.cx-white, .card-gallery img.cx-white, .product-media-container img.cx-white, media-gallery .product-media img.cx-white { mix-blend-mode: multiply; }
+  .cxl__ph img.cx-white, .card-gallery img.cx-white, .product-media-container img.cx-white { mix-blend-mode: multiply; }
 </style>
 <script>
   (function () {
@@ -20,21 +20,12 @@
       s.crossOrigin = 'anonymous';
       s.onload = function () {
         try {
-          /* Sample at the photo's own aspect ratio: squashing a tall flat (joggers) into a square pulled the legs into the corners. */
-          var w = s.naturalWidth || 40, h = s.naturalHeight || 40;
-          var c = document.createElement('canvas'); c.width = w; c.height = h;
-          var x = c.getContext('2d'); x.drawImage(s, 0, 0, w, h);
-          /* Both top corners must be white AND at least a fifth of the 1px border must be white (a full-length flat can fill
-             the side edges: joggers measure ~33%; a lifestyle photo's border is almost never pure white). */
-          var d = x.getImageData(0, 0, w, h).data, n = 0, wn = 0;
-          function px(i, j) { var o = (j * w + i) * 4; n++; if (white([d[o], d[o + 1], d[o + 2]])) wn++; }
-          for (var i = 0; i < w; i++) { px(i, 1); px(i, h - 2); }
-          for (var j = 0; j < h; j++) { px(1, j); px(w - 2, j); }
-          var tl = (1 * w + 1) * 4, tr = (1 * w + w - 2) * 4;
-          if (white([d[tl], d[tl + 1], d[tl + 2]]) && white([d[tr], d[tr + 1], d[tr + 2]]) && wn / n > 0.2) img.classList.add('cx-white');
+          var c = document.createElement('canvas'); c.width = 10; c.height = 10;
+          var x = c.getContext('2d'); x.drawImage(s, 0, 0, 10, 10);
+          if (white(x.getImageData(0, 0, 1, 1).data) && white(x.getImageData(9, 0, 1, 1).data) && white(x.getImageData(0, 9, 1, 1).data)) img.classList.add('cx-white');
         } catch (e) {}
       };
-      s.src = src.replace(/([?&])width=\d+/, '$1width=80');
+      s.src = src.replace(/([?&])width=\d+/, '$1width=40');
     }
     function scan(root) { (root || document).querySelectorAll(SEL).forEach(function (img) { if (img.complete) check(img); else img.addEventListener('load', function () { check(img); }, { once: true }); }); }
     document.addEventListener('DOMContentLoaded', function () { scan(); });
