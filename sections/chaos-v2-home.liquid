@@ -1,0 +1,309 @@
+{%- comment -%}
+  Relaunch V2 prototype homepage (preview only).
+  Hero with live H1 + front/back control, "Styled together" pair with
+  independent sizes and a combined add, In Motion feature, Club feature
+  with "See the back", and a small mock bag panel.
+{%- endcomment -%}
+{%- liquid
+  assign p1 = section.settings.product_1
+  assign p2 = section.settings.product_2
+  assign pair_color = section.settings.pair_color
+-%}
+<div class="cx2" id="cx2-{{ section.id }}">
+  {%- comment -%} HERO {%- endcomment -%}
+  <section class="cx2-hero" aria-labelledby="cx2-h1">
+    <div class="cx2-hero__copy">
+      <h1 id="cx2-h1" class="cx2-h1">{{ section.settings.heading }}</h1>
+      <div class="cx2-view" role="group" aria-label="Choose view">
+        <button type="button" class="cx2-view__btn" data-view="front" aria-pressed="true">Front</button>
+        <button type="button" class="cx2-view__btn" data-view="back" aria-pressed="false">Back</button>
+        <span class="cx2-view__count" aria-live="polite"><span data-count>1</span> / 2</span>
+      </div>
+      <a class="cx2-link" href="#cx2-pair">{{ section.settings.cta }}</a>
+    </div>
+    <div class="cx2-hero__media" data-swipe>
+      {%- if section.settings.hero_front -%}
+        <figure class="cx2-hero__fig is-front">
+          {{ section.settings.hero_front | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 990px) 33vw, 100vw', widths: '600,900,1200,1600', alt: section.settings.hero_front.alt }}
+        </figure>
+      {%- endif -%}
+      {%- if section.settings.hero_back -%}
+        <figure class="cx2-hero__fig is-back">
+          {{ section.settings.hero_back | image_url: width: 1600 | image_tag: loading: 'eager', sizes: '(min-width: 990px) 33vw, 100vw', widths: '600,900,1200,1600', alt: section.settings.hero_back.alt }}
+        </figure>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} STYLED TOGETHER {%- endcomment -%}
+  {%- if p1 and p2 -%}
+  <section class="cx2-pair" id="cx2-pair" aria-labelledby="cx2-pair-h">
+    <div class="cx2-head">
+      <h2 id="cx2-pair-h">{{ section.settings.pair_heading }}</h2>
+      <p>{{ section.settings.pair_text }}</p>
+    </div>
+    <div class="cx2-pair__grid">
+      {%- for p in (1..2) -%}
+        {%- if forloop.index == 1 -%}{%- assign prod = p1 -%}{%- else -%}{%- assign prod = p2 -%}{%- endif -%}
+        {%- liquid
+          assign front = nil
+          assign back = nil
+          for m in prod.media
+            if m.alt contains 'card-front' and front == nil
+              assign front = m
+            elsif m.alt contains 'card-back' and back == nil
+              assign back = m
+            endif
+          endfor
+          if front == nil
+            assign front = prod.featured_media
+          endif
+          assign size_index = 0
+          for o in prod.options_with_values
+            if o.name == 'Size'
+              assign size_index = forloop.index0
+            endif
+          endfor
+          assign short = prod.title | split: ' | ' | first
+        -%}
+        <article class="cx2-card" data-card data-product="{{ prod.handle }}">
+          <div class="cx2-card__media" data-flip>
+            {%- if front -%}<div class="cx2-card__img is-front">{{ front | image_url: width: 900 | image_tag: loading: 'lazy', alt: short | append: ', front' }}</div>{%- endif -%}
+            {%- if back -%}<div class="cx2-card__img is-back">{{ back | image_url: width: 900 | image_tag: loading: 'lazy', alt: short | append: ', back' }}</div>{%- endif -%}
+            {%- if back -%}
+            <button type="button" class="cx2-card__flip" data-flip-btn aria-pressed="false">See the back</button>
+            {%- endif -%}
+          </div>
+          <h3 class="cx2-card__title"><a href="{{ prod.url }}">{{ short }}</a></h3>
+          <p class="cx2-card__meta"><span>{{ pair_color }}</span> · <span data-price>{{ prod.price | money_without_trailing_zeros }}</span></p>
+          <fieldset class="cx2-sizes">
+            <legend>Size</legend>
+            {%- for v in prod.variants -%}
+              {%- assign vcolor = '' -%}
+              {%- for o in v.options -%}{%- if o == pair_color -%}{%- assign vcolor = o -%}{%- endif -%}{%- endfor -%}
+              {%- if vcolor == pair_color -%}
+                {%- assign vsize = v.options[size_index] -%}
+                <button type="button" class="cx2-size" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled aria-disabled="true"{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> (sold out)</span>{% endunless %}</button>
+              {%- endif -%}
+            {%- endfor -%}
+          </fieldset>
+          <button type="button" class="cx2-btn cx2-btn--ghost" data-add-one disabled>Choose a size</button>
+        </article>
+      {%- endfor -%}
+    </div>
+    <div class="cx2-pair__total">
+      <p><span>Both pieces</span> <strong data-total>Choose both sizes</strong></p>
+      <button type="button" class="cx2-btn" data-add-both disabled>Add both to bag</button>
+      <p class="cx2-note">Separate pieces, separate sizes. No set discount. Made to order, ships in 1–2 weeks. Free size exchange.</p>
+      <p class="cx2-err" data-err role="alert" hidden></p>
+    </div>
+  </section>
+  {%- endif -%}
+
+  {%- comment -%} FEATURES {%- endcomment -%}
+  {%- for block in section.blocks -%}
+    <section class="cx2-feat" {{ block.shopify_attributes }} aria-label="{{ block.settings.heading | escape }}">
+      <div class="cx2-feat__media" data-flip>
+        {%- if block.settings.image -%}<div class="cx2-card__img is-front">{{ block.settings.image | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '600,900,1400', alt: block.settings.image.alt }}</div>{%- endif -%}
+        {%- if block.settings.image_back -%}
+          <div class="cx2-card__img is-back">{{ block.settings.image_back | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 50vw, 100vw', widths: '600,900,1400', alt: block.settings.image_back.alt }}</div>
+          <button type="button" class="cx2-card__flip" data-flip-btn aria-pressed="false">See the back</button>
+        {%- endif -%}
+        {%- if block.settings.label != blank -%}<span class="cx2-tag">{{ block.settings.label }}</span>{%- endif -%}
+      </div>
+      <div class="cx2-feat__copy">
+        <h2>{{ block.settings.heading }}</h2>
+        <p>{{ block.settings.text }}</p>
+        <a class="cx2-link" href="{{ block.settings.link }}">{{ block.settings.cta }}</a>
+      </div>
+    </section>
+  {%- endfor -%}
+
+  {%- comment -%} MOCK BAG {%- endcomment -%}
+  <div class="cx2-bag" data-bag hidden>
+    <div class="cx2-bag__scrim" data-bag-close></div>
+    <div class="cx2-bag__panel" role="dialog" aria-modal="true" aria-labelledby="cx2-bag-h" tabindex="-1">
+      <div class="cx2-bag__top"><h2 id="cx2-bag-h">Your bag</h2><button type="button" class="cx2-bag__x" data-bag-close aria-label="Close bag">Close</button></div>
+      <ul class="cx2-bag__lines" data-lines></ul>
+      <p class="cx2-bag__sub"><span>Subtotal</span> <strong data-sub></strong></p>
+      <a class="cx2-btn" href="{{ routes.cart_url }}">View bag</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  #cx2-{{ section.id }}{--ink:#191918;--paper:#FAF8F4;--rose:#B87980;color:var(--ink);background:var(--paper);font-family:var(--font-body--family),"Helvetica Neue",Arial,sans-serif;font-weight:400}
+  #cx2-{{ section.id }} h1,#cx2-{{ section.id }} h2,#cx2-{{ section.id }} h3{font-family:inherit;font-weight:500;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:0}
+  .cx2-hero{display:grid;grid-template-columns:1fr;gap:0}
+  .cx2-hero__copy{padding:22px 18px 18px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+  .cx2-h1{font-size:clamp(36px,6vw,92px);line-height:.98;animation:cx2rise .42s cubic-bezier(.22,1,.36,1) both}
+  @keyframes cx2rise{from{transform:translateY(10px);opacity:.001}to{transform:none;opacity:1}}
+  .cx2-view{display:flex;align-items:center;gap:8px;font-size:15px}
+  .cx2-view__btn{font:inherit;background:none;border:1px solid var(--ink);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+  .cx2-view__btn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .cx2-view__count{opacity:.7;margin-left:4px}
+  .cx2-link{color:var(--ink);font-size:16px;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;transition:text-underline-offset .16s}
+  .cx2-link:hover,.cx2-link:focus-visible{text-underline-offset:7px}
+  .cx2-hero__media{position:relative;aspect-ratio:4/5;overflow:hidden;touch-action:pan-y}
+  .cx2-hero__fig{position:absolute;inset:0;margin:0;transition:opacity .22s}
+  .cx2-hero__fig img{width:100%;height:100%;object-fit:cover;display:block}
+  .cx2-hero__fig.is-back{opacity:0}
+  .cx2-hero[data-view=back] .cx2-hero__fig.is-back{opacity:1}
+  .cx2-hero[data-view=back] .cx2-hero__fig.is-front{opacity:0}
+  @media(min-width:990px){
+    .cx2-hero{grid-template-columns:minmax(300px,1fr) 2fr;align-items:stretch}
+    .cx2-hero__copy{padding:5vw;justify-content:flex-end}
+    .cx2-hero__media{aspect-ratio:8/5;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .cx2-hero__fig{position:relative;inset:auto}
+    .cx2-hero__fig.is-back,.cx2-hero[data-view] .cx2-hero__fig{opacity:1}
+    .cx2-view{display:none}
+  }
+  .cx2-head{padding:56px 18px 18px;max-width:640px}
+  .cx2-head h2{font-size:clamp(26px,3.2vw,40px)}
+  .cx2-head p{margin:8px 0 0;font-size:16px;line-height:1.5}
+  .cx2-pair__grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 18px}
+  @media(min-width:990px){.cx2-head,.cx2-pair__grid,.cx2-pair__total{padding-left:5vw;padding-right:5vw}.cx2-pair__grid{gap:24px}}
+  .cx2-card__media{position:relative;aspect-ratio:4/5;background:#efe9e1;overflow:hidden}
+  .cx2-card__img{position:absolute;inset:0;transition:opacity .22s}
+  .cx2-card__img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+  .cx2-feat .cx2-card__img img{object-fit:cover;mix-blend-mode:normal}
+  .cx2-card__img.is-back{opacity:0}
+  [data-flip].is-flipped .is-back{opacity:1}
+  [data-flip].is-flipped .is-front{opacity:0}
+  .cx2-card__flip{position:absolute;left:10px;bottom:10px;font:inherit;font-size:13px;background:var(--paper);color:var(--ink);border:0;padding:6px 12px;border-radius:999px;cursor:pointer}
+  .cx2-card__title{font-size:15px;margin-top:10px!important;line-height:1.3}
+  .cx2-card__title a{color:inherit;text-decoration:none}
+  .cx2-card__meta{font-size:14px;margin:4px 0 8px;opacity:.85}
+  .cx2-sizes{border:0;padding:0;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+  .cx2-sizes legend{font-size:13px;margin-bottom:6px;padding:0}
+  .cx2-size{font:inherit;font-size:14px;min-width:42px;min-height:40px;border:1px solid #cfc8bf;background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+  .cx2-size[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .cx2-size:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+  .cx2-btn{display:inline-block;font:inherit;font-size:15px;font-weight:500;background:var(--ink);color:var(--paper);border:0;padding:13px 20px;border-radius:2px;cursor:pointer;text-decoration:none;text-align:center}
+  .cx2-btn:disabled{opacity:.4;cursor:not-allowed}
+  .cx2-btn--ghost{background:none;color:var(--ink);border:1px solid var(--ink);width:100%;padding:10px}
+  .cx2-pair__total{padding:20px 18px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .cx2-pair__total p{margin:0;font-size:16px}
+  .cx2-note{font-size:13px!important;opacity:.75}
+  .cx2-err{color:#8a2a2a;font-size:14px}
+  .cx2-feat{display:grid;grid-template-columns:1fr;margin-top:64px}
+  .cx2-feat__media{position:relative;aspect-ratio:4/5;overflow:hidden;background:#e9e3da}
+  .cx2-feat__copy{padding:20px 18px 0;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+  .cx2-feat__copy h2{font-size:clamp(26px,3.2vw,40px)}
+  .cx2-feat__copy p{margin:0;font-size:16px;line-height:1.5;max-width:46ch}
+  .cx2-tag{position:absolute;right:10px;top:10px;background:var(--paper);font-size:12px;padding:4px 8px}
+  @media(min-width:990px){.cx2-feat{grid-template-columns:1fr 1fr;align-items:end;padding:0 5vw;gap:4vw}.cx2-feat:nth-of-type(even) .cx2-feat__media{order:2}.cx2-feat__copy{padding:0 0 4vw}}
+  .cx2-bag[hidden]{display:none}
+  .cx2-bag{position:fixed;inset:0;z-index:1000}
+  .cx2-bag__scrim{position:absolute;inset:0;background:rgba(25,25,24,.35)}
+  .cx2-bag__panel{position:absolute;right:0;top:0;bottom:0;width:min(420px,92vw);background:var(--paper);padding:20px;display:flex;flex-direction:column;gap:14px;transform:translateX(100%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+  .cx2-bag.is-open .cx2-bag__panel{transform:none}
+  .cx2-bag__top{display:flex;justify-content:space-between;align-items:center}
+  .cx2-bag__top h2{font-size:22px}
+  .cx2-bag__x{font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--ink)}
+  .cx2-bag__lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1}
+  .cx2-bag__lines li{display:grid;grid-template-columns:64px 1fr;gap:10px;font-size:14px}
+  .cx2-bag__lines img{width:64px;height:80px;object-fit:cover;background:#efe9e1}
+  .cx2-bag__sub{display:flex;justify-content:space-between;margin:0}
+  @media (prefers-reduced-motion:reduce){#cx2-{{ section.id }} *{animation:none!important;transition:none!important}}
+</style>
+
+<script>
+(() => {
+  const root = document.getElementById('cx2-{{ section.id }}');
+  if (!root) return;
+  const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
+  // hero view control + swipe
+  const hero = root.querySelector('.cx2-hero');
+  const setView = (v) => {
+    hero.dataset.view = v;
+    root.querySelectorAll('.cx2-view__btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+    root.querySelector('[data-count]').textContent = v === 'back' ? '2' : '1';
+  };
+  root.querySelectorAll('.cx2-view__btn').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  const sw = root.querySelector('[data-swipe]'); let sx = null;
+  sw.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, {passive: true});
+  sw.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) setView(dx < 0 ? 'back' : 'front'); sx = null; });
+  // flips
+  root.querySelectorAll('[data-flip-btn]').forEach(b => b.addEventListener('click', () => {
+    const f = b.closest('[data-flip]'); const on = !f.classList.contains('is-flipped');
+    f.classList.toggle('is-flipped', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'See the front' : 'See the back';
+  }));
+  // pair sizes
+  const cards = [...root.querySelectorAll('[data-card]')];
+  const pick = new Map();
+  const totalEl = root.querySelector('[data-total]'); const both = root.querySelector('[data-add-both]'); const err = root.querySelector('[data-err]');
+  const refresh = () => {
+    if (pick.size === cards.length) { let t = 0; pick.forEach(v => t += +v.price); totalEl.textContent = money(t); both.disabled = false; }
+    else { totalEl.textContent = 'Choose both sizes'; both.disabled = true; }
+  };
+  cards.forEach(card => {
+    const one = card.querySelector('[data-add-one]');
+    card.querySelectorAll('.cx2-size').forEach(btn => btn.addEventListener('click', () => {
+      card.querySelectorAll('.cx2-size').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price});
+      card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
+      one.disabled = false; one.textContent = 'Add ' + btn.textContent.trim() + ' to bag';
+      refresh();
+    }));
+    one.addEventListener('click', () => add([{id: pick.get(card).id, quantity: 1}], one));
+  });
+  both.addEventListener('click', () => add([...pick.values()].map(v => ({id: v.id, quantity: 1})), both));
+  let busy = false;
+  async function add(items, btn) {
+    if (busy) return; busy = true; btn.disabled = true; err.hidden = true;
+    try {
+      const r = await fetch('/cart/add.js', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({items})});
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.description || 'Could not add to bag. Nothing was added.'); }
+      await openBag(btn);
+    } catch (e) { err.textContent = e.message; err.hidden = false; }
+    finally { busy = false; btn.disabled = false; }
+  }
+  // bag
+  const bag = root.querySelector('[data-bag]'); const panel = bag.querySelector('.cx2-bag__panel'); let ret = null;
+  async function openBag(from) {
+    ret = from; const c = await (await fetch('/cart.js')).json();
+    const ul = bag.querySelector('[data-lines]'); ul.innerHTML = '';
+    c.items.forEach(i => { const li = document.createElement('li'); const img = document.createElement('img'); img.src = i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''; img.alt = ''; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '') + ' · Qty ' + i.quantity + ' · ' + money(i.final_line_price); d.append(t, v); li.append(img, d); ul.append(li); });
+    bag.querySelector('[data-sub]').textContent = money(c.total_price);
+    bag.hidden = false; requestAnimationFrame(() => { bag.classList.add('is-open'); panel.focus(); });
+    document.dispatchEvent(new CustomEvent('cart:update', {bubbles: true}));
+  }
+  const closeBag = () => { bag.classList.remove('is-open'); setTimeout(() => { bag.hidden = true; ret && ret.focus(); }, 260); };
+  bag.querySelectorAll('[data-bag-close]').forEach(b => b.addEventListener('click', closeBag));
+  bag.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeBag();
+    if (e.key === 'Tab') { const f = [...panel.querySelectorAll('a,button')]; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "CHAOS relaunch home (V2)",
+  "settings": [
+    {"type":"text","id":"heading","label":"H1","default":"Chaos Looks Good on Her"},
+    {"type":"text","id":"cta","label":"Hero link","default":"Shop the look"},
+    {"type":"image_picker","id":"hero_front","label":"Hero front"},
+    {"type":"image_picker","id":"hero_back","label":"Hero back"},
+    {"type":"text","id":"pair_heading","label":"Pair heading","default":"Styled together"},
+    {"type":"text","id":"pair_text","label":"Pair text","default":"The black hoodie and joggers. Pick each size on its own."},
+    {"type":"text","id":"pair_color","label":"Pair color (variant shown)","default":"Black"},
+    {"type":"product","id":"product_1","label":"Product 1"},
+    {"type":"product","id":"product_2","label":"Product 2"}
+  ],
+  "blocks": [
+    {"type":"feature","name":"Feature","settings":[
+      {"type":"image_picker","id":"image","label":"Image"},
+      {"type":"image_picker","id":"image_back","label":"Back image (adds See the back)"},
+      {"type":"text","id":"label","label":"Small label on photo"},
+      {"type":"text","id":"heading","label":"Heading"},
+      {"type":"textarea","id":"text","label":"Text"},
+      {"type":"text","id":"cta","label":"Link text"},
+      {"type":"url","id":"link","label":"Link"}
+    ]}
+  ],
+  "presets": [{"name":"CHAOS relaunch home (V2)"}]
+}
+{% endschema %}
