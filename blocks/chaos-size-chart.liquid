@@ -7,8 +7,18 @@
   assign kind = ''
   if p.gift_card?
     assign kind = ''
+  elsif p.title contains 'Waistband Leggings'
+    assign kind = 'aop_leggings'
   elsif p.title contains 'Leggings'
     assign kind = 'leggings'
+  elsif p.title contains 'Zip'
+    assign kind = 'zip'
+  elsif p.title contains 'Wide-Leg'
+    assign kind = 'wideleg'
+  elsif p.title contains 'Boxy'
+    assign kind = 'boxy'
+  elsif p.title contains 'Crewneck'
+    assign kind = 'crew'
   elsif p.title contains 'Racerback Bra'
     assign kind = 'racer'
   elsif p.title contains 'Bra'
@@ -27,7 +37,35 @@
 -%}
 {%- if kind != '' -%}
 <div class="chaos-size-chart" {{ block.shopify_attributes }}>
+  {%- assign r3n = '' -%}{%- assign r3 = '' -%}
   {%- case kind -%}
+    {%- comment -%} CHAOS Dec 21: the next five come from Printify's own size guides for each blank (catalog size-guide API), converted from mm to the nearest ¼ inch. {%- endcomment -%}
+    {%- when 'aop_leggings' -%}
+      <p>High-waisted, second-skin fit with lots of stretch. Take your usual size. Measurements are the garment laid flat, before stretch.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Waist (flat)' -%}{%- assign r1 = '13½,13½,13¾,14,14¼,14¼' | split: ',' -%}
+      {%- assign r2n = 'Hip (flat)' -%}{%- assign r2 = '16¼,16½,17½,18¼,19¼,20' | split: ',' -%}
+      {%- assign r3n = 'Inseam' -%}{%- assign r3 = '27,27½,28¼,28¾,29¼,30' | split: ',' -%}
+    {%- when 'zip' -%}
+      <p>Relaxed, cropped fit with drop shoulders. Take your usual size, or size up for a slouchier crop.</p>
+      {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '22,23,24,25,26,27,28' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '18,19,20,21,22,23,24' | split: ',' -%}
+    {%- when 'wideleg' -%}
+      <p>Relaxed wide leg with an easy elastic waist. Take your usual size.</p>
+      {%- assign sizes = 'S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Waist (flat, relaxed)' -%}{%- assign r1 = '13,14,15,16,17½' | split: ',' -%}
+      {%- assign r2n = 'Inseam' -%}{%- assign r2 = '31,31,32,32,33' | split: ',' -%}
+    {%- when 'boxy' -%}
+      <p>Boxy, cropped fit. Take your usual size for the intended crop, or size up for more length.</p>
+      {%- assign sizes = 'S,M,L,XL,2XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '18¼,20¼,22,24,26' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '20,21,22,23,24' | split: ',' -%}
+    {%- when 'crew' -%}
+      <p>Relaxed, garment-dyed crewneck. Take your usual size for an easy fit, or size down for a closer one.</p>
+      {%- assign sizes = 'S,M,L,XL,2XL,3XL' | split: ',' -%}
+      {%- assign r1n = 'Chest width' -%}{%- assign r1 = '21,23,25,26½,28,29½' | split: ',' -%}
+      {%- assign r2n = 'Length' -%}{%- assign r2 = '27½,28½,29½,30½,31½,32½' | split: ',' -%}
     {%- when 'leggings' -%}
       <p>High-rise, second-skin fit with lots of stretch. Take your usual size. Measurements are the garment laid flat, before stretch.</p>
       {%- assign sizes = 'XS,S,M,L,XL,2XL' | split: ',' -%}
@@ -83,10 +121,13 @@
       <tbody>
         <tr><th>{{ r1n }}</th>{%- for v in r1 -%}{%- assign key = '|' | append: sizes[forloop.index0] | append: '|' -%}{%- if offered == '' or offered contains key -%}<td>{{ v }}</td>{%- endif -%}{%- endfor -%}</tr>
         <tr><th>{{ r2n }}</th>{%- for v in r2 -%}{%- assign key = '|' | append: sizes[forloop.index0] | append: '|' -%}{%- if offered == '' or offered contains key -%}<td>{{ v }}</td>{%- endif -%}{%- endfor -%}</tr>
+        {%- if r3n != '' -%}<tr><th>{{ r3n }}</th>{%- for v in r3 -%}{%- assign key = '|' | append: sizes[forloop.index0] | append: '|' -%}{%- if offered == '' or offered contains key -%}<td>{{ v }}</td>{%- endif -%}{%- endfor -%}</tr>{%- endif -%}
       </tbody>
     </table>
   </div>
-  {%- if kind == 'leggings' or kind == 'bra' -%}
+  {%- if kind == 'aop_leggings' or kind == 'wideleg' -%}
+  <p class="chaos-size-chart__note">Measured flat, unstretched; waist and hip are straight across (double for all the way around). Allow about ½ to 1 inch either way.</p>
+  {%- elsif kind == 'leggings' or kind == 'bra' -%}
   <p class="chaos-size-chart__note">Garment measured flat, unstretched, all the way around. Allow about 1½ inches either way.</p>
   {%- else -%}
   <p class="chaos-size-chart__note">Measured flat. Chest width is armpit to armpit. Allow about ½ to 1½ inches either way.</p>
