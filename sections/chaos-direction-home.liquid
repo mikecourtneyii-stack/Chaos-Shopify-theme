@@ -128,6 +128,8 @@
                 <button type="button" class="cx3-dot" data-dot="{{ forloop.index0 }}" aria-label="Photo {{ d }} of {{ gi }}" {% if forloop.first %}aria-current="true"{% endif %}></button>
               {%- endfor -%}
             </div>
+            {%- else -%}
+            <div class="cx3-dots" aria-hidden="true"><span class="cx3-dot" style="visibility:hidden"></span></div>
             {%- endif -%}
           </div>
           <div class="cx3-card__row">
