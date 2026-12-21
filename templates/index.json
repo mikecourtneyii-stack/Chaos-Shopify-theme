@@ -36,13 +36,6 @@
         "accent": "#c99a98"
       },
       "blocks": {
-        "t0": {
-          "type": "line",
-          "settings": {
-            "text": "Hot flash. Cold case.",
-            "link": "shopify://products/chaos-night-shift-club-tee-hot-flash-cold-case"
-          }
-        },
         "t1": {
           "type": "line",
           "settings": {
@@ -87,7 +80,6 @@
         }
       },
       "block_order": [
-        "t0",
         "t1",
         "t2",
         "t3",
@@ -240,7 +232,6 @@
         "collection": "the-fine-print",
         "products": [
           "chaos-personal-summer-club-tee-my-thermostat-has-trust-issues",
-          "chaos-night-shift-club-tee-hot-flash-cold-case",
           "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt"
         ],
         "heading": "The Fine Print",
