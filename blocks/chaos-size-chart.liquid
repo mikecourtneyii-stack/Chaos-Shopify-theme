@@ -97,7 +97,8 @@
 {%- endif -%}
 
 {% stylesheet %}
-  .accordion:has(.chaos-size-chart--none) { display: none; }
+  /* hide only the "Size & fit" row when there is no chart (was hiding the whole accordion, incl. Shipping & returns) */
+  accordion-custom:has(.chaos-size-chart--none), details:has(.chaos-size-chart--none) { display: none !important; }
   .chaos-size-chart p { margin: 0 0 10px; }
   .chaos-size-chart__scroll { overflow-x: auto; }
   .chaos-size-chart table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
