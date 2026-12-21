@@ -64,9 +64,9 @@
     }
   });
 </script>
-{%- if template.name == 'product' and product.featured_media.variants.size > 0 -%}
+{%- if template.name == 'product' and product.featured_image.variants.size > 0 -%}
   {%- liquid
-    assign cx_fv = product.featured_media.variants | where: 'available', true | first | default: product.featured_media.variants.first
+    assign cx_fv = product.featured_image.variants | where: 'available', true | first | default: product.featured_image.variants.first
     assign cx_ci = nil
     for o in product.options
       assign on = o | downcase
