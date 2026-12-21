@@ -58,7 +58,12 @@
           assign hu = ''
         endif
         if hu != ''
-          assign hero_items = hero_items | append: hu | append: '~1~' | append: hname | append: ' in ' | append: pair_color | append: ','
+          if n == 1
+            assign hk = '~1.05~'
+          else
+            assign hk = '~0.8~'
+          endif
+          assign hero_items = hero_items | append: hu | append: hk | append: hname | append: ' in ' | append: pair_color | append: ','
         endif
       endfor
     endif
@@ -513,7 +518,14 @@
   /* ===== CREATIVE DIRECTION ===== */
   #cx3-{{ section.id }} .cx3-hero__media picture:empty{display:none}
   /* LAUNCH-SAFE: verified product stills instead of mood images */
-  body:has(.cx3-hero--still) .header[transparent]{--header-logo-display:block;--header-logo-inverse-display:none;--color-transparent-text:#191918;--color-transparent-text-rgb:25 25 24;--color-transparent-text-contrast:#FAF8F4}
+  body:has(.cx3-hero--still) .header[transparent]{--header-logo-display:block;--header-logo-inverse-display:none}
+  body:has(.cx3-hero--still) .header[transparent],body:has(.cx3-hero--still) .header[transparent] .header__row{--color-transparent-text:#191918;--color-transparent-text-rgb:25 25 24;--color-transparent-text-contrast:#FAF8F4}
+  @media(max-width:989px){
+    #cx3-{{ section.id }} .cx3-hero--still{height:auto;min-height:0;max-height:none;display:flex;flex-direction:column;padding-top:64px}
+    #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__media--still{position:relative;inset:auto;aspect-ratio:1/1}
+    #cx3-{{ section.id }} .cx3-hero--still .cx-still--hero .cx-still__row{inset:4% 4% 2%}
+    #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__copy{position:relative;left:auto;right:auto;bottom:auto;padding:8px 20px 36px}
+  }
   #cx3-{{ section.id }} .cx3-hero--still{background:#EEE5DE;color:var(--ink)}
   #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__media--still{position:absolute;inset:0}
   #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__shade{display:none}
