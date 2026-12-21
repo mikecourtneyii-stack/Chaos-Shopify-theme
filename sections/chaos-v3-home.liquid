@@ -302,9 +302,10 @@
   .cx3-bag__top h2{font-size:20px;font-weight:500}
   .cx3-bag__x{font:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--ink)}
   .cx3-bag__lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;overflow:auto;flex:1}
-  .cx3-bag__lines li{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .6s var(--ease-out)}
+  .cx3-bag__lines li{display:grid;grid-template-columns:64px 1fr;gap:12px;font-size:14px;line-height:1.45;opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease),transform .6s var(--ease-out)}
   .cx3-bag.is-open .cx3-bag__lines li{opacity:1;transform:none}
   .cx3-bag__lines img{width:64px;height:80px;object-fit:cover;background:#efe9e1}
+  .cx3-bag__lines strong{font-weight:500}
   .cx3-bag__sub{display:flex;justify-content:space-between;margin:0}
 
   @media (prefers-reduced-motion:reduce){
@@ -320,6 +321,10 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const money = (c) => '$' + (c / 100).toFixed(c % 100 ? 2 : 0);
   const SAVE = {{ set_saving | default: 0 }};
+  const NAMES = {
+    {%- if p1 -%}{{ p1.handle | json }}: {n: {{ section.settings.name_1 | json }}, i: {% if section.settings.p1_img_1 %}{{ section.settings.p1_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}},{%- endif -%}
+    {%- if p2 -%}{{ p2.handle | json }}: {n: {{ section.settings.name_2 | json }}, i: {% if section.settings.p2_img_1 %}{{ section.settings.p2_img_1 | image_url: width: 160 | json }}{% else %}null{% endif %}}{%- endif -%}
+  };
 
   // Scroll reveals
   if ('IntersectionObserver' in window && !reduce) {
@@ -421,7 +426,7 @@
   async function openBag(from) {
     ret = from; const c = await (await fetch('/cart.js')).json();
     const ul = bag.querySelector('[data-lines]'); ul.innerHTML = '';
-    c.items.forEach((i, k) => { const li = document.createElement('li'); li.style.transitionDelay = (120 + k * 70) + 'ms'; const img = document.createElement('img'); img.src = i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''; img.alt = ''; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '') + ' · Qty ' + i.quantity + ' · ' + money(i.final_line_price); d.append(t, v); li.append(img, d); ul.append(li); });
+    c.items.forEach((i, k) => { const li = document.createElement('li'); li.style.transitionDelay = (120 + k * 70) + 'ms'; const img = document.createElement('img'); const nm = NAMES[i.handle]; img.src = nm && nm.i ? nm.i : (i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''); img.alt = ''; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = nm ? nm.n : i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '').replace(' / ', ' · ') + ' · ' + money(i.final_line_price) + (i.quantity > 1 ? ' · Qty ' + i.quantity : ''); d.append(t, v); li.append(img, d); ul.append(li); });
     bag.querySelector('[data-sub]').textContent = money(c.total_price);
     const sv = bag.querySelector('[data-bag-save]');
     if (c.total_discount > 0) { sv.textContent = 'You saved ' + money(c.total_discount) + ' with the set.'; sv.hidden = false; } else sv.hidden = true;
