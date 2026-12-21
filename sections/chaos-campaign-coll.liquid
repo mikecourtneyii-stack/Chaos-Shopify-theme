@@ -124,7 +124,7 @@
   #cxc-{{ section.id }}.cxc--mo{background:#F1ECE6}
   @media(min-width:990px){
     #cxc-{{ section.id }}.cxc--mo .cxc-hero{display:grid;grid-template-columns:5fr 7fr;gap:0}
-    #cxc-{{ section.id }}.cxc--mo .cxc-hero__media{aspect-ratio:auto;height:calc(100vh - 80px);position:sticky;top:80px}
+    #cxc-{{ section.id }}.cxc--mo .cxc-hero__media{aspect-ratio:auto;height:calc(100vh - 80px);position:sticky;top:80px;align-self:start}
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__side{padding:12vh 6vw 0 5vw}
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__copy{padding:0}
     #cxc-{{ section.id }}.cxc--mo .cxc-hero__side .cxc-block{padding:56px 0 0}
@@ -204,7 +204,8 @@
 {%- capture tracks -%}
   {%- if mode == 'fp' -%}
     <ol class="cxc-tracks" aria-label="In this edit">
-      {%- for p in collection.products -%}
+      {%- assign tl = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt,chaos-personal-summer-club-tee-my-thermostat-has-trust-issues' | split: ',' -%}
+      {%- for hh in tl -%}{%- assign p = all_products[hh] -%}{%- if p.handle == blank -%}{%- continue -%}{%- endif -%}
         {%- capture nm -%}{% render 'cx-short-name', title: p.title %}{%- endcapture -%}
         <li><span>A{{ forloop.index }}</span><a href="{{ p.url }}">{{ nm | strip }}</a><span>{{ p.price | money_without_trailing_zeros }}</span></li>
       {%- endfor -%}
@@ -241,13 +242,22 @@
   {%- endif -%}
 {%- endcapture -%}
 {%- capture rest -%}
-  <ul class="cxc-grid" style="--cols:{% if mode == 'club' %}4{% else %}3{% endif %}">
+  <ul class="cxc-grid" style="--cols:{% case mode %}{% when 'club' %}4{% when 'mo' %}2{% when 'fp' %}2{% else %}3{% endcase %}">
     {%- assign n = 0 -%}
     {%- if mode == 'mo' -%}
       <li class="cxd-rise" data-cxd-reveal>{% render 'cxd-card', product: all_products[lead_h], color: lead_c, size: 'md' %}</li>
       <li class="cxd-rise" data-cxd-reveal style="--d:110ms">{% render 'cxd-card', group: group_h, color: group_c, size: 'md' %}</li>
     {%- endif -%}
-    {%- for p in collection.products -%}
+    {%- assign hlist = collection.products | map: 'handle' -%}
+    {%- if mode == 'fp' -%}
+      {%- assign fp_first = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}
+      {%- if hlist contains fp_first -%}
+        {%- assign hs = fp_first -%}
+        {%- for hh in hlist -%}{%- if hh != fp_first -%}{%- assign hs = hs | append: ',' | append: hh -%}{%- endif -%}{%- endfor -%}
+        {%- assign hlist = hs | split: ',' -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- for hh in hlist -%}{%- assign p = all_products[hh] -%}
       {%- if skip_list contains p.handle -%}{%- continue -%}{%- endif -%}
       {%- assign c = '' -%}
       {%- for pair in color_pairs -%}{%- assign kv = pair | split: ':' -%}{%- if kv[0] == p.handle -%}{%- assign c = kv[1] -%}{%- endif -%}{%- endfor -%}
