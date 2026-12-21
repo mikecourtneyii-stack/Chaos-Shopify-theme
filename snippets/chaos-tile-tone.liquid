@@ -5,7 +5,7 @@
 {%- endcomment -%}
 <style>
   .cxl__ph, .card-gallery, .product-media-container { background-color: #eee5de; }
-  .cxl__ph img.cx-white, .card-gallery img.cx-white, .product-media-container img.cx-white { mix-blend-mode: multiply; }
+  .cxl__ph img.cx-white, .card-gallery img.cx-white, .product-media-container img.cx-white, media-gallery .product-media img.cx-white { mix-blend-mode: multiply; }
 </style>
 <script>
   (function () {
@@ -20,9 +20,11 @@
       s.crossOrigin = 'anonymous';
       s.onload = function () {
         try {
-          var c = document.createElement('canvas'); c.width = 10; c.height = 10;
-          var x = c.getContext('2d'); x.drawImage(s, 0, 0, 10, 10);
-          if (white(x.getImageData(0, 0, 1, 1).data) && white(x.getImageData(9, 0, 1, 1).data) && white(x.getImageData(0, 9, 1, 1).data)) img.classList.add('cx-white');
+          /* Sample at the photo's own aspect ratio: squashing a tall flat (joggers) into a square pulled the legs into the corners. */
+          var w = s.naturalWidth || 40, h = s.naturalHeight || 40;
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var x = c.getContext('2d'); x.drawImage(s, 0, 0, w, h);
+          if (white(x.getImageData(1, 1, 1, 1).data) && white(x.getImageData(w - 2, 1, 1, 1).data) && white(x.getImageData(1, h - 2, 1, 1).data) && white(x.getImageData(w - 2, h - 2, 1, 1).data)) img.classList.add('cx-white');
         } catch (e) {}
       };
       s.src = src.replace(/([?&])width=\d+/, '$1width=40');

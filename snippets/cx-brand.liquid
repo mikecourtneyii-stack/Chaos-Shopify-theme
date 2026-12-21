@@ -7,8 +7,8 @@
     .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child) :is(.product-media,deferred-media,.product-media__image,img){aspect-ratio:4 / 3!important}
   }
   /* CHAOS (Dec 21, PR 8 review): never crop product photos in the PDP gallery. Tall flats (e.g. joggers) were cut to mid-leg by
-     object-fit:cover, hiding the waistband, hip logo and cuffs. Contain shows the whole garment; colors are left untouched
-     (no blend mode) and the media box's paper color fills the padding. */
+     object-fit:cover, hiding the waistband, hip logo and cuffs. Contain shows the whole garment. Lifestyle photos keep their
+     original colors; only pure-white-background flats get multiply (via chaos-tile-tone's cx-white class) so no white box shows. */
   media-gallery .product-media img,media-gallery .product-media__image{object-fit:contain!important;object-position:50% 50%!important}
   media-gallery .product-media{background:var(--cx-paper)}
 
