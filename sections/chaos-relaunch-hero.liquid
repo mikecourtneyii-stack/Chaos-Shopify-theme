@@ -1,0 +1,55 @@
+{%- comment -%} Relaunch hero: full-bleed photo, wordmark-quiet headline, one CTA. {%- endcomment -%}
+<style>
+  .cxh{position:relative;width:100%;overflow:hidden;background:#2b211b;color:#fff}
+  .cxh__media{display:block;width:100%;height:min(88vh,900px);object-fit:cover;object-position:{{ section.settings.focal }}}
+  .cxh__media--m{display:none}
+  .cxh__shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,18,14,.55) 0%,rgba(25,18,14,.15) 45%,rgba(25,18,14,0) 70%)}
+  .cxh__copy{position:absolute;left:clamp(24px,5vw,80px);bottom:clamp(40px,9vh,110px);max-width:560px}
+  .cxh__kicker{font:600 12px/1 var(--font-body--family);letter-spacing:.22em;text-transform:uppercase;margin:0 0 18px;opacity:.9}
+  .cxh__title{font-family:var(--font-heading--family);font-weight:800;font-size:clamp(40px,5.6vw,84px);line-height:.95;letter-spacing:-.02em;text-transform:uppercase;margin:0 0 22px;color:#fff}
+  .cxh__sub{font:400 17px/1.5 var(--font-body--family);margin:0 0 30px;max-width:420px}
+  .cxh__btns{display:flex;gap:12px;flex-wrap:wrap}
+  .cx-btn{display:inline-block;padding:16px 30px;font:700 12px/1 var(--font-body--family);letter-spacing:.18em;text-transform:uppercase;text-decoration:none;border:1px solid currentColor;transition:background .2s,color .2s}
+  .cx-btn--light{background:#fff;color:#2b211b;border-color:#fff}
+  .cx-btn--light:hover{background:transparent;color:#fff}
+  .cx-btn--ghost{color:#fff}
+  .cx-btn--ghost:hover{background:#fff;color:#2b211b}
+  @media (max-width:749px){
+    .cxh__media--d{display:none}.cxh__media--m{display:block;height:86vh}
+    .cxh__shade{background:linear-gradient(0deg,rgba(25,18,14,.65) 0%,rgba(25,18,14,.1) 50%,rgba(25,18,14,0) 70%)}
+    .cxh__copy{left:22px;right:22px;bottom:36px}
+  }
+</style>
+<section class="cxh">
+  {%- if section.settings.image_desktop != blank -%}
+    {{ section.settings.image_desktop | image_url: width: 2400 | image_tag: class: 'cxh__media cxh__media--d', loading: 'eager', fetchpriority: 'high', sizes: '100vw', alt: section.settings.image_desktop.alt }}
+  {%- endif -%}
+  {%- assign mimg = section.settings.image_mobile | default: section.settings.image_desktop -%}
+  {%- if mimg != blank -%}
+    {{ mimg | image_url: width: 1200 | image_tag: class: 'cxh__media cxh__media--m', loading: 'eager', sizes: '100vw', alt: mimg.alt }}
+  {%- endif -%}
+  <div class="cxh__shade"></div>
+  <div class="cxh__copy">
+    {%- if section.settings.kicker != blank -%}<p class="cxh__kicker">{{ section.settings.kicker }}</p>{%- endif -%}
+    {%- if section.settings.heading != blank -%}<h1 class="cxh__title">{{ section.settings.heading }}</h1>{%- endif -%}
+    {%- if section.settings.text != blank -%}<p class="cxh__sub">{{ section.settings.text }}</p>{%- endif -%}
+    <div class="cxh__btns">
+      {%- if section.settings.button_label != blank -%}<a class="cx-btn cx-btn--light" href="{{ section.settings.button_link }}">{{ section.settings.button_label }}</a>{%- endif -%}
+      {%- if section.settings.button2_label != blank -%}<a class="cx-btn cx-btn--ghost" href="{{ section.settings.button2_link }}">{{ section.settings.button2_label }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{"name":"CHAOS relaunch hero","settings":[
+{"type":"image_picker","id":"image_desktop","label":"Desktop image"},
+{"type":"image_picker","id":"image_mobile","label":"Mobile image"},
+{"type":"text","id":"focal","label":"Desktop focal point (CSS)","default":"center 35%"},
+{"type":"text","id":"kicker","label":"Small line","default":"New: CHAOS in Motion"},
+{"type":"text","id":"heading","label":"Heading","default":"Chaos looks good on her."},
+{"type":"text","id":"text","label":"Text","default":"Premium basics for the woman holding it all together."},
+{"type":"text","id":"button_label","label":"Button","default":"Shop In Motion"},
+{"type":"url","id":"button_link","label":"Button link"},
+{"type":"text","id":"button2_label","label":"Second button","default":"Shop all"},
+{"type":"url","id":"button2_link","label":"Second button link"}],
+"presets":[{"name":"CHAOS relaunch hero"}]}
+{% endschema %}
