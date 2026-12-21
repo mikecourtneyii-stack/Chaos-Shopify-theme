@@ -24,6 +24,11 @@
   #header-component .header__row,#header-component .header{transition:background-color .45s var(--cx-ease),color .45s var(--cx-ease),box-shadow .45s var(--cx-ease),border-color .45s var(--cx-ease)}
   /* five top-level links fit beside the wordmark at 1440 even while the bag is open (no 'More' overflow) */
   #header-component [style*="--menu-horizontal-gap"]{--menu-horizontal-gap:10px!important}
+  /* Dec 21: desktop bag opens OVER the page instead of squeezing it, so the menu never collapses into "More" */
+  @media (min-width:990px){
+    .page-wrapper.page-wrapper--drawer-open{margin-inline-end:0!important}
+    #cart-drawer .theme-drawer__dialog[open]{box-shadow:0 0 0 100vmax rgba(23,23,22,.22);clip-path:inset(0 0 0 -100vmax)}
+  }
   .menu-list__link-title{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:2px;transition:background-size .4s var(--cx-ease)}
   .menu-list__link:hover .menu-list__link-title,.menu-list__link--active .menu-list__link-title{background-size:100% 1px}
   .cart-drawer .theme-drawer__dialog{transition-timing-function:var(--cx-ease)!important}

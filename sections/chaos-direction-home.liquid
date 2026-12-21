@@ -12,6 +12,27 @@
   assign p2 = section.settings.product_2
   assign pair_color = section.settings.pair_color
   assign set_saving = section.settings.set_saving | times: 100
+  assign set_base = 0
+  if p1 and p2
+    for prod in (1..2)
+      if prod == 1
+        assign pp = p1
+      else
+        assign pp = p2
+      endif
+      assign lo = nil
+      for v in pp.variants
+        if v.options contains pair_color
+          if lo == nil or v.price < lo
+            assign lo = v.price
+          endif
+        endif
+      endfor
+      assign set_base = set_base | plus: lo
+    endfor
+  endif
+  assign set_now = set_base | minus: set_saving
+  assign size_scale = 'XS,S,M,L,XL,2XL,3XL' | split: ','
 -%}
 <div class="cx3" id="cx3-{{ section.id }}" data-cx3>
   {%- comment -%} HERO {%- endcomment -%}
@@ -49,9 +70,9 @@
       <p class="cx3-kicker">Signature</p>
       <h2 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }}</h2>
       <p class="cx3-set__price">
-        <span class="cx3-set__now">{{ section.settings.set_price }} for the set</span>
-        <span class="cx3-set__was"><span class="visually-hidden">Regular price </span><s>{{ section.settings.set_regular }}</s> separately</span>
-        <span class="cx3-set__save">Save {{ section.settings.set_saving | prepend: '$' }}</span>
+        <span class="cx3-set__now"><span data-set-now>{{ set_now | money_without_trailing_zeros }}</span> for the set</span>
+        <span class="cx3-set__was"><span class="visually-hidden">Regular price </span><s data-set-was>{{ set_base | money_without_trailing_zeros }}</s> separately</span>
+        {%- if set_saving > 0 -%}<span class="cx3-set__save">Save {{ set_saving | money_without_trailing_zeros }}</span>{%- endif -%}
       </p>
     </header>
     <div class="cx3-set__grid">
@@ -118,11 +139,12 @@
             {%- for v in prod.variants -%}
               {%- if v.options contains pair_color -%}
                 {%- assign vsize = v.options[size_index] -%}
-                <button type="button" class="cx3-size" data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
+                {%- assign col = 0 -%}{%- for sz in size_scale -%}{%- if sz == vsize -%}{%- assign col = forloop.index -%}{%- endif -%}{%- endfor -%}
+                <button type="button" class="cx3-size"{% if col > 0 %} style="grid-column:{{ col }}"{% endif %} data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
               {%- endif -%}
             {%- endfor -%}
           </fieldset>
-          <button type="button" class="cx3-solo" data-add-one disabled>Or add this piece only</button>
+          <button type="button" class="cx3-solo" data-add-one hidden></button>
         </article>
       {%- endfor -%}
     </div>
@@ -130,7 +152,7 @@
       <button type="button" class="cx3-btn" data-add-both disabled>
         <span data-both-label>Choose your size</span>
       </button>
-      <p class="cx3-hint" data-hint aria-live="polite"></p>
+      <p class="cx3-hint" data-hint aria-live="polite">Pick a size for each piece. The set price comes off in your bag.</p>
       <p class="cx3-fine">{{ section.settings.set_note }}</p>
       <p class="cx3-err" data-err role="alert" hidden></p>
     </div>
@@ -343,7 +365,7 @@
   .cx3-card__title{font-size:15px;font-weight:500;line-height:1.3}
   .cx3-card__title a{color:inherit;text-decoration:none}
   .cx3-card__price{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
-  .cx3-sizes{border:0;padding:0;margin:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}
+  .cx3-sizes{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-auto-flow:dense}
   .cx3-size{font:inherit;font-size:12px;letter-spacing:.04em;height:38px;padding:0 4px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s,box-shadow .2s}
   .cx3-size:hover{border-color:var(--ink)}
   .cx3-size:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -352,8 +374,10 @@
   .cx3-btn{position:relative;display:inline-flex;justify-content:center;align-items:center;gap:8px;font:inherit;font-size:14px;font-weight:500;letter-spacing:.01em;background:var(--ink);color:var(--paper);border:0;padding:16px 26px;border-radius:2px;cursor:pointer;text-decoration:none;overflow:hidden;transition:opacity .25s,transform .25s var(--ease),background .25s}
   .cx3-btn:active{transform:scale(.985)}
   .cx3-btn:disabled{opacity:.35;cursor:not-allowed}
-  .cx3-solo{font:inherit;font-size:13px;background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgb(25 25 24/.35);cursor:pointer;text-align:left}
-  .cx3-solo:disabled{opacity:.4;text-decoration:none;cursor:default}
+  .cx3-solo{font:inherit;font-size:13px;width:100%;height:38px;background:transparent;border:1px solid var(--line);border-radius:2px;padding:0 12px;color:var(--ink);cursor:pointer;text-align:center;transition:border-color .2s}
+  .cx3-solo:hover{border-color:var(--ink)}
+  .cx3-solo[hidden]{display:none}
+  .cx3-card__row{min-height:2.6em}
   .cx3-set__bar{padding:24px 10px 0;display:flex;flex-direction:column;gap:10px;align-items:stretch;max-width:560px}
   .cx3-set__bar .cx3-btn{width:100%}
   @media(min-width:990px){.cx3-set__bar{padding:32px 6vw 0}}
@@ -474,7 +498,9 @@
     #cx3-{{ section.id }} .cxd-split{grid-template-columns:5fr 6fr;gap:5vw;margin-top:140px;padding-right:6vw}
     #cx3-{{ section.id }} .cxd-split__media{position:relative}
     #cx3-{{ section.id }} .cxd-split__fig{position:sticky;top:0;height:100vh;aspect-ratio:auto}
-    #cx3-{{ section.id }} .cxd-split__body{padding:14vh 0 8vh}
+    #cx3-{{ section.id }} .cxd-split__body{padding:14vh 0 0}
+    #cx3-{{ section.id }} .cxd-split__body > .cx3-cta{margin-bottom:0}
+    #cx3-{{ section.id }} .cxd-split + .cxd-shop{margin-top:56px}
     #cx3-{{ section.id }} .cxd-grid{grid-template-columns:repeat(2,1fr);gap:44px 28px;max-width:760px}
     #cx3-{{ section.id }} .cxd-grid > .cxd-rise.is-in:nth-child(2n){transform:translateY(64px)}
   }
@@ -662,38 +688,58 @@
   const both = root.querySelector('[data-add-both]');
   const label = root.querySelector('[data-both-label]');
   const err = root.querySelector('[data-err]');
-  const refresh = () => {
+  const hint = root.querySelector('[data-hint]');
+  const nowEl = root.querySelector('[data-set-now]');
+  const wasEl = root.querySelector('[data-set-was]');
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const refresh = (note) => {
     if (!both) return;
-    if (pick.size === cards.length) {
+    const done = pick.size === cards.length;
+    if (done) {
       let t = 0; pick.forEach(v => t += +v.price);
       label.innerHTML = '';
       label.append('Add the set · ' + money(t - SAVE));
       if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.textContent = money(t); label.append(w); }
+      if (nowEl) nowEl.textContent = money(t - SAVE);
+      if (wasEl) wasEl.textContent = money(t);
       both.disabled = false;
-    } else { label.textContent = pick.size ? 'Choose the other size' : 'Choose your size'; both.disabled = true; }
+    } else {
+      const missing = cards.find(c => !pick.has(c));
+      label.textContent = pick.size ? 'Choose a ' + missing.dataset.short + ' size' : 'Choose your sizes';
+      both.disabled = true;
+    }
+    if (!hint) return;
+    if (!pick.size) { hint.textContent = 'Pick a size for each piece. The set price comes off in your bag.'; return; }
+    if (!done) {
+      const missing = cards.find(c => !pick.has(c));
+      const first = missing.querySelector('.cx3-size:not(:disabled)');
+      hint.textContent = 'Now choose a ' + missing.dataset.short + ' size' + (note ? ' (' + cap(missing.dataset.short) + ' start at ' + first.dataset.size + ').' : '.');
+      return;
+    }
+    const parts = cards.map(c => cap(c.dataset.short) + ' ' + pick.get(c).size);
+    hint.textContent = (note || '') + parts.join(' + ') + (SAVE ? '. You save ' + money(SAVE) + '.' : '.');
   };
-  const hint = root.querySelector('[data-hint]');
   const choose = (card, btn, auto) => {
     card.querySelectorAll('.cx3-size').forEach(x => x.setAttribute('aria-pressed', 'false'));
     btn.setAttribute('aria-pressed', 'true');
-    pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, auto});
+    pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, size: btn.dataset.size, auto});
     card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
     const one = card.querySelector('[data-add-one]');
-    one.disabled = false; one.textContent = 'Add ' + card.dataset.short + ' only, ' + btn.textContent.trim();
+    one.hidden = false; one.textContent = 'Add ' + card.dataset.short + ' only, ' + btn.dataset.size + ' · ' + money(+btn.dataset.price);
   };
   cards.forEach(card => {
     const one = card.querySelector('[data-add-one]');
     card.querySelectorAll('.cx3-size').forEach(btn => btn.addEventListener('click', () => {
       choose(card, btn, false);
       // Most people wear the same size in both: fill the other piece once, never overwrite a choice.
-      let filled = '';
+      let note = '', miss = false;
       cards.forEach(other => {
         if (other === card || (pick.has(other) && !pick.get(other).auto)) return;
         const match = [...other.querySelectorAll('.cx3-size')].find(x => !x.disabled && x.dataset.size === btn.dataset.size);
-        if (match) { choose(other, match, true); filled = other.dataset.short; }
+        if (match) { choose(other, match, true); note = cap(other.dataset.short) + ' matched to ' + btn.dataset.size + ', change it anytime. '; }
+        else { if (pick.has(other)) { pick.delete(other); other.querySelectorAll('.cx3-size').forEach(x => x.setAttribute('aria-pressed', 'false')); other.querySelector('[data-add-one]').hidden = true; } miss = true; }
       });
-      if (hint) { hint.textContent = filled ? filled.charAt(0).toUpperCase() + filled.slice(1) + ' set to ' + btn.dataset.size + ' too. Tap to change.' : ''; }
-      refresh();
+      refresh(miss ? 'nomatch' : note);
     }));
     one.addEventListener('click', () => add([{id: pick.get(card).id, quantity: 1}], one));
   });
