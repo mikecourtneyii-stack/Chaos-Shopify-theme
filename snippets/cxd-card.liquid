@@ -1,113 +1,235 @@
 {%- comment -%}
-  Creative-direction preview product card. Verified provider views only
-  (media alt card-front / card-back, else the featured image).
-  Usage: {% render 'cxd-card', product: p, size: 'md' %}
+  Creative-direction card v2. Verified Printify views only, per color
+  (front + back where the provider made one). Data table generated
+  from the live listings on Dec 21 (variant images + matched back flats).
+  Params: product (or group: comma list of handles for one visual card),
+  color (default color), title (display name override), size ('sm'|'md').
 {%- endcomment -%}
 {%- liquid
-  comment
-    Verified views only: Printify-generated images (file name contains _2048)
-    or our own flat composites (alt says laid flat / side by side). Lifestyle
-    and AI photos are never used here.
-  endcomment
-  assign front = nil
-  assign back = nil
-  assign first_pf = nil
-  for m in product.media
-    if m.media_type != 'image' or m.alt == 'retired-photo'
-      continue
-    endif
-    assign src = m.preview_image.src | default: ''
-    assign ok = false
-    if src contains '_2048' or m.alt contains 'laid flat' or m.alt contains 'side by side'
-      assign ok = true
-    endif
-    unless ok
-      continue
-    endunless
-    if first_pf == nil
-      assign first_pf = m
-    endif
-    if front == nil and m.alt contains 'card-front'
-      assign front = m
-    elsif back == nil and m.alt contains 'card-back'
-      assign back = m
-    endif
-  endfor
-  if front == nil
-    assign front = first_pf
-    assign back = nil
-    comment
-      Preview-only picks: the plain provider flat instead of a provider model render.
-    endcomment
+  if group != blank
+    assign handles = group | split: ','
+  else
+    assign handles = product.handle | split: ','
   endif
-  assign lead = ''
-  case product.handle
-    when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
-      assign lead = 'Blossom'
-  endcase
-  if lead == 'Blossom'
-    for m in product.media
-      if m.preview_image.src contains '441919278438605083'
-        assign front = m
-        assign back = nil
-      endif
-    endfor
-  elsif lead != ''
-    for v in product.variants
-      if v.options contains lead and v.featured_media
-        assign front = v.featured_media
-        assign back = nil
-        break
-      endif
-    endfor
-  endif
-
-  assign color_opt = nil
-  assign size_opt = nil
-  for o in product.options_with_values
-    assign on = o.name | downcase
-    if on == 'color' or on == 'colour'
-      assign color_opt = o
-    elsif on == 'size'
-      assign size_opt = o
+  assign cdn = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/'
+  assign uid = handles.first | append: section.id | handle | slice: 0, 60
+  assign init_f = ''
+  assign init_b = ''
+  assign init_c = ''
+  assign init_url = ''
+  assign name = title
+  assign first_p = all_products[handles.first]
+  if name == blank
+    capture name
+      render 'cx-short-name', title: first_p.title
+    endcapture
+    if group != blank
+      assign name = name | split: ' in ' | first
     endif
-  endfor
-  assign uid = product.id | append: '-' | append: section.id
+  endif
+  assign low = first_p.price_min
 -%}
 <article class="cxd-card cxd-card--{{ size | default: 'md' }}" data-cxd-card>
-  <div class="cxd-card__media{% if back %} has-back{% endif %}">
-    <a href="{{ product.url }}" class="cxd-card__link" tabindex="-1" aria-hidden="true">
-      {%- if front -%}{{ front | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 24vw, 62vw', widths: '360,540,720,900', alt: '', class: 'cxd-card__img cxd-card__img--front' }}{%- endif -%}
-      {%- if back -%}{{ back | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 24vw, 62vw', widths: '360,540,720,900', alt: '', class: 'cxd-card__img cxd-card__img--back' }}{%- endif -%}
+  <script type="application/json" data-cxd-data>[
+  {%- assign n = 0 -%}
+  {%- for h in handles -%}
+    {%- liquid
+      assign p = all_products[h]
+      assign cx_c = ''
+      if p.price_min < low
+        assign low = p.price_min
+      endif
+        case h
+          when 'chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt'
+            assign cx_c = 'White|Ivory|Sage'
+            assign cx_f = '12587392000310668027_2048.jpg|4986980020090785463_2048.jpg|11558803487356613526_2048.jpg'
+            assign cx_b = '8489263191799754801_2048.jpg|7809668988088047055_2048.jpg|14961686429125522822_2048.jpg'
+            assign cx_x = '#ededed|#f1e9d2|#595844'
+          when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
+            assign cx_c = 'White|Blossom|Ivory'
+            assign cx_f = '9423394788774823402_2048_gpu.jpg|441919278438605083_2048_gpu.jpg|4146765595349340687_2048_gpu.jpg'
+            assign cx_b = '6197830889466623753_2048_gpu.jpg|12945240437019857372_2048_gpu.jpg|16163630961402016009_2048_gpu.jpg'
+            assign cx_x = '#ededed|#f3ccd7|#f1e6d0'
+          when 'chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt'
+            assign cx_c = 'White|Blossom|Ivory'
+            assign cx_f = '15719065560469685842_2048_gpu.jpg|2617930675373350051_2048_gpu.jpg|15764270189908972812_2048_gpu.jpg'
+            assign cx_b = '15704353635258103153_2048_gpu.jpg|8398516478311033554_2048_gpu.jpg|7997224243388655314_2048_gpu.jpg'
+            assign cx_x = '#ededed|#f3ccd7|#f1e6d0'
+          when 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+            assign cx_c = 'Black|Bone|Athletic Heather'
+            assign cx_f = '3317571779994333553_2048.jpg|7336761552598123902_2048.jpg|11750155792742460103_2048.jpg'
+            assign cx_b = '||'
+            assign cx_x = '#000000|#e9e6df|#aba8b3'
+          when 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie'
+            assign cx_c = 'Black|Bone|Athletic Heather'
+            assign cx_f = '13272654728152708415_2048.jpg|7738417047076114914_2048.jpg|14642550621424204727_2048.jpg'
+            assign cx_b = '7795755290540793444_2048.jpg|18064046574683695005_2048.jpg|5971210022098569010_2048.jpg'
+            assign cx_x = '#000000|#e9e6df|#aba8b3'
+          when 'chaos-personal-summer-club-tee-my-thermostat-has-trust-issues'
+            assign cx_c = 'White|Ivory'
+            assign cx_f = '12685111394206137728_2048_gpu.jpg|3228059382686763644_2048_gpu.jpg'
+            assign cx_b = '17904035840367839486_2048_gpu.jpg|2060060182060530933_2048_gpu.jpg'
+            assign cx_x = '#ededed|#f1e6d0'
+          when 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt'
+            assign cx_c = 'Black'
+            assign cx_f = '16899829892491186618_2048.jpg'
+            assign cx_b = ''
+            assign cx_x = '#232323'
+          when 'chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama'
+            assign cx_c = 'White|Ivory'
+            assign cx_f = '2210048513747427434_2048_gpu.jpg|16253824946415069576_2048_gpu.jpg'
+            assign cx_b = '11211923186711733181_2048_gpu.jpg|14149768511453019193_2048_gpu.jpg'
+            assign cx_x = '#ededed|#f0e6d0'
+          when 'chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip'
+            assign cx_c = 'Ivory|White'
+            assign cx_f = '13481867048581085956_2048_gpu.jpg|10623731784944263698_2048_gpu.jpg'
+            assign cx_b = '8538673445692057135_2048_gpu.jpg|8588730973537561410_2048_gpu.jpg'
+            assign cx_x = '#f0e6d0|#ededed'
+          when 'chaos-in-motion-leggings'
+            assign cx_c = 'Black|Charcoal'
+            assign cx_f = '14944814884984862711_2048.jpg|318012980811998836_2048.jpg'
+            assign cx_b = '|'
+            assign cx_x = '#191919|#5c5a68'
+          when 'chaos-in-motion-bra'
+            assign cx_c = 'Black|Charcoal'
+            assign cx_f = '2296449134021438124_2048.jpg|18411235731181383975_2048.jpg'
+            assign cx_b = '1466470076460881011_2048.jpg|17902678846333535889_2048.jpg'
+            assign cx_x = '#1c1c1c|#636170'
+          when 'chaos-in-motion-racerback-bra'
+            assign cx_c = 'Black'
+            assign cx_f = '13563262020590572412_2048.jpg'
+            assign cx_b = '16132449409059164228_2048.jpg'
+            assign cx_x = '#000000'
+          when 'my-therapist-says-this-counts-crop-tank'
+            assign cx_c = 'Bone|Ecru|White'
+            assign cx_f = '12773262864268972761_2048.jpg|13770982114745192454_2048.jpg|14404925676984411968_2048.jpg'
+            assign cx_b = '90451699120074665_2048.jpg|3568722103064917164_2048.jpg|16529833616985282141_2048.jpg'
+            assign cx_x = '#e2dacf|#ede9de|#ededed'
+          when 'not-late-warming-up-crop-tank'
+            assign cx_c = 'Bone|Ecru|White'
+            assign cx_f = '16846403765429052722_2048.jpg|14272589974480522575_2048.jpg|2999610262966433282_2048.jpg'
+            assign cx_b = '15005066798239799204_2048.jpg|3248524090956339608_2048.jpg|8937436410317763782_2048.jpg'
+            assign cx_x = '#e2dacf|#ede9de|#ededed'
+          when 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+            assign cx_c = 'Bone|Coffee|MATCHA|Black'
+            assign cx_f = '7102257866190434824_2048.jpg|17330581854679348500_2048.jpg|4172476517750878750_2048.jpg|2829384891901736645_2048.jpg'
+            assign cx_b = '17174385742759828026_2048.jpg|6759621519245733663_2048.jpg|5087670937312500510_2048.jpg|17800336279383896129_2048.jpg'
+            assign cx_x = '#e9e6df|#635242|#c6cdbb|#262626'
+          when 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings'
+            assign cx_c = 'Black'
+            assign cx_f = '7590907634110085304_2048.jpg'
+            assign cx_b = '12869696731638127588_2048.jpg'
+            assign cx_x = '#2c2c2b'
+          when 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings'
+            assign cx_c = 'Coffee'
+            assign cx_f = '8148724155487180546_2048.jpg'
+            assign cx_b = '16294884515748596784_2048.jpg'
+            assign cx_x = '#57493c'
+          when 'chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings'
+            assign cx_c = 'Bone'
+            assign cx_f = '4236551752114847396_2048.jpg'
+            assign cx_b = '13338410400080185485_2048.jpg'
+            assign cx_x = '#bbb9b4'
+          when 'chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
+            assign cx_c = 'Matcha'
+            assign cx_f = '12568099513419986689_2048.jpg'
+            assign cx_b = '9626401168366272719_2048.jpg'
+            assign cx_x = '#a1a597'
+          when 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt'
+            assign cx_c = 'Blue Spruce|Denim|Pepper|Terracotta'
+            assign cx_f = '16889450686958668414_2048.jpg|14068590797964565812_2048.jpg|8400891739694005476_2048.jpg|11165741653623467302_2048.jpg'
+            assign cx_b = '15247458588334127496_2048.jpg|364533316338535252_2048.jpg|17608331524497305681_2048.jpg|13930292633061590753_2048.jpg'
+            assign cx_x = '#3d6b6c|#515467|#5b5c57|#ed8a77'
+          when 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee'
+            assign cx_c = 'Pepper|Black'
+            assign cx_f = '15203729500135815616_2048.jpg|16453247327374053832_2048.jpg'
+            assign cx_b = '3469855493270423102_2048.jpg|10912898526796550931_2048.jpg'
+            assign cx_x = '#4c4d4a|#171719'
+          when 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+            assign cx_c = 'Savana|Black'
+            assign cx_f = '348207926133903906_2048.jpg|4553977307391309603_2048.jpg'
+            assign cx_b = '|'
+            assign cx_x = '#7a6854|#000000'
+        endcase
+      assign cc = cx_c | split: '|'
+      assign ff = cx_f | split: '|'
+      assign bb = cx_b | split: '|'
+      assign xx = cx_x | split: '|'
+      assign ci = -1
+      assign si = -1
+      for o in p.options_with_values
+        assign on = o.name | downcase
+        if on == 'color' or on == 'colour'
+          assign ci = forloop.index0
+        elsif on == 'size'
+          assign si = forloop.index0
+        endif
+      endfor
+    -%}
+    {%- for col in cc -%}
+      {%- liquid
+        assign i = forloop.index0
+        assign vf = ff[i]
+        assign vb = bb[i] | default: ''
+        assign vurl = ''
+        assign anyav = false
+      -%}
+      {%- if n > 0 -%},{%- endif -%}
+      {"c":{{ col | json }},"l":{{ col | downcase | capitalize | json }},"x":{{ xx[i] | json }},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+        {%- assign k = 0 -%}
+        {%- for v in p.variants -%}
+          {%- if ci < 0 or v.options[ci] == col -%}
+            {%- if k > 0 -%},{%- endif -%}[{{ v.id }},{% if si >= 0 %}{{ v.options[si] | json }}{% else %}{{ v.title | json }}{% endif %},{{ v.available }}]
+            {%- assign k = k | plus: 1 -%}
+            {%- if vurl == '' and v.available -%}{%- assign vurl = p.url | append: '?variant=' | append: v.id -%}{%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      ],"vu":{{ vurl | default: p.url | json }}}
+      {%- liquid
+        assign n = n | plus: 1
+        assign want = color | default: ''
+        if init_c == '' or col == want
+          if init_c == '' or col == want
+            assign init_c = col
+            assign init_f = cdn | append: vf
+            assign init_b = ''
+            if vb != ''
+              assign init_b = cdn | append: vb
+            endif
+            assign init_url = vurl | default: p.url
+          endif
+        endif
+      -%}
+    {%- endfor -%}
+  {%- endfor -%}
+  ]</script>
+  <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}" data-cxd-media>
+    <a href="{{ init_url }}" class="cxd-card__link" data-cxd-link tabindex="-1" aria-hidden="true">
+      <img src="{{ init_f }}&width=720" srcset="{{ init_f }}&width=400 400w, {{ init_f }}&width=720 720w, {{ init_f }}&width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" data-cxd-front>
+      <img src="{% if init_b != '' %}{{ init_b }}&width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}&width=400 400w, {{ init_b }}&width=720 720w, {{ init_b }}&width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
     </a>
-    {%- if back -%}
-      <button type="button" class="cxd-card__flip" data-cxd-flip aria-pressed="false">Back<span class="visually-hidden"> view of {% render 'cx-short-name', title: product.title %}</span></button>
-    {%- endif -%}
   </div>
-  <div class="cxd-card__meta">
-    <h3 class="cxd-card__title"><a href="{{ product.url }}">{% render 'cx-short-name', title: product.title %}</a></h3>
-    <p class="cxd-card__price">{{ product.price_min | money_without_trailing_zeros }}</p>
+  <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
+    <button type="button" aria-pressed="true" data-cxd-side="front">Front</button>
+    <button type="button" aria-pressed="false" data-cxd-side="back">Back</button>
   </div>
-  {%- if color_opt and color_opt.values.size > 1 -%}
-    <p class="cxd-card__colors">{{ color_opt.values | join: ', ' | downcase | capitalize }}</p>
-  {%- elsif color_opt -%}
-    <p class="cxd-card__colors">{{ color_opt.values.first | downcase | capitalize }}</p>
-  {%- endif -%}
-  {%- if product.available and size_opt -%}
-  <div class="cxd-qa" data-cxd-qa>
-    <button type="button" class="cxd-qa__open" data-cxd-qa-open aria-expanded="false" aria-controls="cxd-qa-{{ uid }}">Quick add</button>
-    <div class="cxd-qa__panel" id="cxd-qa-{{ uid }}" hidden>
-      {%- if color_opt and color_opt.values.size > 1 -%}
-        <div class="cxd-qa__row" role="group" aria-label="Color">
-          {%- for v in color_opt.values -%}<button type="button" class="cxd-chip" data-cxd-color="{{ v | escape }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ v | downcase | capitalize }}</button>{%- endfor -%}
-        </div>
-      {%- endif -%}
-      <div class="cxd-qa__row" role="group" aria-label="Size" data-cxd-sizes></div>
-      <p class="cxd-qa__msg" data-cxd-msg aria-live="polite"></p>
+  <div class="cxd-card__body">
+    <div class="cxd-card__meta">
+      <h3 class="cxd-card__title"><a href="{{ init_url }}" data-cxd-link>{{ name | strip }}</a></h3>
+      <p class="cxd-card__price">{{ low | money_without_trailing_zeros }}</p>
     </div>
-    <script type="application/json" data-cxd-variants>
-      {"c":{% if color_opt %}{{ color_opt.position | minus: 1 }}{% else %}-1{% endif %},"s":{{ size_opt.position | minus: 1 }},"sizes":{{ size_opt.values | json }},"v":[{%- for v in product.variants -%}[{{ v.id }},{{ v.options | json }},{{ v.available }}]{% unless forloop.last %},{% endunless %}{%- endfor -%}]}
-    </script>
+    <div class="cxd-sw" data-cxd-sw>
+      <div class="cxd-sw__dots" role="radiogroup" aria-label="Color"></div>
+      <span class="cxd-sw__name" data-cxd-sw-name>{{ init_c | downcase | capitalize }}</span>
+    </div>
+    <div class="cxd-qa" data-cxd-qa>
+      <button type="button" class="cxd-qa__open" data-cxd-qa-open aria-expanded="false" aria-controls="cxd-qa-{{ uid }}">Quick add</button>
+      <div class="cxd-qa__panel" id="cxd-qa-{{ uid }}" hidden>
+        <div class="cxd-qa__row" role="group" aria-label="Size" data-cxd-sizes></div>
+        <p class="cxd-qa__msg" data-cxd-msg aria-live="polite"></p>
+      </div>
+    </div>
   </div>
-  {%- endif -%}
+  <noscript><style>.cxd-sw{display:none}</style></noscript>
+  <template data-cxd-init>{{ init_c | escape }}</template>
 </article>

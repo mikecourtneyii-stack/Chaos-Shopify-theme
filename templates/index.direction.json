@@ -51,9 +51,11 @@
             "tone": true,
             "products": [
               "chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee",
-              "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt",
-              "chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt"
-            ]
+              "chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt",
+              "chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt"
+            ],
+            "colors": "Pepper,Black,Sage",
+            "cols": 3
           }
         },
         "fine": {
@@ -69,7 +71,8 @@
             "products": [
               "chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt",
               "chaos-personal-summer-club-tee-my-thermostat-has-trust-issues"
-            ]
+            ],
+            "colors": "Blossom,Ivory"
           }
         },
         "motion": {
@@ -83,13 +86,12 @@
             "cta": "Shop In Motion",
             "link": "shopify://collections/chaos-in-motion",
             "products": [
-              "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
-              "chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings",
-              "chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants",
-              "chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings",
-              "chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings",
-              "chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings"
-            ]
+              "chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up"
+            ],
+            "colors": "Coffee",
+            "group_handles": "chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings",
+            "group_color": "Coffee",
+            "group_pos": 1
           }
         },
         "train": {
@@ -104,8 +106,11 @@
               "chaos-in-motion-bra",
               "chaos-in-motion-racerback-bra",
               "my-therapist-says-this-counts-crop-tank",
-              "not-late-warming-up-crop-tank"
-            ]
+              "not-late-warming-up-crop-tank",
+              "chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants"
+            ],
+            "colors": "Black,Charcoal,Black,Bone,White,Savana",
+            "cols": 4.25
           }
         },
         "club": {
@@ -123,7 +128,9 @@
               "chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip",
               "chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama",
               "chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt"
-            ]
+            ],
+            "colors": "Blue Spruce,Ivory,White,Blossom",
+            "cols": 4
           }
         }
       },
