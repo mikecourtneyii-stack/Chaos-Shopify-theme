@@ -27,7 +27,7 @@
     <div class="cx3-hero__copy">
       <h1 id="cx3-h1" class="cx3-display cx3-h1">
         {%- assign words = section.settings.heading | split: ' ' -%}
-        {%- for w in words -%}<span class="cx3-w" style="--i:{{ forloop.index0 }}"><span>{{ w }}</span></span>{% unless forloop.last %} {% endunless %}{%- endfor -%}
+        {%- for w in words -%}<span class="cx3-w" style="--i:{{ forloop.index0 }}"><span>{{ w }}</span></span>{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}
       </h1>
       <a class="cx3-cta" href="#signature-set">{{ section.settings.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>
     </div>
@@ -192,7 +192,7 @@
   body:has(#cx3-{{ section.id }}) .announcement-bar,body:has(#cx3-{{ section.id }}) [class*="announcement-bar"]{display:none}
 
   /* HERO */
-  .cx3-hero{position:relative;height:100svh;min-height:560px;max-height:1000px;color:var(--paper);overflow:hidden;background:#3b2f29;margin-top:calc(-1 * var(--header-height, 0px))}
+  .cx3-hero{position:relative;height:100svh;min-height:560px;max-height:1000px;color:var(--paper);overflow:hidden;background:#3b2f29}
   .cx3-hero__media{position:absolute;inset:-4% 0 0 0;will-change:transform}
   .cx3-hero__media picture,.cx3-hero__img{display:block;width:100%;height:100%}
   .cx3-hero__img{object-fit:cover;object-position:50% 28%;transform:scale(1.08);animation:cx3settle 2.2s var(--ease-out) .05s forwards}
@@ -210,7 +210,7 @@
     .cx3-hero__img{object-position:60% 40%}
     .cx3-hero__shade{background:linear-gradient(90deg,rgba(25,25,24,.34) 0%,rgba(25,25,24,.12) 34%,rgba(25,25,24,0) 55%),linear-gradient(180deg,rgba(25,25,24,.3) 0%,rgba(25,25,24,0) 18%)}
     .cx3-hero__copy{left:6vw;right:auto;bottom:auto;top:56%;transform:translateY(-50%);gap:26px}
-    .cx3-h1{font-size:clamp(40px,4.1vw,64px);max-width:8.5ch}
+    .cx3-h1{font-size:clamp(38px,3.4vw,54px);max-width:8.5ch}
   }
   @keyframes cx3settle{to{transform:scale(1)}}
   @keyframes cx3rise{to{transform:none}}
