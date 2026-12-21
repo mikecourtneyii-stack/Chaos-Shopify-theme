@@ -109,7 +109,9 @@
         "divider_width": 1,
         "divider_size": "page-width",
         "border_width": 0,
-        "enable_transparent_header_home": false,
+        "enable_transparent_header_home": true,
+        "home_inverse_logo": true,
+        "text_color_transparent_home": "#faf8f4",
         "enable_transparent_header_product": false,
         "enable_transparent_header_collection": false
       }
