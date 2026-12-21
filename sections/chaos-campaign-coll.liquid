@@ -144,6 +144,11 @@
   #cxc-{{ section.id }}.cxc--club .cxc-hero__media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,23,22,0) 45%,rgba(23,23,22,.55))}
   #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{position:absolute;left:0;right:0;bottom:0;color:#F8F6F1;padding:0 20px 34px;z-index:1}
   #cxc-{{ section.id }}.cxc--club .cxc-grid{--cols:4}
+  /* launch-safe: light product still, so no dark wash and ink type */
+  #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cx-still) .cxc-hero__media::after{display:none}
+  #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cx-still) .cxc-hero__copy{color:var(--ink,#171716)}
+  #cxc-{{ section.id }}.cxc--club .cxc-hero__media .cx-still__row{inset:6% 4% 34% 4%}
+  @media(min-width:990px){#cxc-{{ section.id }}.cxc--club .cxc-hero__media .cx-still__row{inset:8% 4% 8% 44%}}
   @media(min-width:990px){
     #cxc-{{ section.id }}.cxc--club .cxc-hero__media{aspect-ratio:21/9}
     #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{padding:0 6vw 7vh}
