@@ -66,7 +66,7 @@
               "chaos-personal-summer-club-tee-my-thermostat-has-trust-issues"
             ],
             "colors": "Blossom,Ivory",
-            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back",
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back",
             "still_bg": "#E6DACD",
             "still_layout": "pair"
           }
@@ -88,7 +88,7 @@
             "group_handles": "chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings",
             "group_color": "Coffee",
             "group_pos": 1,
-            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front",
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front",
             "still_bg": "#E9DFD3",
             "still_layout": "pair"
           }
@@ -130,7 +130,7 @@
             ],
             "colors": "Blue Spruce,Ivory,White,Blossom",
             "cols": 4,
-            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/16889450686958668414_2048.jpg~1.15~Pickleball Club Crewneck in Blue Spruce, front,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17608331524497305681_2048.jpg~1.15~Pickleball Club Crewneck in Pepper, back,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/14068590797964565812_2048.jpg~1.15~Pickleball Club Crewneck in Denim, front,https://cdn.shopify.com/s/files/1/0805/9872/8895/files/11165741653623467302_2048.jpg~1.15~Pickleball Club Crewneck in Terracotta, front",
+            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/16889450686958668414_2048.jpg~1.15~Pickleball Club Crewneck in Blue Spruce, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17608331524497305681_2048.jpg~1.15~Pickleball Club Crewneck in Pepper, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/14068590797964565812_2048.jpg~1.15~Pickleball Club Crewneck in Denim, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/11165741653623467302_2048.jpg~1.15~Pickleball Club Crewneck in Terracotta, front",
             "still_bg": "#E8E0D3",
             "still_layout": "rack"
           }
