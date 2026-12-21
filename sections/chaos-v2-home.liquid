@@ -94,7 +94,7 @@
     <div class="cx2-pair__total">
       <p><span>Both pieces</span> <strong data-total>Choose both sizes</strong></p>
       <button type="button" class="cx2-btn" data-add-both disabled>Add both to bag</button>
-      <p class="cx2-note">Separate pieces, separate sizes. No set discount. Made to order, ships in 1–2 weeks. Free size exchange.</p>
+      <p class="cx2-note">{{ section.settings.pair_note }}</p>
       <p class="cx2-err" data-err role="alert" hidden></p>
     </div>
   </section>
@@ -290,6 +290,7 @@
     {"type":"text","id":"pair_heading","label":"Pair heading","default":"Styled together"},
     {"type":"text","id":"pair_text","label":"Pair text","default":"The black hoodie and joggers. Pick each size on its own."},
     {"type":"text","id":"pair_color","label":"Pair color (variant shown)","default":"Black"},
+    {"type":"text","id":"pair_note","label":"Pair note","default":"Separate pieces, separate sizes. Made to order, ships in 1–2 weeks. Free size exchange."},
     {"type":"product","id":"product_1","label":"Product 1"},
     {"type":"product","id":"product_2","label":"Product 2"}
   ],
