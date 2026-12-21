@@ -92,6 +92,15 @@
     if cx_want == ''
       assign cx_ci = nil
     endif
+    assign cx_opts = ''
+    if cx_ci != nil
+      for v in product.variants
+        if v.available and v.options[cx_ci] == cx_want
+          assign cx_opts = v.options | join: '|~|'
+          break
+        endif
+      endfor
+    endif
   -%}
   {%- if cx_ci != nil -%}
 <script>
@@ -99,9 +108,19 @@
   (() => {
     if (new URLSearchParams(location.search).has('variant')) return;
     const want = {{ cx_want | json }};
+    /* Pick the first IN-STOCK variant of that color (e.g. Black zip has no XS), so the page never opens on "Unavailable" with no price. */
+    const opts = {{ cx_opts | json }} ? {{ cx_opts | json }}.split('|~|') : [want];
+    const pick = (v) => [...document.querySelectorAll('variant-picker input[type=radio]')].find((i) => i.value === v);
     const go = () => {
-      const inp = [...document.querySelectorAll('variant-picker input[type=radio]')].find((i) => i.value === want);
-      if (inp && !inp.checked) inp.click();
+      let tries = 0, last = '', at = 0;
+      const step = () => {
+        const next = opts.find((v) => pick(v) && !pick(v).checked);
+        if (!next || ++tries > 60) return;
+        /* wait for Horizon to re-render the picker before the next click */
+        if (next !== last || Date.now() - at > 1500) { pick(next).click(); last = next; at = Date.now(); }
+        setTimeout(step, 120);
+      };
+      step();
     };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
   })();
