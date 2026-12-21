@@ -39,12 +39,12 @@
         "st_img_1": "shopify://shop_images/CHAOS_L01_S03S02_Black_Candid_4x5_v01.png",
         "st_cap_1": "The Signature Set",
         "st_link_1": "#signature-set",
-        "st_img_2": "shopify://shop_images/CHAOS_S02_Joggers_Black_Detail_Hip_v01.png",
-        "st_cap_2": "Signature Joggers",
-        "st_link_2": "shopify://products/chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
-        "st_img_3": "shopify://shop_images/CHAOS_L02_M07_Coffee_Walk_4x5_v01.png",
-        "st_cap_3": "The Coffee Edit",
-        "st_link_3": "shopify://collections/chaos-in-motion",
+        "st_img_2": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
+        "st_cap_2": "The Club Crewneck",
+        "st_link_2": "shopify://products/chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+        "st_img_3": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+        "st_cap_3": "Cropped Zip Hoodie",
+        "st_link_3": "shopify://products/chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
         "st_img_4": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
         "st_cap_4": "Pickleball Club",
         "st_link_4": "shopify://collections/out-of-the-kitchen-club"
@@ -65,12 +65,11 @@
         "motion": {
           "type": "line",
           "settings": {
-            "image": "shopify://shop_images/CHAOS_L02_M07_Coffee_Front_4x5_v02.png",
-            "image_back": "shopify://shop_images/CHAOS_L02_M07_Coffee_Back_4x5_v01.png",
+            "image": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
             "flip": true,
             "kicker": "In Motion",
             "heading": "The Coffee Edit",
-            "text": "Cropped zip and waistband leggings.",
+            "text": "Cropped zip hoodie in Coffee.",
             "cta": "Shop In Motion",
             "link": "shopify://collections/chaos-in-motion"
           }
@@ -78,10 +77,10 @@
         "club": {
           "type": "line",
           "settings": {
-            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Front_4x5_v01.jpg",
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
             "image_back": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
-            "kicker": "The Collection",
-            "heading": "Pickleball Club",
+            "kicker": "Pickleball Club",
+            "heading": "The Club Crewneck",
             "cta": "Shop Pickleball Club",
             "link": "shopify://collections/out-of-the-kitchen-club",
             "text": "The crewneck in Pepper."

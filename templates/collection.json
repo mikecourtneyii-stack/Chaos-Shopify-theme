@@ -236,8 +236,7 @@
           "type": "collection_header",
           "settings": {
             "collection": "chaos-in-motion",
-            "image": "shopify://shop_images/CHAOS_L02_M07_Coffee_Front_4x5_v02.png",
-            "image_2": "shopify://shop_images/CHAOS_L02_M07_Coffee_Back_4x5_v01.png",
+            "image": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
             "heading": "chaos in motion",
             "text": "Built to hold it together, just like you do."
           }
@@ -256,10 +255,9 @@
           "type": "collection_header",
           "settings": {
             "collection": "out-of-the-kitchen-club",
-            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Front_4x5_v01.jpg",
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
             "image_2": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
-            "heading": "pickleball club",
-            "text": "Courtside cute. Paddle optional."
+            "heading": "pickleball club"
           }
         }
       },
