@@ -142,7 +142,7 @@
               {%- if v.options contains pair_color -%}
                 {%- assign vsize = v.options[size_index] -%}
                 {%- assign col = 0 -%}{%- for sz in size_scale -%}{%- if sz == vsize -%}{%- assign col = forloop.index -%}{%- endif -%}{%- endfor -%}
-                <button type="button" class="cx3-size"{% if col > 0 %} style="grid-column:{{ col }}"{% endif %} data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
+                <button type="button" class="cx3-size"{% if col > 0 %} style="--c:{{ col }}"{% endif %} data-size="{{ vsize | escape }}" data-variant="{{ v.id }}" data-price="{{ v.price }}" aria-pressed="false" {% unless v.available %}disabled{% endunless %}>{{ vsize }}{% unless v.available %}<span class="visually-hidden"> sold out</span>{% endunless %}</button>
               {%- endif -%}
             {%- endfor -%}
           </fieldset>
@@ -367,7 +367,8 @@
   .cx3-card__title{font-size:15px;font-weight:500;line-height:1.3}
   .cx3-card__title a{color:inherit;text-decoration:none}
   .cx3-card__price{margin:0;font-size:15px;font-variant-numeric:tabular-nums}
-  .cx3-sizes{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-auto-flow:dense}
+  .cx3-sizes{border:0;padding:0;margin:0 0 10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  @media(min-width:990px){.cx3-sizes{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:dense}.cx3-sizes .cx3-size{grid-column:var(--c,auto)}}
   .cx3-size{font:inherit;font-size:12px;letter-spacing:.04em;height:38px;padding:0 4px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:2px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s,box-shadow .2s}
   .cx3-size:hover{border-color:var(--ink)}
   .cx3-size:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -727,7 +728,7 @@
     pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, size: btn.dataset.size, auto});
     card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
     const one = card.querySelector('[data-add-one]');
-    one.hidden = false; one.textContent = 'Add ' + card.dataset.short + ' only, ' + btn.dataset.size + ' · ' + money(+btn.dataset.price);
+    one.hidden = false; one.textContent = 'Add ' + card.dataset.short + ' only · ' + money(+btn.dataset.price);
   };
   cards.forEach(card => {
     const one = card.querySelector('[data-add-one]');
