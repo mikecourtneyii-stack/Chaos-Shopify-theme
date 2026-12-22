@@ -120,14 +120,15 @@
   <section class="cx3-set cx3-set--look" id="signature-set" aria-labelledby="cx3-set-h">
     {%- assign set_photo = section.settings.set_photo -%}
     {%- assign set_back = section.settings.set_photo_back -%}
-    <figure class="cx3-set__look{% if set_photo != blank and set_back != blank %} has-back{% endif %}" data-reveal{% if set_photo != blank and set_back != blank %} data-swap{% endif %}>
+    <figure class="cx3-set__look{% if set_photo != blank and set_back != blank %} has-back{% endif %}" data-reveal{% if set_photo != blank and set_back != blank %} data-set-views{% endif %}>
       {%- if set_photo != blank -%}
         {%- if set_photo contains '?' -%}{%- assign ssep = '&' -%}{%- else -%}{%- assign ssep = '?' -%}{%- endif -%}
         <img class="cx3-set__img cx3-set__img--front" src="{{ set_photo }}{{ ssep }}width=1200" srcset="{{ set_photo }}{{ ssep }}width=700 700w, {{ set_photo }}{{ ssep }}width=1200 1200w, {{ set_photo }}{{ ssep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_label | escape }}" loading="lazy">
         {%- if set_back != blank -%}
           {%- if set_back contains '?' -%}{%- assign bsep = '&' -%}{%- else -%}{%- assign bsep = '?' -%}{%- endif -%}
-          <img class="cx3-set__img cx3-set__img--back" src="{{ set_back }}{{ bsep }}width=1200" srcset="{{ set_back }}{{ bsep }}width=700 700w, {{ set_back }}{{ bsep }}width=1200 1200w, {{ set_back }}{{ bsep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_back_label | escape }}" loading="lazy">
-          <div class="cx3-set__view" role="group" aria-label="Photo view">
+          <img class="cx3-set__img cx3-set__img--back" src="{{ set_back }}{{ bsep }}width=1200" srcset="{{ set_back }}{{ bsep }}width=700 700w, {{ set_back }}{{ bsep }}width=1200 1200w, {{ set_back }}{{ bsep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_back_label | escape }}" loading="lazy" aria-hidden="true">
+          <a class="cx3-set__backlink" href="{{ set_back }}{{ bsep }}width=1600" data-set-backlink>See the back</a>
+          <div class="cx3-set__view" role="group" aria-label="Photo view" hidden>
             <button type="button" data-side="front" aria-pressed="true">Front</button>
             <button type="button" data-side="back" aria-pressed="false">Back</button>
           </div>
@@ -799,6 +800,9 @@
   #cx3-{{ section.id }} .cx3-set__look .cx3-set__img--front{transition:opacity .45s var(--ease)}
   #cx3-{{ section.id }} .cx3-set__look.is-back .cx3-set__img--back{opacity:1}
   #cx3-{{ section.id }} .cx3-set__look.is-back .cx3-set__img--front{opacity:0}
+  #cx3-{{ section.id }} .cx3-set__view[hidden]{display:none}
+  #cx3-{{ section.id }} .cx3-set__backlink{position:absolute;left:16px;bottom:16px;background:rgba(250,248,244,.9);border-radius:2px;padding:11px 16px;font-size:13px;color:var(--ink,#191918);text-decoration:underline;text-underline-offset:3px}
+  #cx3-{{ section.id }} .cx3-set__backlink[hidden]{display:none}
   #cx3-{{ section.id }} .cx3-set__view{position:absolute;left:16px;bottom:16px;display:flex;gap:2px;background:rgba(250,248,244,.9);border-radius:2px;padding:3px}
   #cx3-{{ section.id }} .cx3-set__view button{font:inherit;font-size:13px;letter-spacing:.02em;background:none;border:0;border-radius:2px;padding:9px 16px;min-height:40px;color:var(--ink,#191918);cursor:pointer}
   #cx3-{{ section.id }} .cx3-set__view button[aria-pressed="true"]{background:var(--ink,#191918);color:var(--paper,#FAF8F4)}
@@ -871,6 +875,28 @@
       gal.addEventListener('mouseenter', () => go(1));
       gal.addEventListener('mouseleave', () => go(0));
     }
+  });
+
+  // The Signature Set photo: front / back. Without JS (or if the back photo fails) the front stays and a plain link opens the back.
+  root.querySelectorAll('[data-set-views]').forEach(fig => {
+    const front = fig.querySelector('.cx3-set__img--front'), back = fig.querySelector('.cx3-set__img--back');
+    const view = fig.querySelector('.cx3-set__view'), link = fig.querySelector('[data-set-backlink]');
+    if (!front || !back || !view) return;
+    const btns = [...view.querySelectorAll('[data-side]')];
+    const show = side => {
+      const isBack = side === 'back';
+      fig.classList.toggle('is-back', isBack);
+      back.setAttribute('aria-hidden', String(!isBack));
+      front.setAttribute('aria-hidden', String(isBack));
+      btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.side === side)));
+    };
+    const fail = () => { show('front'); view.hidden = true; if (link) link.hidden = true; };
+    const ready = () => { if (link) link.hidden = true; view.hidden = false; };
+    btns.forEach(b => b.addEventListener('click', () => show(b.dataset.side)));
+    back.addEventListener('error', fail);
+    back.loading = 'eager';
+    if (back.complete) { back.naturalWidth > 0 ? ready() : fail(); }
+    else back.addEventListener('load', ready, { once: true });
   });
 
   // Front / back on line stories
