@@ -1,14 +1,15 @@
 {%- comment -%}
   Optional muted loop layered over an existing still (the still stays as the poster).
-  Params: src (mp4 URL, required), label (accessible name), pos (object-position).
+  Params: src (mp4 URL, required), label (accessible name), pos (object-position),
+  once (true = play one time, then hold the last frame; for clips that are not seamless loops).
   - Nothing downloads until the slot is near the viewport (src is set by JS, preload none).
   - Plays only while visible; accessible pause button; stays paused once the visitor pauses.
   - prefers-reduced-motion, Save-Data, no JS or a load error: the still underneath is all that shows.
   - One <video> per slot, one source: no separate desktop and mobile downloads.
 {%- endcomment -%}
 {%- if src != blank -%}
-<div class="cx-vid" data-cx-video data-src="{{ src | escape }}">
-  <video muted playsinline loop preload="none" disablepictureinpicture aria-label="{{ label | default: 'Product video' | escape }}" style="object-position:{{ pos | default: '50% 50%' }}"></video>
+<div class="cx-vid" data-cx-video data-src="{{ src | escape }}"{% if once %} data-once{% endif %}>
+  <video muted playsinline{% unless once %} loop{% endunless %} preload="none" disablepictureinpicture aria-label="{{ label | default: 'Product video' | escape }}" style="object-position:{{ pos | default: '50% 50%' }}"></video>
   <button type="button" class="cx-vid__btn" aria-pressed="false" aria-label="Pause video">
     <svg class="cx-vid__i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>
     <svg class="cx-vid__i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg>
@@ -19,6 +20,7 @@
   .cx-vid.is-on{opacity:1;visibility:visible}
   .cx-vid video{width:100%;height:100%;object-fit:cover;display:block}
   .cx-vid__btn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:2px;border:0;background:rgba(23,23,22,.55);color:#F8F6F1;display:grid;place-items:center;cursor:pointer;padding:0}
+  .cx-vid__btn[hidden]{display:none}
   .cx-vid__btn svg{width:14px;height:14px;fill:currentColor}
   .cx-vid__btn:focus-visible{outline:2px solid #F8F6F1;outline-offset:2px}
   .cx-vid__i-play{display:none}
@@ -33,7 +35,8 @@
   function setup(el){
     if (el.dataset.cxInit) return; el.dataset.cxInit = '1';
     if (reduce || saver || !('IntersectionObserver' in window)) { el.remove(); return; }
-    var v = el.querySelector('video'), btn = el.querySelector('.cx-vid__btn'), userPaused = false, visible = false;
+    var v = el.querySelector('video'), btn = el.querySelector('.cx-vid__btn'), userPaused = false, visible = false, done = false;
+    if (el.hasAttribute('data-once')) v.addEventListener('ended', function(){ done = true; btn.hidden = true; });
     v.addEventListener('playing', function(){ el.classList.add('is-on'); });
     v.addEventListener('error', function(){ el.remove(); });
     btn.addEventListener('click', function(){
@@ -51,7 +54,7 @@
     near.observe(el);
     new IntersectionObserver(function(es){
       visible = es[0].intersectionRatio > 0.25;
-      if (visible && !userPaused && v.src) v.play().catch(function(){});
+      if (visible && !userPaused && !done && v.src) v.play().catch(function(){});
       else v.pause();
     }, { threshold: [0, 0.25, 0.5] }).observe(el);
   }

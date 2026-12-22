@@ -261,7 +261,7 @@
           assign vid_label = section.settings.video_fp_label
       endcase
     -%}
-    {%- if vid != blank -%}{% render 'cx-video', src: vid, label: vid_label %}{%- endif -%}
+    {%- if vid != blank -%}{% render 'cx-video', src: vid, label: vid_label, once: section.settings.video_fp_once %}{%- endif -%}
   </figure>
 {%- endcapture -%}
 {%- capture lead -%}
@@ -429,7 +429,8 @@
     {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
     {"type":"checkbox","id":"launch_safe","label":"Launch-safe: product stills, no mood images","default":false},
     {"type":"text","id":"video_fp","label":"Fine Print hero loop (mp4 URL)"},
-    {"type":"text","id":"video_fp_label","label":"Fine Print video description"}
+    {"type":"text","id":"video_fp_label","label":"Fine Print video description"},
+    {"type":"checkbox","id":"video_fp_once","label":"Play Fine Print video once, then hold","default":false}
   ],
   "presets": []
 }
