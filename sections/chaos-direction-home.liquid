@@ -788,6 +788,8 @@
   @media(min-width:990px){
     #cx3-{{ section.id }} .cx3-set--look{display:grid;grid-template-columns:7fr 5fr;grid-template-areas:none;grid-template-rows:auto;column-gap:4vw;padding:120px 6vw 0;align-items:start}
     #cx3-{{ section.id }} .cx3-set--look .cx3-set__look{position:sticky;top:90px;aspect-ratio:auto;height:calc(100vh - 130px);min-height:560px}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__look:has(img){aspect-ratio:4/5;width:auto;max-width:100%;justify-self:end}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__look:has(img) img{object-position:50% 50%}
     #cx3-{{ section.id }} .cx3-set--look .cx3-set__panel{padding:4vh 0 0;max-width:480px}
     #cx3-{{ section.id }} .cx3-set--look .cx3-set__head{grid-area:auto;padding:0 0 24px}
     #cx3-{{ section.id }} .cx3-set--look .cx3-set__grid{grid-area:auto}
