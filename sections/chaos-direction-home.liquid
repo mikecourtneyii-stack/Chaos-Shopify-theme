@@ -119,10 +119,19 @@
   {%- if p1 and p2 -%}
   <section class="cx3-set cx3-set--look" id="signature-set" aria-labelledby="cx3-set-h">
     {%- assign set_photo = section.settings.set_photo -%}
-    <figure class="cx3-set__look" data-reveal>
+    {%- assign set_back = section.settings.set_photo_back -%}
+    <figure class="cx3-set__look{% if set_photo != blank and set_back != blank %} has-back{% endif %}" data-reveal{% if set_photo != blank and set_back != blank %} data-swap{% endif %}>
       {%- if set_photo != blank -%}
         {%- if set_photo contains '?' -%}{%- assign ssep = '&' -%}{%- else -%}{%- assign ssep = '?' -%}{%- endif -%}
-        <img src="{{ set_photo }}{{ ssep }}width=1200" srcset="{{ set_photo }}{{ ssep }}width=700 700w, {{ set_photo }}{{ ssep }}width=1200 1200w, {{ set_photo }}{{ ssep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_label | escape }}" loading="lazy">
+        <img class="cx3-set__img cx3-set__img--front" src="{{ set_photo }}{{ ssep }}width=1200" srcset="{{ set_photo }}{{ ssep }}width=700 700w, {{ set_photo }}{{ ssep }}width=1200 1200w, {{ set_photo }}{{ ssep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_label | escape }}" loading="lazy">
+        {%- if set_back != blank -%}
+          {%- if set_back contains '?' -%}{%- assign bsep = '&' -%}{%- else -%}{%- assign bsep = '?' -%}{%- endif -%}
+          <img class="cx3-set__img cx3-set__img--back" src="{{ set_back }}{{ bsep }}width=1200" srcset="{{ set_back }}{{ bsep }}width=700 700w, {{ set_back }}{{ bsep }}width=1200 1200w, {{ set_back }}{{ bsep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_back_label | escape }}" loading="lazy">
+          <div class="cx3-set__view" role="group" aria-label="Photo view">
+            <button type="button" data-side="front" aria-pressed="true">Front</button>
+            <button type="button" data-side="back" aria-pressed="false">Back</button>
+          </div>
+        {%- endif -%}
       {%- else -%}
         <div class="cx3-set__ph" role="img" aria-label="Photo coming soon">
           <p><strong>Placeholder</strong><br>Full-length Signature Set on the Signature model: Hoodie + Joggers in Black, front.<br>No verified shot exists yet.</p>
@@ -785,6 +794,14 @@
   #cx3-{{ section.id }} .cx3-set--look .cx3-solo{width:auto;height:auto;border:0;padding:4px 0;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:3px;opacity:.75}
   #cx3-{{ section.id }} .cx3-set--look .cx3-solo:hover{opacity:1}
   #cx3-{{ section.id }} .cx3-set--look .cx3-set__bar{padding:18px 0 0;max-width:none}
+  #cx3-{{ section.id }} .cx3-set__look.has-back{position:relative}
+  #cx3-{{ section.id }} .cx3-set__look .cx3-set__img--back{position:absolute;inset:0;opacity:0;transition:opacity .45s var(--ease)}
+  #cx3-{{ section.id }} .cx3-set__look .cx3-set__img--front{transition:opacity .45s var(--ease)}
+  #cx3-{{ section.id }} .cx3-set__look.is-back .cx3-set__img--back{opacity:1}
+  #cx3-{{ section.id }} .cx3-set__look.is-back .cx3-set__img--front{opacity:0}
+  #cx3-{{ section.id }} .cx3-set__view{position:absolute;left:16px;bottom:16px;display:flex;gap:2px;background:rgba(250,248,244,.9);border-radius:999px;padding:3px}
+  #cx3-{{ section.id }} .cx3-set__view button{font:inherit;font-size:13px;letter-spacing:.02em;background:none;border:0;border-radius:999px;padding:9px 16px;min-height:40px;color:var(--ink,#191918);cursor:pointer}
+  #cx3-{{ section.id }} .cx3-set__view button[aria-pressed="true"]{background:var(--ink,#191918);color:var(--paper,#FAF8F4)}
   @media(min-width:990px){
     #cx3-{{ section.id }} .cx3-set--look{display:grid;grid-template-columns:7fr 5fr;grid-template-areas:none;grid-template-rows:auto;column-gap:4vw;padding:120px 6vw 0;align-items:start}
     #cx3-{{ section.id }} .cx3-set--look .cx3-set__look{position:sticky;top:90px;aspect-ratio:auto;height:calc(100vh - 130px);min-height:560px}
@@ -1082,6 +1099,8 @@
     {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
     {"type":"text","id":"set_photo","label":"Full-length set photo (Shopify file URL)","info":"Only a verified photo of the Black set on the Signature model. Empty shows a labeled placeholder."},
     {"type":"text","id":"set_photo_label","label":"Set photo description"},
+    {"type":"text","id":"set_photo_back","label":"Set photo, back view (Shopify file URL)","info":"Optional. Adds a Front / Back toggle on the set photo."},
+    {"type":"text","id":"set_photo_back_label","label":"Back photo description"},
     {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
     {"type":"text","id":"set_note","label":"Small note","info":"Size surcharges are added automatically from variant prices."},
     {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
