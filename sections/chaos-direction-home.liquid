@@ -580,6 +580,12 @@
   #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__media--still{position:absolute;inset:0}
   #cx3-{{ section.id }} .cx3-hero--still .cx3-hero__shade{display:none}
   #cx3-{{ section.id }} .cx3-hero--still .cx3-cta{color:var(--ink);border-color:var(--ink)}
+  #cx3-{{ section.id }} .cxd-wide__fig:not(:has(img)){aspect-ratio:auto;height:auto;min-height:0;background:none}
+  #cx3-{{ section.id }} .cxd-wide__fig:not(:has(img))::after{display:none}
+  #cx3-{{ section.id }} .cxd-wide__fig:not(:has(img)) .cxd-wide__copy{position:relative;inset:auto;transform:none;color:var(--ink);padding:0 20px}
+  #cx3-{{ section.id }} .cxd-wide__fig:not(:has(img)) .cxd-wide__copy .cx3-kicker{color:rgba(23,23,22,.7)}
+  #cx3-{{ section.id }} .cxd-wide__fig:not(:has(img)) .cx3-cta{color:var(--ink);border-color:var(--ink)}
+  @media(min-width:990px){#cx3-{{ section.id }} .cxd-wide__fig:not(:has(img)) .cxd-wide__copy{padding:0 6vw}}
   #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still)::after{display:none}
   #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cxd-wide__copy{color:var(--ink)}
   #cx3-{{ section.id }} .cxd-wide__fig:has(.cx-still) .cxd-wide__copy .cx3-kicker{color:rgba(23,23,22,.7)}
