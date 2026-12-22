@@ -5,7 +5,7 @@
       "settings": {
         "heading": "chaos looks good on her",
         "cta": "Shop the Signature Set",
-        "hero_alt": "",
+        "hero_alt": "Signature Hoodie and Joggers in Black, back view, beside a vintage car",
         "set_heading": "The Signature Set",
         "set_note": "Made to order, ships in 1–2 weeks. One free size exchange.",
         "pair_color": "Black",
@@ -29,7 +29,13 @@
         "hero_asset": "mood-signature.jpg",
         "p1_assets": "",
         "p2_assets": "",
-        "launch_safe": true
+        "launch_safe": true,
+        "hero_poster": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-mercedes-mobile-c-poster.jpg?v=1797921410",
+        "hero_poster_d": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-mercedes-desktop-f-poster.jpg?v=1797921410",
+        "hero_video": "https://cdn.shopify.com/videos/c/vp/229f97b0847d404cbbe0bf6331a38dbd/229f97b0847d404cbbe0bf6331a38dbd.HD-720p-3.0Mbps-106149887.mp4",
+        "hero_video_d": "https://cdn.shopify.com/videos/c/vp/ac774736fa77411cbe81d9ea7d027ec6/ac774736fa77411cbe81d9ea7d027ec6.HD-1080p-3.3Mbps-106149888.mp4",
+        "hero_video_label": "Signature Hoodie in Black, back, by a vintage car at golden hour",
+        "hero_video_once": true
       },
       "blocks": {
         "sig_row": {

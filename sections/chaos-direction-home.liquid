@@ -38,6 +38,11 @@
   {%- comment -%} HERO {%- endcomment -%}
   {%- liquid
     assign safe = section.settings.launch_safe
+    assign hero_film = false
+    if section.settings.hero_video != blank and section.settings.hero_poster != blank
+      assign hero_film = true
+      assign safe = false
+    endif
     if safe
       assign hero_items = ''
       for n in (1..2)
@@ -68,8 +73,19 @@
       endfor
     endif
   -%}
-  <section class="cx3-hero{% if safe %} cx3-hero--still{% endif %}" aria-labelledby="cx3-h1">
-    {%- if safe -%}
+  <section class="cx3-hero{% if safe %} cx3-hero--still{% endif %}{% if hero_film %} cx3-hero--film{% endif %}" aria-labelledby="cx3-h1">
+    {%- if hero_film -%}
+    {%- comment -%} Campaign film: poster stills (phone + desktop crops) with one muted clip on top, chosen by viewport. {%- endcomment -%}
+    <div class="cx3-hero__media" data-parallax="0.18">
+      <picture>
+        {%- if section.settings.hero_poster_d != blank -%}
+          <source media="(min-width: 990px)" srcset="{{ section.settings.hero_poster_d }}&width=1600 1600w, {{ section.settings.hero_poster_d }}&width=2400 2400w" sizes="100vw">
+        {%- endif -%}
+        <img src="{{ section.settings.hero_poster }}&width=1200" srcset="{{ section.settings.hero_poster }}&width=600 600w, {{ section.settings.hero_poster }}&width=900 900w, {{ section.settings.hero_poster }}&width=1200 1200w, {{ section.settings.hero_poster }}&width=1536 1536w" sizes="100vw" alt="{{ section.settings.hero_alt | escape }}" class="cx3-hero__img" fetchpriority="high">
+      </picture>
+      {% render 'cx-video', src: section.settings.hero_video, src_d: section.settings.hero_video_d, label: section.settings.hero_video_label, once: section.settings.hero_video_once %}
+    </div>
+    {%- elsif safe -%}
     <div class="cx3-hero__media cx3-hero__media--still">{% render 'cx-still', items: hero_items, layout: 'hero', bg: '#EEE5DE' %}</div>
     {%- else -%}
     <div class="cx3-hero__media" data-parallax="0.18">
@@ -420,6 +436,10 @@
     .cx3-h1{font-size:clamp(38px,3.4vw,54px);max-width:8.5ch}
   }
   @keyframes cx3settle{to{transform:scale(1)}}
+  .cx3-hero--film .cx3-hero__img{transform:none;animation:none;object-position:66% 40%}
+  .cx3-hero--film .cx-vid video{object-position:66% 40%}
+  .cx3-hero--film .cx-vid__btn{bottom:auto;top:76px}
+  @media(min-width:990px){.cx3-hero--film .cx3-hero__img,.cx3-hero--film .cx-vid video{object-position:62% 45%}}
   @keyframes cx3rise{to{transform:none}}
   @keyframes cx3fade{to{opacity:1}}
 
@@ -997,6 +1017,13 @@
     {"type":"image_picker","id":"hero_mobile","label":"Hero, phone (portrait)"},
     {"type":"image_picker","id":"hero_wide","label":"Hero, desktop (wide)"},
     {"type":"text","id":"hero_alt","label":"Hero alt text"},
+    {"type":"header","content":"Hero film (optional)"},
+    {"type":"text","id":"hero_poster","label":"Poster still, phone (Shopify file URL)"},
+    {"type":"text","id":"hero_poster_d","label":"Poster still, desktop (Shopify file URL)"},
+    {"type":"text","id":"hero_video","label":"Muted clip, phone (mp4 URL)"},
+    {"type":"text","id":"hero_video_d","label":"Muted clip, desktop (mp4 URL)"},
+    {"type":"text","id":"hero_video_label","label":"Clip description"},
+    {"type":"checkbox","id":"hero_video_once","label":"Play clip once, then hold","default":true},
     {"type":"header","content":"The Signature Set"},
     {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
     {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
