@@ -39,8 +39,7 @@
         "hero_video": "https://cdn.shopify.com/videos/c/vp/229f97b0847d404cbbe0bf6331a38dbd/229f97b0847d404cbbe0bf6331a38dbd.HD-720p-3.0Mbps-106149887.mp4",
         "hero_video_d": "https://cdn.shopify.com/videos/c/vp/ac774736fa77411cbe81d9ea7d027ec6/ac774736fa77411cbe81d9ea7d027ec6.HD-1080p-3.3Mbps-106149888.mp4",
         "hero_video_label": "Signature Hoodie in Black, back, by a vintage car at golden hour",
-        "hero_video_once": true,
-        "plain_links": true
+        "hero_video_once": true
       },
       "blocks": {
         "sig_row": {
