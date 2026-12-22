@@ -36,6 +36,7 @@
     {%- liquid
       assign p = all_products[h]
       assign cx_c = ''
+      assign cx_p = ''
       if p.price_min < low
         assign low = p.price_min
       endif
@@ -105,15 +106,17 @@
             assign cx_kb = '1.147|1.147'
           when 'chaos-in-motion-leggings'
             assign cx_c = 'Black|Charcoal'
-            assign cx_f = '14944814884984862711_2048.jpg|318012980811998836_2048.jpg'
-            assign cx_b = '|'
+            assign cx_f = '14944814884984862711_2048.jpg|chaos-in-motion-charcoal-leggings-worn.jpg'
+            assign cx_b = '|318012980811998836_2048.jpg'
+            assign cx_p = '0|1'
             assign cx_x = '#191919|#5c5a68'
             assign cx_k = '0.95|0.95'
             assign cx_kb = '1|1'
           when 'chaos-in-motion-bra'
             assign cx_c = 'Black|Charcoal'
-            assign cx_f = '2296449134021438124_2048.jpg|18411235731181383975_2048.jpg'
-            assign cx_b = '1466470076460881011_2048.jpg|17902678846333535889_2048.jpg'
+            assign cx_f = '2296449134021438124_2048.jpg|chaos-in-motion-charcoal-bra-worn.jpg'
+            assign cx_b = '1466470076460881011_2048.jpg|18411235731181383975_2048.jpg'
+            assign cx_p = '0|1'
             assign cx_x = '#1c1c1c|#636170'
             assign cx_k = '0.977|0.977'
             assign cx_kb = '0.983|1.0'
@@ -201,6 +204,7 @@
       assign xx = cx_x | split: '|'
       assign kk = cx_k | split: '|'
       assign kkb = cx_kb | split: '|'
+      assign pp = cx_p | split: '|'
       assign ci = -1
       assign si = -1
       for o in p.options_with_values
@@ -223,7 +227,7 @@
       {%- assign ws = col | split: ' ' -%}
       {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -248,13 +252,14 @@
             assign init_url = vurl | default: p.url
             assign init_k = kk[i] | default: 1
             assign init_kb = kkb[i] | default: 1
+            assign init_p = pp[i] | default: '0'
           endif
         endif
       -%}
     {%- endfor -%}
   {%- endfor -%}
   ]</script>
-  <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}" data-cxd-media>
+  <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}{% if init_p == '1' %} is-photo{% endif %}" data-cxd-media>
     <a href="{{ init_url }}" class="cxd-card__link" data-cxd-link tabindex="-1" aria-hidden="true">
       <img src="{{ init_f }}?width=720" srcset="{{ init_f }}?width=400 400w, {{ init_f }}?width=720 720w, {{ init_f }}?width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" style="--k:{{ init_k }}" data-cxd-front>
       <img src="{% if init_b != '' %}{{ init_b }}?width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}?width=400 400w, {{ init_b }}?width=720 720w, {{ init_b }}?width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" style="--k:{{ init_kb }}" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
