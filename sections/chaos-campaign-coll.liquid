@@ -421,8 +421,9 @@
             <div class="cxc-stl__group">
               <p class="cxc-stl__label"><span>{{ forloop.index | prepend: '0' }}</span>{{ gl[forloop.index0] }}</p>
               <ul class="cxc-stl__list">
-                {%- for it in items -%}{%- assign kv = it | strip | split: ':' -%}
-                  <li>{% render 'cxd-card', product: all_products[kv[0]], color: kv[1], title: kv[2], size: 'sm' %}</li>
+                {%- for it in items -%}{%- assign it = it | strip -%}{%- if it == blank -%}{%- continue -%}{%- endif -%}{%- assign kv = it | split: ':' -%}
+                  {%- assign rh = kv[0] | strip -%}{%- assign rc = kv[1] | strip -%}{%- assign rt = kv[2] | strip -%}
+                  <li>{% render 'cxd-card', product: all_products[rh], color: rc, title: rt, size: 'sm' %}</li>
                 {%- endfor -%}
               </ul>
             </div>
