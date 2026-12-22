@@ -431,13 +431,16 @@
       <div class="cxc-block"><div class="cxc-block__head"><h2>{{ lead_title }}</h2></div>{{ rest }}</div>
     {%- when 'club' -%}
       <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
+      {{ stl }}
       <div class="cxc-block"><div class="cxc-block__head"><h2>Club Essentials</h2><p class="cxc-block__note">{{ collection.products_count }} pieces</p></div>{{ rest }}</div>
     {%- when 'fp' -%}
       <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
+      {{ stl }}
       <div class="cxc-block">{{ rest }}</div>
     {%- else -%}
       <section class="cxc-hero">{{ hero_copy }}{{ hero_media }}</section>
       {{ lead }}
+      {{ stl }}
       <div class="cxc-block"><div class="cxc-block__head"><h2>{% if lead_h != blank %}More from {{ kicker }}{% else %}{{ collection.title }}{% endif %}</h2></div>{{ rest }}</div>
   {%- endcase -%}
 </div>
