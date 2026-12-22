@@ -1,0 +1,63 @@
+{%- comment -%}
+  Optional muted loop layered over an existing still (the still stays as the poster).
+  Params: src (mp4 URL, required), label (accessible name), pos (object-position).
+  - Nothing downloads until the slot is near the viewport (src is set by JS, preload none).
+  - Plays only while visible; accessible pause button; stays paused once the visitor pauses.
+  - prefers-reduced-motion, Save-Data, no JS or a load error: the still underneath is all that shows.
+  - One <video> per slot, one source: no separate desktop and mobile downloads.
+{%- endcomment -%}
+{%- if src != blank -%}
+<div class="cx-vid" data-cx-video data-src="{{ src | escape }}">
+  <video muted playsinline loop preload="none" disablepictureinpicture aria-label="{{ label | default: 'Product video' | escape }}" style="object-position:{{ pos | default: '50% 50%' }}"></video>
+  <button type="button" class="cx-vid__btn" aria-pressed="false" aria-label="Pause video">
+    <svg class="cx-vid__i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>
+    <svg class="cx-vid__i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg>
+  </button>
+</div>
+<style>
+  .cx-vid{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;transition:opacity .6s ease}
+  .cx-vid.is-on{opacity:1;visibility:visible}
+  .cx-vid video{width:100%;height:100%;object-fit:cover;display:block}
+  .cx-vid__btn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:2px;border:0;background:rgba(23,23,22,.55);color:#F8F6F1;display:grid;place-items:center;cursor:pointer;padding:0}
+  .cx-vid__btn svg{width:14px;height:14px;fill:currentColor}
+  .cx-vid__btn:focus-visible{outline:2px solid #F8F6F1;outline-offset:2px}
+  .cx-vid__i-play{display:none}
+  .cx-vid.is-paused .cx-vid__i-play{display:block}.cx-vid.is-paused .cx-vid__i-pause{display:none}
+  @media (prefers-reduced-motion:reduce){.cx-vid{display:none!important}}
+</style>
+<script>
+(function(){
+  if (window.cxVideoInit) return; window.cxVideoInit = true;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saver = navigator.connection && navigator.connection.saveData;
+  function setup(el){
+    if (el.dataset.cxInit) return; el.dataset.cxInit = '1';
+    if (reduce || saver || !('IntersectionObserver' in window)) { el.remove(); return; }
+    var v = el.querySelector('video'), btn = el.querySelector('.cx-vid__btn'), userPaused = false, visible = false;
+    v.addEventListener('playing', function(){ el.classList.add('is-on'); });
+    v.addEventListener('error', function(){ el.remove(); });
+    btn.addEventListener('click', function(){
+      userPaused = !userPaused;
+      el.classList.toggle('is-paused', userPaused);
+      btn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      btn.setAttribute('aria-label', userPaused ? 'Play video' : 'Pause video');
+      if (userPaused) v.pause(); else if (visible) v.play().catch(function(){});
+    });
+    var near = new IntersectionObserver(function(es){
+      if (!es[0].isIntersecting) return; near.disconnect();
+      v.src = el.dataset.src;
+      if (visible && !userPaused) v.play().catch(function(){});
+    }, { rootMargin: '300px 0px' });
+    near.observe(el);
+    new IntersectionObserver(function(es){
+      visible = es[0].intersectionRatio > 0.25;
+      if (visible && !userPaused && v.src) v.play().catch(function(){});
+      else v.pause();
+    }, { threshold: [0, 0.25, 0.5] }).observe(el);
+  }
+  function scan(){ document.querySelectorAll('[data-cx-video]').forEach(setup); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  document.addEventListener('shopify:section:load', scan);
+})();
+</script>
+{%- endif -%}
