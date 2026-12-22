@@ -321,7 +321,7 @@
     -%}
     {%- liquid
       assign blink = bs.link
-      if section.settings.launch_safe and blink contains '/collections/'
+      if section.settings.launch_safe and template.suffix == 'launch' and blink contains '/collections/'
         if blink contains '?'
           assign blink = blink | append: '&view=launch'
         else

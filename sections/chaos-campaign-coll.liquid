@@ -147,6 +147,10 @@
   assign color_pairs = colors | split: '|'
   assign ui_med = section.settings.ui_font | font_modify: 'weight', '500'
 -%}
+{%- assign cx_lines = 'signature-chaos,the-fine-print,chaos-in-motion,out-of-the-kitchen-club' | split: ',' -%}
+{%- if cx_lines contains collection.handle -%}
+{%- comment -%} Campaign lines only. Any other collection (e.g. /collections/all) skips this section and uses the standard collection sections that follow it in the template. {%- endcomment -%}
+<style>#MainContent > .shopify-section:has(#cxc-{{ section.id }}) ~ .shopify-section:not([class*="footer"]){display:none}</style>
 <style>
   {{ section.settings.ui_font | font_face: font_display: 'swap' }}
   {{ ui_med | font_face: font_display: 'swap' }}
@@ -563,6 +567,7 @@
   }
 })();
 </script>
+{%- endif -%}
 
 {% schema %}
 {
