@@ -96,7 +96,9 @@
             "group_pos": 1,
             "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front",
             "still_bg": "#E9DFD3",
-            "still_layout": "pair"
+            "still_layout": "pair",
+            "photo": "https://cdn.shopify.com/cx-photo-test/coffee-edit-walking-v2.jpg",
+            "photo_label": "Cropped Zip Hoodie and Waistband Leggings in Coffee, walking"
           }
         },
         "train": {
