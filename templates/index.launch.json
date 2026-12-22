@@ -41,7 +41,7 @@
         "sig_row": {
           "type": "row",
           "settings": {
-            "heading": "More from Signature",
+            "heading": "Signature Essentials",
             "cta": "Shop Signature",
             "link": "shopify://collections/signature-chaos",
             "tone": true,
@@ -59,8 +59,8 @@
           "settings": {
             "asset": "mood-fineprint.jpg",
             "pos": "50% 30%",
-            "kicker": "The Fine Print",
-            "heading": "Side Quest Club",
+            "kicker": "",
+            "heading": "The Fine Print",
             "text": "",
             "cta": "Shop The Fine Print",
             "link": "shopify://collections/the-fine-print",
@@ -82,8 +82,8 @@
           "settings": {
             "asset": "mood-motion.jpg",
             "pos": "50% 22%",
-            "kicker": "In Motion",
-            "heading": "The Coffee Edit",
+            "kicker": "",
+            "heading": "In Motion",
             "text": "",
             "cta": "Shop In Motion",
             "link": "shopify://collections/chaos-in-motion",
@@ -104,7 +104,7 @@
         "train": {
           "type": "row",
           "settings": {
-            "heading": "Training",
+            "heading": "Training Essentials",
             "cta": "Shop In Motion",
             "link": "shopify://collections/chaos-in-motion",
             "tone": false,
@@ -125,8 +125,8 @@
           "settings": {
             "asset": "mood-club.jpg",
             "pos": "50% 30%",
-            "kicker": "Pickleball Club",
-            "heading": "The Club Crewneck",
+            "kicker": "",
+            "heading": "Pickleball Club",
             "cta": "Shop Pickleball Club",
             "link": "shopify://collections/out-of-the-kitchen-club",
             "products": [
