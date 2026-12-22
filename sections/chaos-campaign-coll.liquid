@@ -163,6 +163,14 @@
     #cxc-{{ section.id }}.cxc--club .cxc-hero__media{aspect-ratio:21/9}
     #cxc-{{ section.id }}.cxc--club .cxc-hero__copy{padding:0 6vw 7vh}
   }
+  /* CLUB with an approved campaign photo: phone keeps the 4:5 photo with copy over it; desktop puts the copy beside it */
+  @media(min-width:990px){
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo){display:grid;grid-template-columns:5fr 7fr;align-items:end;min-height:86vh}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media{aspect-ratio:auto;height:86vh}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media::after{display:none}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__copy{position:static;color:var(--ink,#171716);padding:0 4vw 10vh 6vw}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media img{object-position:50% 40%}
+  }
   /* reveals */
   #cxc-{{ section.id }}.cxd-ready .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
   #cxc-{{ section.id }}.cxd-ready .cxd-rise.is-in{opacity:1;transform:none}
@@ -245,7 +253,10 @@
 {%- endcapture -%}
 {%- capture hero_media -%}
   <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 30%{% when 'mo' %}50% 35%{% when 'fp' %}50% 40%{% else %}88% 30%{% endcase %}">
-    {%- if section.settings.launch_safe and still != '' -%}
+    {%- if mode == 'club' and section.settings.club_photo != blank -%}
+      {%- assign cp = section.settings.club_photo -%}{%- if cp contains '?' -%}{%- assign csep = '&' -%}{%- else -%}{%- assign csep = '?' -%}{%- endif -%}
+      <img class="cxc-photo" src="{{ cp }}{{ csep }}width=1100" srcset="{{ cp }}{{ csep }}width=700 700w, {{ cp }}{{ csep }}width=1100 1100w, {{ cp }}{{ csep }}width=1400 1400w" sizes="(min-width: 990px) 42vw, 100vw" alt="{{ section.settings.club_photo_label | escape }}" fetchpriority="high">
+    {%- elsif section.settings.launch_safe and still != '' -%}
       {% render 'cx-still', items: still, layout: 'pair', bg: still_bg %}
     {%- elsif asset != blank and section.settings.launch_safe != true -%}
       <img src="{{ asset | asset_img_url: '1600x' }}" srcset="{{ asset | asset_img_url: '800x' }} 800w, {{ asset | asset_img_url: '1600x' }} 1600w, {{ asset | asset_img_url: '2400x' }} 2400w" sizes="100vw" alt="" fetchpriority="high">
@@ -428,6 +439,8 @@
   "settings": [
     {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
     {"type":"checkbox","id":"launch_safe","label":"Launch-safe: product stills, no mood images","default":false},
+    {"type":"text","id":"club_photo","label":"Pickleball Club: approved campaign photo URL"},
+    {"type":"text","id":"club_photo_label","label":"Pickleball Club: photo description"},
     {"type":"text","id":"video_fp","label":"Fine Print hero loop (mp4 URL)"},
     {"type":"text","id":"video_fp_label","label":"Fine Print video description"},
     {"type":"checkbox","id":"video_fp_once","label":"Play Fine Print video once, then hold","default":false}

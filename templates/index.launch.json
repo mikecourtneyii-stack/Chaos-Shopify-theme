@@ -7,12 +7,12 @@
         "cta": "Shop the Signature Set",
         "hero_alt": "Signature Hoodie and Joggers in Black, back view, beside a vintage car",
         "set_heading": "The Signature Set",
-        "set_note": "Made to order, ships in 1–2 weeks. One free size exchange.",
+        "set_note": "Made to order, ships in 1\u20132 weeks. One free size exchange.",
         "pair_color": "Black",
-        "product_1": "chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie",
+        "product_1": "chaos-looks-good-on-her\u2122-heavy-hoodie-womens-oversized-graphic-hoodie",
         "name_1": "Signature Hoodie",
         "p1_img_1": "shopify://shop_images/13272654728152708415_2048.jpg",
-        "product_2": "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
+        "product_2": "chaos-looks-good-on-her\u2122-relax-sweatpants-womens-matching-track-pants",
         "name_2": "Signature Joggers",
         "p2_img_1": "shopify://shop_images/3317571779994333553_2048.jpg",
         "ed_label": "",
@@ -121,11 +121,10 @@
           }
         },
         "club": {
-          "type": "wide",
+          "type": "split",
           "settings": {
             "asset": "mood-club.jpg",
-            "pos": "50% 45%",
-            "pos_d": "50% 28%",
+            "pos": "50% 30%",
             "kicker": "Pickleball Club",
             "heading": "The Club Crewneck",
             "cta": "Shop Pickleball Club",
@@ -137,10 +136,11 @@
               "chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt"
             ],
             "colors": "Blue Spruce,Ivory,White,Blossom",
-            "cols": 4,
             "still": "",
             "still_bg": "#E8E0D3",
-            "still_layout": "rack"
+            "still_layout": "rack",
+            "photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-club-crewneck-net.jpg?v=1797927252",
+            "photo_label": "Pickleball Club Crewneck in Blue Spruce, back, and in Pepper, front, at the net"
           }
         }
       },
