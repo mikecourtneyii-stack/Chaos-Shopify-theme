@@ -65,7 +65,10 @@
             "colors": "Blossom,Ivory",
             "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back",
             "still_bg": "#E6DACD",
-            "still_layout": "pair"
+            "still_layout": "pair",
+            "video": "https://cdn.shopify.com/videos/c/vp/d4b16d08c61f4779b7645d6ddf8e040d/d4b16d08c61f4779b7645d6ddf8e040d.HD-720p-1.6Mbps-106146650.mp4",
+            "video_label": "Side Quest Club Tee in Blossom, back, in a record store",
+            "video_once": true
           }
         },
         "motion": {
