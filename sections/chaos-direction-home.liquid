@@ -117,9 +117,20 @@
 
   {%- comment -%} THE SIGNATURE SET {%- endcomment -%}
   {%- if p1 and p2 -%}
-  <section class="cx3-set" id="signature-set" aria-labelledby="cx3-set-h">
+  <section class="cx3-set cx3-set--look" id="signature-set" aria-labelledby="cx3-set-h">
+    {%- assign set_photo = section.settings.set_photo -%}
+    <figure class="cx3-set__look" data-reveal>
+      {%- if set_photo != blank -%}
+        {%- if set_photo contains '?' -%}{%- assign ssep = '&' -%}{%- else -%}{%- assign ssep = '?' -%}{%- endif -%}
+        <img src="{{ set_photo }}{{ ssep }}width=1200" srcset="{{ set_photo }}{{ ssep }}width=700 700w, {{ set_photo }}{{ ssep }}width=1200 1200w, {{ set_photo }}{{ ssep }}width=1600 1600w" sizes="(min-width: 990px) 52vw, 100vw" alt="{{ section.settings.set_photo_label | escape }}" loading="lazy">
+      {%- else -%}
+        <div class="cx3-set__ph" role="img" aria-label="Photo coming soon">
+          <p><strong>Placeholder</strong><br>Full-length Signature Set on the Signature model: Hoodie + Joggers in Black, front.<br>No verified shot exists yet.</p>
+        </div>
+      {%- endif -%}
+    </figure>
+    <div class="cx3-set__panel">
     <header class="cx3-set__head" data-reveal>
-      <p class="cx3-kicker">Signature</p>
       <h2 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }}</h2>
       <p class="cx3-set__price">
         <span class="cx3-set__now"><span data-set-now>{{ set_now | money_without_trailing_zeros }}</span> for the set</span>
@@ -238,6 +249,7 @@
       <p class="cx3-fine">{{ cx_sur | strip }} {{ section.settings.set_note }}</p>
       <p class="cx3-err" data-err role="alert" hidden></p>
     </div>
+    </div>
   </section>
   {%- endif -%}
 
@@ -316,7 +328,7 @@
             {%- if bs.video != blank -%}{% render 'cx-video', src: bs.video, label: bs.video_label, pos: bs.video_pos, once: bs.video_once %}{%- endif -%}
           </figure>
           <div class="cxd-feature__copy">
-            <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
+            {%- if bs.kicker != blank -%}<p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>{%- endif -%}
             <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2 cxd-rise" data-cxd-reveal>{{ bs.heading }}</h2>
             {%- if bs.text != blank -%}<p class="cxd-text cxd-rise" data-cxd-reveal>{{ bs.text }}</p>{%- endif -%}
             <div class="cxd-feature__cards">
@@ -337,7 +349,7 @@
           </div>
           <div class="cxd-split__body">
             <header class="cxd-split__head">
-              <p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>
+              {%- if bs.kicker != blank -%}<p class="cx3-kicker cxd-rise" data-cxd-reveal>{{ bs.kicker }}</p>{%- endif -%}
               <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2 cxd-rise" data-cxd-reveal>{{ bs.heading }}</h2>
               {%- if bs.text != blank -%}<p class="cxd-text cxd-rise" data-cxd-reveal>{{ bs.text }}</p>{%- endif -%}
             </header>
@@ -354,7 +366,7 @@
             {%- if mood_src != '' -%}<img src="{{ mood_src | asset_img_url: '1400x' }}" srcset="{{ mood_src | asset_img_url: '700x' }} 700w, {{ mood_src | asset_img_url: '1100x' }} 1100w, {{ mood_src | asset_img_url: 'master' }} 1122w" sizes="100vw" alt="" loading="lazy" class="cxd-img" style="--pos-m:{{ bs.pos | default: '50% 50%' }};--pos-d:{{ bs.pos_d | default: '50% 50%' }}" data-cxd-drift>{%- endif -%}
             {%- if still != '' -%}{% render 'cx-still', items: still, layout: bs.still_layout, bg: bs.still_bg %}{%- elsif mood_src != '' -%}<figcaption class="cxd-mood">Mood reference</figcaption>{%- endif -%}
             <div class="cxd-wide__copy">
-              <p class="cx3-kicker">{{ bs.kicker }}</p>
+              {%- if bs.kicker != blank -%}<p class="cx3-kicker">{{ bs.kicker }}</p>{%- endif -%}
               <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
               {%- if bs.cta != blank -%}<a class="cx3-cta" href="{{ blink }}">{{ bs.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>{%- endif -%}
             </div>
@@ -753,6 +765,36 @@
     #cx3-{{ section.id }} .cxd-card__img{transition:none}
     #cx3-{{ section.id }} [data-cxd-drift]{transform:none!important}
   }
+  /* SIGNATURE SET v4: the whole outfit first, compact shopping panel */
+  #cx3-{{ section.id }} .cx3-set--look{display:block;padding:48px 0 0}
+  #cx3-{{ section.id }} .cx3-set__look{margin:0;aspect-ratio:4/5;overflow:hidden;background:var(--oat,#EEE5DE)}
+  #cx3-{{ section.id }} .cx3-set__look img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+  #cx3-{{ section.id }} .cx3-set__ph{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:10%;box-sizing:border-box;border:2px dashed rgba(25,25,24,.35);background:repeating-linear-gradient(135deg,#EEE5DE 0 14px,#E8DED5 14px 28px)}
+  #cx3-{{ section.id }} .cx3-set__ph p{margin:0;font-size:14px;line-height:1.5;background:rgba(250,248,244,.92);padding:14px 16px;border-radius:2px}
+  #cx3-{{ section.id }} .cx3-set__panel{padding:24px 20px 0}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-set__head{padding:0 0 18px;max-width:none}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-set__grid{display:grid;grid-template-columns:1fr;gap:14px;padding:0;max-width:none}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-card{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:14px;align-items:start;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-gal{grid-row:1 / span 3}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-gal__track{aspect-ratio:4/5;overflow:hidden}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-gal__slide img{padding:6%}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-dots{display:none}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-card__row{margin:0 0 8px;min-height:0}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-sizes{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 4px}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-size{height:34px}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-solo{width:auto;height:auto;border:0;padding:4px 0;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:3px;opacity:.75}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-solo:hover{opacity:1}
+  #cx3-{{ section.id }} .cx3-set--look .cx3-set__bar{padding:18px 0 0;max-width:none}
+  @media(min-width:990px){
+    #cx3-{{ section.id }} .cx3-set--look{display:grid;grid-template-columns:7fr 5fr;grid-template-areas:none;grid-template-rows:auto;column-gap:4vw;padding:120px 6vw 0;align-items:start}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__look{position:sticky;top:90px;aspect-ratio:auto;height:calc(100vh - 130px);min-height:560px}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__panel{padding:4vh 0 0;max-width:480px}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__head{grid-area:auto;padding:0 0 24px}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__grid{grid-area:auto}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-set__bar{grid-area:auto}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-card{grid-template-columns:104px minmax(0,1fr)}
+    #cx3-{{ section.id }} .cx3-set--look .cx3-sizes{grid-template-columns:repeat(7,minmax(0,1fr))}
+  }
 </style>
 
 <script>
@@ -835,7 +877,7 @@
     if (done) {
       let t = 0; pick.forEach(v => t += +v.price);
       label.innerHTML = '';
-      label.append('Add the set · ' + money(t - SAVE));
+      label.append('Add to Bag · ' + money(t - SAVE));
       if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.textContent = money(t); label.append(w); }
       if (nowEl) nowEl.textContent = money(t - SAVE);
       if (wasEl) wasEl.textContent = money(t);
@@ -862,7 +904,7 @@
     pick.set(card, {id: +btn.dataset.variant, price: btn.dataset.price, size: btn.dataset.size, auto});
     card.querySelector('[data-price]').textContent = money(+btn.dataset.price);
     const one = card.querySelector('[data-add-one]');
-    one.hidden = false; one.textContent = 'Add ' + card.dataset.short + ' only · ' + money(+btn.dataset.price);
+    one.hidden = false; one.textContent = 'Or add the ' + card.dataset.short + ' only · ' + money(+btn.dataset.price);
   };
   cards.forEach(card => {
     const one = card.querySelector('[data-add-one]');
@@ -1036,6 +1078,8 @@
     {"type":"checkbox","id":"hero_video_once","label":"Play clip once, then hold","default":true},
     {"type":"header","content":"The Signature Set"},
     {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
+    {"type":"text","id":"set_photo","label":"Full-length set photo (Shopify file URL)","info":"Only a verified photo of the Black set on the Signature model. Empty shows a labeled placeholder."},
+    {"type":"text","id":"set_photo_label","label":"Set photo description"},
     {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
     {"type":"text","id":"set_note","label":"Small note","info":"Size surcharges are added automatically from variant prices."},
     {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
