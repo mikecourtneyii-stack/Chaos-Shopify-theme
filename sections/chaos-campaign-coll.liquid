@@ -78,6 +78,50 @@
       assign text = ''
       assign colors = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt:Blue Spruce|chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip:Ivory|chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama:White|chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt:Blossom'
   endcase
+  comment
+    SHOP THE LOOK (optional, reusable). Renders only when enabled, on the chosen collection,
+    and when every listed product exists in the listed color with at least one size in stock.
+    Otherwise nothing changes and the normal grid shows all products.
+  endcomment
+  assign stl_on = false
+  assign stl_skip = ''
+  if section.settings.stl_enable and h == section.settings.stl_collection
+    assign stl_on = true
+    assign stl_all = section.settings.stl_g1 | append: ',' | append: section.settings.stl_g2 | split: ','
+    assign stl_count = 0
+    for it in stl_all
+      assign it = it | strip
+      if it == blank
+        continue
+      endif
+      assign kv = it | split: ':'
+      assign sp = all_products[kv[0]]
+      assign scol = kv[1] | strip
+      assign sok = false
+      if sp.handle != blank and scol != blank
+        for v in sp.variants
+          if v.available
+            for ov in v.options
+              if ov == scol
+                assign sok = true
+              endif
+            endfor
+          endif
+        endfor
+      endif
+      if sok == false
+        assign stl_on = false
+      endif
+      assign stl_count = stl_count | plus: 1
+      assign stl_skip = stl_skip | append: ',' | append: sp.handle
+    endfor
+    if stl_count == 0
+      assign stl_on = false
+    endif
+  endif
+  if stl_on
+    assign skip = skip | append: stl_skip
+  endif
   assign skip = skip | append: ',' | append: lead_h | append: ',' | append: group_h
   assign skip_list = skip | split: ','
   assign color_pairs = colors | split: '|'
@@ -231,6 +275,28 @@
     #cxc-{{ section.id }} .cxd-card__img{transition:none}
     #cxc-{{ section.id }} [data-cxd-drift]{transform:none!important}
   }
+  /* SHOP THE LOOK */
+  #cxc-{{ section.id }} .cxc-stl{padding:44px 20px 0}
+  #cxc-{{ section.id }} .cxc-stl__media{margin:0 -20px 26px;aspect-ratio:4/5;background:var(--sand);overflow:hidden}
+  #cxc-{{ section.id }} .cxc-stl__media img{display:block;width:100%;height:100%;object-fit:cover}
+  #cxc-{{ section.id }} .cxc-stl h2{font-size:clamp(28px,8vw,48px);font-weight:500;letter-spacing:-.01em}
+  #cxc-{{ section.id }} .cxc-stl__group{margin-top:26px}
+  #cxc-{{ section.id }} .cxc-stl__label{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin:0 0 12px}
+  #cxc-{{ section.id }} .cxc-stl__label span{opacity:.55;margin-right:10px}
+  #cxc-{{ section.id }} .cxc-stl__list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  @media(max-width:989px){
+    #cxc-{{ section.id }} .cxc-stl .cxd-card{display:grid;grid-template-columns:104px 1fr;column-gap:14px;align-items:start}
+    #cxc-{{ section.id }} .cxc-stl .cxd-card__media{grid-row:1 / span 2;aspect-ratio:1}
+    #cxc-{{ section.id }} .cxc-stl .cxd-card__view{display:none}
+    #cxc-{{ section.id }} .cxc-stl .cxd-card__body{grid-column:2;margin-top:0}
+  }
+  @media(min-width:990px){
+    #cxc-{{ section.id }} .cxc-stl{padding:88px 6vw 0;display:grid;grid-template-columns:5fr 7fr;gap:0 5vw;align-items:start}
+    #cxc-{{ section.id }} .cxc-stl__media{margin:0;position:sticky;top:96px}
+    #cxc-{{ section.id }} .cxc-stl__list{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    #cxc-{{ section.id }} .cxc-stl--nophoto{grid-template-columns:1fr}
+    #cxc-{{ section.id }} .cxc-stl--nophoto .cxc-stl__groups{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+  }
 </style>
 {%- capture tracks -%}
   {%- if mode == 'fp' -%}
@@ -306,6 +372,46 @@
     {%- endfor -%}
   </ul>
 {%- endcapture -%}
+{%- capture stl -%}
+  {%- if stl_on -%}
+    {%- liquid
+      assign sph = section.settings.stl_photo | strip
+      assign sph_url = ''
+      if sph != blank
+        if sph contains 'asset:'
+          assign sph_url = sph | remove_first: 'asset:' | asset_url
+        else
+          assign sph_url = sph
+        endif
+      endif
+    -%}
+    <section class="cxc-stl{% if sph_url == '' %} cxc-stl--nophoto{% endif %}" aria-labelledby="cxc-stl-{{ section.id }}">
+      {%- if sph_url != '' -%}
+        {%- if sph_url contains '?' -%}{%- assign ssep = '&' -%}{%- else -%}{%- assign ssep = '?' -%}{%- endif -%}
+        <figure class="cxc-stl__media"><img src="{{ sph_url }}{{ ssep }}width=1100" srcset="{{ sph_url }}{{ ssep }}width=700 700w, {{ sph_url }}{{ ssep }}width=1100 1100w, {{ sph_url }}{{ ssep }}width=1400 1400w" sizes="(min-width: 990px) 38vw, 100vw" alt="{{ section.settings.stl_photo_label | escape }}" loading="lazy" width="1122" height="1402"></figure>
+      {%- endif -%}
+      <div class="cxc-stl__side">
+        <p class="cxc-kicker">{{ section.settings.stl_kicker }}</p>
+        <h2 id="cxc-stl-{{ section.id }}">{{ section.settings.stl_heading | default: 'Shop the Look' }}</h2>
+        <div class="cxc-stl__groups">
+          {%- assign gl = section.settings.stl_g1_label | append: '|' | append: section.settings.stl_g2_label | split: '|' -%}
+          {%- assign gi = section.settings.stl_g1 | append: '|' | append: section.settings.stl_g2 | split: '|' -%}
+          {%- for g in gi -%}
+            {%- assign items = g | split: ',' -%}{%- if items.size == 0 -%}{%- continue -%}{%- endif -%}
+            <div class="cxc-stl__group">
+              <p class="cxc-stl__label"><span>{{ forloop.index | prepend: '0' }}</span>{{ gl[forloop.index0] }}</p>
+              <ul class="cxc-stl__list">
+                {%- for it in items -%}{%- assign kv = it | strip | split: ':' -%}
+                  <li>{% render 'cxd-card', product: all_products[kv[0]], color: kv[1], title: kv[2], size: 'sm' %}</li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  {%- endif -%}
+{%- endcapture -%}
 <div id="cxc-{{ section.id }}" class="cxc cxc--{{ mode }}">
   {%- case mode -%}
     {%- when 'mo' -%}
@@ -321,6 +427,7 @@
           </div>
         </div>
       </section>
+      {{ stl }}
       <div class="cxc-block"><div class="cxc-block__head"><h2>{{ lead_title }}</h2></div>{{ rest }}</div>
     {%- when 'club' -%}
       <section class="cxc-hero">{{ hero_media }}{{ hero_copy }}</section>
@@ -443,7 +550,18 @@
     {"type":"text","id":"club_photo_label","label":"Pickleball Club: photo description"},
     {"type":"text","id":"video_fp","label":"Fine Print hero loop (mp4 URL)"},
     {"type":"text","id":"video_fp_label","label":"Fine Print video description"},
-    {"type":"checkbox","id":"video_fp_once","label":"Play Fine Print video once, then hold","default":false}
+    {"type":"checkbox","id":"video_fp_once","label":"Play Fine Print video once, then hold","default":false},
+    {"type":"header","content":"Shop the Look"},
+    {"type":"checkbox","id":"stl_enable","label":"Show Shop the Look","default":false},
+    {"type":"text","id":"stl_collection","label":"Collection handle","default":"chaos-in-motion"},
+    {"type":"text","id":"stl_photo","label":"Photo URL (or asset:filename)","info":"Leave empty to show the products only"},
+    {"type":"text","id":"stl_photo_label","label":"Photo description"},
+    {"type":"text","id":"stl_kicker","label":"Kicker","default":"CHAOS / In Motion"},
+    {"type":"text","id":"stl_heading","label":"Heading","default":"Shop the Look"},
+    {"type":"text","id":"stl_g1_label","label":"Outfit 1 label","default":"Bone + Black"},
+    {"type":"text","id":"stl_g1","label":"Outfit 1 items (handle:Color:Optional name, comma separated)"},
+    {"type":"text","id":"stl_g2_label","label":"Outfit 2 label","default":"Charcoal"},
+    {"type":"text","id":"stl_g2","label":"Outfit 2 items (handle:Color:Optional name, comma separated)"}
   ],
   "presets": []
 }
