@@ -81,7 +81,7 @@
           "type": "split",
           "settings": {
             "asset": "mood-motion.jpg",
-            "pos": "50% 40%",
+            "pos": "50% 22%",
             "kicker": "In Motion",
             "heading": "The Coffee Edit",
             "text": "",
@@ -96,7 +96,9 @@
             "group_pos": 1,
             "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17330581854679348500_2048.jpg~0.9~Cropped Zip Hoodie in Coffee, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/8148724155487180546_2048.jpg~0.95~Waistband Leggings in Coffee, front",
             "still_bg": "#E9DFD3",
-            "still_layout": "pair"
+            "still_layout": "pair",
+            "photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-coffee-edit-walking.jpg?v=1797922420",
+            "photo_label": "Cropped Zip Hoodie and Waistband Leggings in Coffee, walking"
           }
         },
         "train": {
@@ -136,7 +138,7 @@
             ],
             "colors": "Blue Spruce,Ivory,White,Blossom",
             "cols": 4,
-            "still": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/16889450686958668414_2048.jpg~1.15~Pickleball Club Crewneck in Blue Spruce, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/17608331524497305681_2048.jpg~1.15~Pickleball Club Crewneck in Pepper, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/14068590797964565812_2048.jpg~1.15~Pickleball Club Crewneck in Denim, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/11165741653623467302_2048.jpg~1.15~Pickleball Club Crewneck in Terracotta, front",
+            "still": "",
             "still_bg": "#E8E0D3",
             "still_layout": "rack"
           }
