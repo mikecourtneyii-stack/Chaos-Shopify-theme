@@ -26,6 +26,12 @@
   /* Pills */
   .variant-option__button-label{border-radius:2px!important;min-height:40px;font-size:13px;letter-spacing:.04em}
   .variant-option__button-label:has(input:checked){background:var(--cx-ink)!important;color:var(--cx-paper)!important;border-color:var(--cx-ink)!important}
+  /* CHAOS (Dec 21, Mike): every size row sits on ONE line site-wide (PDP, Signature Set, quick add, cart rec). Buttons share the
+     row equally and shrink instead of wrapping; color swatch rows are left alone. */
+  .variant-option--buttons:not(:has(.variant-option__button-label--has-swatch)){display:flex!important;flex-wrap:nowrap!important;gap:4px!important}
+  .variant-option--buttons:not(:has(.variant-option__button-label--has-swatch)) .variant-option__button-label{flex:1 1 0!important;min-width:0!important;padding-inline:2px!important;font-size:12px}
+  .cx3-sizes,.cx2-sizes,.cx-rec__sizes,.cxd-qa__row{display:flex!important;flex-wrap:nowrap!important;gap:4px!important}
+  .cx3-sizes>:not(legend),.cx2-sizes>:not(legend),.cx-rec__sizes>*,.cxd-qa__row>*{flex:1 1 0!important;min-width:0!important;padding-inline:2px!important}
   /* Quiet reveal for grid cards and section blocks as they scroll in (browsers without scroll timelines just show them) */
   @media (prefers-reduced-motion:no-preference){
     @supports (animation-timeline:view()){
