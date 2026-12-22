@@ -87,37 +87,57 @@
   assign stl_skip = ''
   if section.settings.stl_enable and h == section.settings.stl_collection
     assign stl_on = true
-    assign stl_all = section.settings.stl_g1 | append: ',' | append: section.settings.stl_g2 | split: ','
-    assign stl_count = 0
-    for it in stl_all
-      assign it = it | strip
-      if it == blank
-        continue
-      endif
-      assign kv = it | split: ':'
-      assign sp = all_products[kv[0]]
-      assign scol = kv[1] | strip
-      assign sok = false
-      if sp.handle != blank and scol != blank
-        for v in sp.variants
-          if v.available
-            for ov in v.options
-              if ov == scol
+    assign stl_seen = ','
+    assign stl_groups = section.settings.stl_g1 | append: '|' | append: section.settings.stl_g2 | split: '|'
+    if stl_groups.size < 2
+      assign stl_on = false
+    endif
+    for g in stl_groups
+      assign g_count = 0
+      assign g_items = g | split: ','
+      for it in g_items
+        assign it = it | strip
+        if it == blank
+          continue
+        endif
+        assign kv = it | split: ':'
+        assign sh = kv[0] | strip
+        assign scol = kv[1] | strip
+        assign sp = all_products[sh]
+        assign sok = false
+        assign key = ',' | append: sh | append: ','
+        assign sdup = false
+        if stl_seen contains key
+          assign sdup = true
+        endif
+        if sp.handle != blank and scol != blank and sdup == false
+          assign ci = -1
+          for o in sp.options_with_values
+            assign on = o.name | downcase
+            if on == 'color' or on == 'colour'
+              assign ci = forloop.index0
+            endif
+          endfor
+          if ci >= 0
+            for v in sp.variants
+              if v.available and v.options[ci] == scol
                 assign sok = true
+                break
               endif
             endfor
           endif
-        endfor
-      endif
-      if sok == false
+        endif
+        if sok == false
+          assign stl_on = false
+        endif
+        assign stl_seen = stl_seen | append: sh | append: ','
+        assign stl_skip = stl_skip | append: ',' | append: sh
+        assign g_count = g_count | plus: 1
+      endfor
+      if g_count < 2
         assign stl_on = false
       endif
-      assign stl_count = stl_count | plus: 1
-      assign stl_skip = stl_skip | append: ',' | append: sp.handle
     endfor
-    if stl_count == 0
-      assign stl_on = false
-    endif
   endif
   if stl_on
     assign skip = skip | append: stl_skip
