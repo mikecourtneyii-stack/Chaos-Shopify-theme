@@ -1,15 +1,15 @@
 {%- comment -%}
   Optional muted loop layered over an existing still (the still stays as the poster).
-  Params: src (mp4 URL, required), label (accessible name), pos (object-position),
+  Params: src (mp4 URL, required), src_d (optional desktop mp4, used from 990px wide), label (accessible name), pos (object-position),
   once (true = play one time, then hold the last frame; for clips that are not seamless loops).
   - Nothing downloads until the slot is near the viewport (src is set by JS, preload none).
   - Plays only while visible; accessible pause button; stays paused once the visitor pauses.
   - prefers-reduced-motion, Save-Data, no JS or a load error: the still underneath is all that shows.
-  - One <video> per slot, one source: no separate desktop and mobile downloads.
+  - One <video> per slot and one download: src_d replaces src on wide screens, never both.
 {%- endcomment -%}
 {%- if src != blank -%}
-<div class="cx-vid" data-cx-video data-src="{{ src | escape }}"{% if once %} data-once{% endif %}>
-  <video muted playsinline{% unless once %} loop{% endunless %} preload="none" disablepictureinpicture aria-label="{{ label | default: 'Product video' | escape }}" style="object-position:{{ pos | default: '50% 50%' }}"></video>
+<div class="cx-vid" data-cx-video data-src="{{ src | escape }}"{% if src_d != blank %} data-src-d="{{ src_d | escape }}"{% endif %}{% if once %} data-once{% endif %}>
+  <video muted playsinline{% unless once %} loop{% endunless %} preload="none" disablepictureinpicture aria-label="{{ label | default: 'Product video' | escape }}"{% if pos != blank %} style="object-position:{{ pos }}"{% endif %}></video>
   <button type="button" class="cx-vid__btn" aria-pressed="false" aria-label="Pause video">
     <svg class="cx-vid__i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="3" height="10"/><rect x="9" y="3" width="3" height="10"/></svg>
     <svg class="cx-vid__i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg>
@@ -48,7 +48,7 @@
     });
     var near = new IntersectionObserver(function(es){
       if (!es[0].isIntersecting) return; near.disconnect();
-      v.src = el.dataset.src;
+      v.src = (el.dataset.srcD && window.matchMedia('(min-width: 990px)').matches) ? el.dataset.srcD : el.dataset.src;
       if (visible && !userPaused) v.play().catch(function(){});
     }, { rootMargin: '300px 0px' });
     near.observe(el);
