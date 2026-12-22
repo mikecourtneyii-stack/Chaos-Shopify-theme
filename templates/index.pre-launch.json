@@ -1,0 +1,100 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "v3": {
+      "type": "chaos-v3-home",
+      "settings": {
+        "heading": "chaos looks good on her",
+        "cta": "Shop the Signature Set",
+        "hero_mobile": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
+        "hero_wide": "shopify://shop_images/CHAOS_L01_S03S02_Black_Wide_16x9_v01.jpg",
+        "hero_alt": "Woman in the black Signature Hoodie and Joggers stepping away from a vintage car",
+        "set_heading": "The Signature Set",
+        "set_price": "$148",
+        "set_regular": "$166",
+        "set_saving": 18,
+        "set_note": "Set price is applied in your bag on sizes XS–XL (2XL joggers +$6). Made to order, ships in 1–2 weeks. Free size exchange.",
+        "pair_color": "Black",
+        "product_1": "chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie",
+        "name_1": "Signature Hoodie",
+        "p1_img_1": "shopify://shop_images/CHAOS_S03_Hoodie_Black_Studio_Front_v02.png",
+        "p1_img_2": "shopify://shop_images/CHAOS_S03_Hoodie_Black_Studio_Back_v01.jpg",
+        "p1_img_3": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
+        "p1_img_4": "shopify://shop_images/CHAOS_S03_Hoodie_Black_Detail_Chest_v01.jpg",
+        "product_2": "chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants",
+        "name_2": "Signature Joggers",
+        "p2_img_1": "shopify://shop_images/CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg",
+        "p2_img_2": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png",
+        "ed_front": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
+        "ed_back": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png",
+        "ed_label": "",
+        "st_img_1": "shopify://shop_images/CHAOS_L01_S03S02_Black_Candid_4x5_v01.png",
+        "st_cap_1": "The Signature Set",
+        "st_link_1": "#signature-set",
+        "st_img_2": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
+        "st_cap_2": "The Club Crewneck",
+        "st_link_2": "shopify://products/chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+        "st_img_3": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+        "st_cap_3": "Cropped Zip Hoodie",
+        "st_link_3": "shopify://products/chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+        "st_img_4": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
+        "st_cap_4": "Pickleball Club",
+        "st_link_4": "shopify://collections/out-of-the-kitchen-club"
+      },
+      "blocks": {
+        "boxy": {
+          "type": "line",
+          "settings": {
+            "image": "shopify://shop_images/CHAOS_L01_S05_Pepper_Front_4x5_v02.png",
+            "image_back": "shopify://shop_images/CHAOS_L01_S05_Pepper_Back_4x5_v01.png",
+            "kicker": "Signature",
+            "heading": "Life's a mess. Dress accordingly.",
+            "text": "The boxy tee in Pepper.",
+            "cta": "Shop the boxy tee",
+            "link": "shopify://collections/signature-chaos"
+          }
+        },
+        "motion": {
+          "type": "line",
+          "settings": {
+            "image": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+            "flip": true,
+            "kicker": "In Motion",
+            "heading": "The Coffee Edit",
+            "text": "Cropped zip hoodie in Coffee.",
+            "cta": "Shop In Motion",
+            "link": "shopify://collections/chaos-in-motion"
+          }
+        },
+        "club": {
+          "type": "line",
+          "settings": {
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
+            "image_back": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
+            "kicker": "Pickleball Club",
+            "heading": "The Club Crewneck",
+            "cta": "Shop Pickleball Club",
+            "link": "shopify://collections/out-of-the-kitchen-club",
+            "text": "The crewneck in Pepper."
+          }
+        }
+      },
+      "block_order": [
+        "boxy",
+        "motion",
+        "club"
+      ]
+    }
+  },
+  "order": [
+    "v3"
+  ]
+}

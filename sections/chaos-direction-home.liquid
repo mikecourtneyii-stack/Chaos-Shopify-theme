@@ -321,7 +321,7 @@
     -%}
     {%- liquid
       assign blink = bs.link
-      if section.settings.launch_safe and blink contains '/collections/'
+      if section.settings.launch_safe and section.settings.plain_links != true and blink contains '/collections/'
         if blink contains '?'
           assign blink = blink | append: '&view=launch'
         else
@@ -1108,6 +1108,7 @@
     {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"},
     {"type":"text","id":"hero_reserved","label":"Reserved hero label (shown when no hero photo)"},
     {"type":"checkbox","id":"launch_safe","label":"Launch-safe: verified product imagery instead of mood images","default":false},
+    {"type":"checkbox","id":"plain_links","label":"Collection links without ?view=launch (use once launch is the default collection template)","default":false},
     {"type":"text","id":"hero_asset","label":"Hero theme asset (internal mood reference only)"},
     {"type":"text","id":"heading","label":"H1","default":"chaos looks good on her"},
     {"type":"text","id":"cta","label":"Hero link","default":"Shop the Signature Set"},
