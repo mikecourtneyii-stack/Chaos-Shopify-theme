@@ -11,10 +11,14 @@ async function scenario(b,name,init,opts,act){
     if(path==='/'||path==='/index.html')return r.fulfill({contentType:'text/html',body:page_html(cart.items)});
     if(path==='/cx.js')return r.fulfill({contentType:'text/javascript',body:cx});
     if(path==='/events.js')return r.fulfill({contentType:'text/javascript',body:ev});
-    if(path==='/cart.js')return r.fulfill({json:cart});
+    if(path==='/cart.js'){ if(opts.refreshFail&&opts._addDone){log.push('GET /cart.js 500');return r.fulfill({status:500,body:'err'});} return r.fulfill({json:cart}); }
     const body=JSON.parse(r.request().postData()||'{}');log.push(path+' '+JSON.stringify(body));
     if(path==='/cart/add.js'){ if(opts.slowAdd) await new Promise(r=>setTimeout(r,500)); if(opts.partialSplit){const it=body.items[0];cart.items.push({variant_id:it.id,quantity:2,properties:it.properties,key:it.id+':splitNew'});return r.fulfill({json:{items:body.items}});}
       if(opts.addFail422Partial){const it=body.items[0];const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);if(ex)ex.quantity+=1;else cart.items.push({variant_id:it.id,quantity:1,properties:it.properties,key:k});return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart.'}});}
+      if(opts.addFailConcurrentSame||opts.addNetErr){const it=body.items[0];const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);if(ex)ex.quantity+=it.quantity;else cart.items.push({variant_id:it.id,quantity:it.quantity,properties:it.properties,key:k}); if(opts.addNetErr) return r.abort('failed'); return r.fulfill({status:422,json:{status:422,description:'Cart error'}});}
+      if(opts.excess){const it=body.items[0];const k=key(it.id,it.properties);cart.items.push({variant_id:it.id,quantity:it.quantity+1,properties:it.properties,key:k});return r.fulfill({json:{items:body.items}});}
+      if(opts.origChanged){const o=cart.items.find(i=>i.variant_id===1);o.quantity+=1;}
+      if(opts.refreshFail){opts._addDone=true;return r.fulfill({status:422,json:{status:422,description:'Sold out'}});}
       if(opts.addFail)return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart'}});
       if(opts.concurrent){cart.items.push({variant_id:2,quantity:1,properties:{gift:'other'},key:'2:otherTab'});}
       for(const it of body.items){const n=opts.partial?1:it.quantity;const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);
@@ -56,4 +60,11 @@ await scenario(b,'14. Stale key: line A (S gift=yes) removed in another tab, sib
 await scenario(b,'15. Another tab adds M (gift=other) during a partial add of ours',[{variant_id:1,quantity:2}],{partial:true,concurrent:true},pick(0,2));
 await scenario(b,'16. Another tab adds M (gift=other) during a full add of ours',[{variant_id:1,quantity:2}],{concurrent:true},pick(0,2));
 await scenario(b,'17. Checkout stays locked through reconciliation (add done, remove still running)',[{variant_id:1,quantity:1}],{slowUpdate:true},async p=>{await p.selectOption('[data-cx-swap]','2');await p.waitForTimeout(300);console.log('   checkout disabled during reconcile:',await p.$eval('#checkout-test',b=>b.disabled));});
+// ChatGPT #7 comment 7985029507 guards
+await scenario(b,'18. 422 while an identical addition from another tab lands (same delta) - must not delete original',[{variant_id:1,quantity:2}],{addFailConcurrentSame:true},pick(0,2));
+await scenario(b,'19. Network error after the add landed (same delta) - must not delete original',[{variant_id:1,quantity:2}],{addNetErr:true},pick(0,2));
+await scenario(b,'20. Zero-added 422',[{variant_id:1,quantity:2}],{addFail:true},pick(0,2));
+await scenario(b,'21. Excess target delta (another tab added 1 more)',[{variant_id:1,quantity:2}],{excess:true},pick(0,2));
+await scenario(b,'22. Original quantity changed during the add',[{variant_id:1,quantity:2}],{origChanged:true},pick(0,2));
+await scenario(b,'23. Refresh fails after an error (cart.js 500)',[{variant_id:1,quantity:1}],{refreshFail:true},pick(0,2));
 await b.close();})();

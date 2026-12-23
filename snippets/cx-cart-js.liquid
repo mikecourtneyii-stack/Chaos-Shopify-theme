@@ -14,8 +14,15 @@
       deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections: res.sections, didError: false } });
       return cart;
     } catch (e) {
-      const cart = await fetch(root + '/cart.js').then((r) => r.json());
-      deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', didError: true } });
+      // Always settle the event and redraw the bag, even if this refresh fails too.
+      let cart = null, sections;
+      try {
+        cart = await fetch(root + '/cart.js').then((r) => { if (!r.ok) throw new Error('cart'); return r.json(); });
+        const s = ids();
+        if (s.length) sections = await fetch(root + '/?sections=' + encodeURIComponent(s.join(',')), { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : undefined), () => undefined);
+      } catch (_) { cart = null; }
+      if (cart) deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections, didError: true } });
+      else { e.cxRefreshFailed = true; deferred.reject?.(e); }
       throw e;
     }
   }
@@ -54,6 +61,7 @@
   };
   const getCart = () => fetch(root + '/cart.js', { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Could not read the bag'); return r.json(); });
   let swapping = false;
+  const UNCONFIRMED = 'Size change unconfirmed. Check both sizes and quantities before checkout.';
 
   async function swapSize(sel) {
     const key = sel.dataset.key, oldId = Number(sel.dataset.variant), newId = Number(sel.value);
@@ -94,22 +102,11 @@
         try { await j('/cart/add.js', { items: [add] }); } catch (err) { addErr = err; }
         const mid = await getCart();
         const added = tgtQty(mid) - had;
-        if (added < qty) {
-          // Put the new size back to what it was and keep the original line.
-          if (added > 0) {
-            // Take the added units back off across every matching target line (an automatic
-            // discount can split it), newest lines first, then check the total is back to before.
-            const oldKeys = new Set(before.items.map((i) => i.key));
-            const lines = mid.items.filter(tgt).sort((x, y) => oldKeys.has(x.key) - oldKeys.has(y.key));
-            const tgtBefore = had;
-            const updates = {};
-            let left = added;
-            for (const m of lines) { if (left <= 0) break; const take = Math.min(m.quantity, left); updates[m.key] = m.quantity - take; left -= take; }
-            const undone = await j('/cart/update.js', { updates }).then(getCart).then((c) => tgtQty(c) === tgtBefore, () => false);
-            if (!undone) throw Object.assign(new Error('Only part of the new size could be added. Please check your bag before checkout.'), { cx: true });
-          }
-          const why = addErr ? (addErr.message || 'That size could not be added') : 'Only ' + Math.max(0, added) + ' left in that size';
-          throw Object.assign(new Error(why.replace(/\.$/, '') + '. Your original size is still in your bag.'), { cx: true });
+        // Any error or any mismatch: write nothing more. A partial add may remain, and a matching
+        // count alone can't prove the units are ours, so never remove either size here.
+        if (addErr || added !== qty) {
+          if (added === 0 && addErr) throw Object.assign(new Error((addErr.message || 'That size could not be added').replace(/\.$/, '') + '. Your original size is still in your bag.'), { cx: true });
+          throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         }
         // Line keys can change, and an automatic discount can split the original into several
         // lines, when the set discount moves. Take the full original quantity off every matching
@@ -120,6 +117,8 @@
         const matches = mid.items.filter((i) => i.key === line.key || same(i)).sort((x, y) => (y.key === line.key) - (x.key === line.key));
         const oldBefore = before.items.filter(same).reduce((n, i) => n + i.quantity, 0);
         const removeFail = () => Object.assign(new Error('The new size was added, but the old one could not be removed. Please remove it from your bag.'), { cx: true });
+        const oldMid = mid.items.filter(same).reduce((n, i) => n + i.quantity, 0);
+        if (oldMid !== oldBefore) throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         if (!matches.length) throw removeFail();
         const updates = {};
         let left = qty;
@@ -129,13 +128,15 @@
         catch (err) { throw removeFail(); }
         const after = await getCart();
         if (after.items.filter(same).reduce((n, i) => n + i.quantity, 0) > Math.max(0, oldBefore - qty)) throw removeFail();
+        if (tgtQty(after) !== had + qty) throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         return res;
       }, 'update');
       if (stale) { reset(); status('Your bag changed in another tab, so nothing was changed. Please pick the size again.'); }
     } catch (err) {
       console.warn('[cx-cart] size change failed', err);
       reset();
-      status(err.cx ? err.message : 'Something went wrong changing the size. Your bag has been refreshed.');
+      if (err.cxRefreshFailed) status('We could not refresh your bag. Please reload the page and check your sizes before checkout.');
+      else status(err.cx ? err.message : 'Something went wrong changing the size. Your bag has been refreshed.');
     } finally {
       swapping = false; lock(false);
     }
