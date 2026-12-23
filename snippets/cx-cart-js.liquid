@@ -5,26 +5,42 @@
   const ids = () => [...document.querySelectorAll('cart-items-component')].map((c) => c.dataset.sectionId).filter(Boolean);
   const j = (url, body) => fetch(root + url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) }).then(async (r) => { const d = await r.json(); if (!r.ok || d.status) throw new Error(d.description || d.message || 'Cart error'); return d; });
 
+  // Fresh section HTML for every requested id, or null if any is missing (counts as a failed refresh).
+  const usable = (sec, s) => (sec && s.every((id) => typeof sec[id] === 'string' && sec[id].trim() !== '') ? sec : null);
+  const freshSections = async (s) => {
+    if (!s.length) return {};
+    const sec = await fetch(root + '/?sections=' + encodeURIComponent(s.join(',')), { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null), () => null);
+    return usable(sec, s);
+  };
+  const readCart = () => fetch(root + '/cart.js', { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Could not read the bag'); return r.json(); });
+
   async function run(source, lines, work, action = 'add') {
     const deferred = CartLinesUpdateEvent.createPromise();
     source.dispatchEvent(new CartLinesUpdateEvent({ action, context: 'product', lines, promise: deferred.promise }));
+    const s = ids();
+    let res;
     try {
-      const res = await work(ids());
-      const cart = await fetch(root + '/cart.js').then((r) => r.json());
-      deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections: res.sections, didError: false } });
-      return cart;
+      res = await work(s);
     } catch (e) {
-      // Always settle the event and redraw the bag, even if this refresh fails too.
-      let cart = null, sections;
-      try {
-        cart = await fetch(root + '/cart.js').then((r) => { if (!r.ok) throw new Error('cart'); return r.json(); });
-        const s = ids();
-        if (s.length) sections = await fetch(root + '/?sections=' + encodeURIComponent(s.join(',')), { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : undefined), () => undefined);
-      } catch (_) { cart = null; }
-      if (cart) deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections, didError: true } });
-      else { e.cxRefreshFailed = true; deferred.reject?.(e); }
+      // Always settle the event and redraw the bag. If the bag or its markup can't be re-read,
+      // flag it so the shopper gets a persistent reload prompt and checkout stays locked.
+      let cart = null, sections = null;
+      try { cart = await readCart(); sections = await freshSections(s); } catch (_) { cart = null; }
+      if (cart) deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections: sections || undefined, didError: true } });
+      else deferred.reject?.(e);
+      if (!cart || !sections) e.cxRefreshFailed = true;
       throw e;
     }
+    // The write went through. Its response must carry usable markup for every section, else re-read it.
+    let cart = null, sections = usable(res && res.sections, s);
+    try { cart = await readCart(); if (!sections) sections = await freshSections(s); } catch (_) { cart = null; }
+    if (cart) deferred.resolve({ cart: CartLinesUpdateEvent.createCartFromAjaxResponse(cart), detail: { items: cart.items, source: 'cx-cart', sections: sections || undefined, didError: !sections } });
+    if (!cart || !sections) {
+      const err = Object.assign(new Error('refresh failed'), { cxRefreshFailed: true, cxWriteDone: true });
+      if (!cart) deferred.reject?.(err);
+      if (action === 'update') throw err;
+    }
+    return cart;
   }
 
   const openDrawer = () => { const d = document.getElementById('cart-drawer'); if (d && !d.isOpen) d.open?.(); };
@@ -44,7 +60,7 @@
   // dialog (a direct child, outside cart-drawer-inner) so showModal()'s top layer doesn't hide it;
   // otherwise on <body> (cart page).
   let statusTimer;
-  const status = (msg) => {
+  const status = (msg, persist = false) => {
     let el = document.getElementById('cx-cart-status');
     if (!el) {
       el = document.createElement('p');
@@ -57,7 +73,14 @@
     el.textContent = msg || '';
     el.hidden = !msg;
     clearTimeout(statusTimer);
-    if (msg) statusTimer = setTimeout(() => { el.hidden = true; }, 12000);
+    el.querySelector('button')?.remove();
+    if (msg && persist) {
+      // Persistent: stays until the bag is reloaded; offers a retry.
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'cx-cart-status__retry'; btn.textContent = 'Reload bag';
+      btn.addEventListener('click', () => location.reload());
+      el.append(' ', btn);
+    } else if (msg) statusTimer = setTimeout(() => { el.hidden = true; }, 12000);
   };
   const getCart = () => fetch(root + '/cart.js', { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Could not read the bag'); return r.json(); });
   let swapping = false;
@@ -74,7 +97,7 @@
     if (!key || !newId || newId === oldId) return reset();
     if (swapping) { reset(); return status('One size change at a time. Please try again.'); }
     swapping = true; lock(true); status('');
-    let stale = false;
+    let stale = false, keepLocked = false;
     const lines = [{ merchandiseId: String(newId), quantity: Number(sel.dataset.qty) || 1 }];
     try {
       await run(sel, lines, async (sections) => {
@@ -105,7 +128,8 @@
         // Any error or any mismatch: write nothing more. A partial add may remain, and a matching
         // count alone can't prove the units are ours, so never remove either size here.
         if (addErr || added !== qty) {
-          if (added === 0 && addErr) throw Object.assign(new Error((addErr.message || 'That size could not be added').replace(/\.$/, '') + '. Your original size is still in your bag.'), { cx: true });
+          const origOk = mid.items.some((i) => i.key === line.key && i.variant_id === oldId && i.quantity === qty);
+          if (added === 0 && addErr && origOk) throw Object.assign(new Error((addErr.message || 'That size could not be added').replace(/\.$/, '') + '. Your original size is still in your bag.'), { cx: true });
           throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         }
         // Line keys can change, and an automatic discount can split the original into several
@@ -127,18 +151,20 @@
         try { res = await j('/cart/update.js', { updates, sections: sections.join(',') }); }
         catch (err) { throw removeFail(); }
         const after = await getCart();
-        if (after.items.filter(same).reduce((n, i) => n + i.quantity, 0) > Math.max(0, oldBefore - qty)) throw removeFail();
+        const oldAfter = after.items.filter(same).reduce((n, i) => n + i.quantity, 0);
+        if (oldAfter > oldBefore - qty) throw removeFail();
+        if (oldAfter !== oldBefore - qty) throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         if (tgtQty(after) !== had + qty) throw Object.assign(new Error(UNCONFIRMED), { cx: true });
         return res;
       }, 'update');
       if (stale) { reset(); status('Your bag changed in another tab, so nothing was changed. Please pick the size again.'); }
     } catch (err) {
       console.warn('[cx-cart] size change failed', err);
-      reset();
-      if (err.cxRefreshFailed) status('We could not refresh your bag. Please reload the page and check your sizes before checkout.');
+      if (!err.cxWriteDone) reset();
+      if (err.cxRefreshFailed) { keepLocked = true; status('We could not refresh your bag. Reload it and check your sizes before checkout.', true); }
       else status(err.cx ? err.message : 'Something went wrong changing the size. Your bag has been refreshed.');
     } finally {
-      swapping = false; lock(false);
+      swapping = false; if (!keepLocked) lock(false);
     }
   }
   document.addEventListener('change', (e) => {

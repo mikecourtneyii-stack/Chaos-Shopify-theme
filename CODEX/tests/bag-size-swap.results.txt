@@ -3,13 +3,15 @@
 cart: v2 x2 props={"gift":"yes"}
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/update.js {"updates":{"1:14":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/update.js {"updates":{"1:14":0},"sections":"cart-drawer"} | GET /?sections
+PASS 1
 
 ## 2. Add fails (sold out / 422)
 cart: v1 x2
 message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 2
 
 ## 3. Remove fails after add
 cart: v1 x1, v2 x1
@@ -27,13 +29,13 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?se
 cart: v2 x3
 message: (none) 
 selects: 2, 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
 
 ## 6. Two edits at once
 cart: v3 x1, v2 x1
 message: One size change at a time. Please try again. [role=alert]
 selects: 2, 3 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
 
 ## 7. Line changed in another tab
 cart: 
@@ -45,14 +47,15 @@ calls: GET /?sections
 cart: v9 x1, v2 x1
 message: (none) 
 selects: 2, 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:g1":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:g1":0},"sections":"cart-drawer"} | GET /?sections
+PASS 8
    checkout disabled mid-swap: true
 
 ## 10. Checkout is locked during the swap
 cart: v2 x1
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
 
 ## 11. 422 after adding part (Shopify stock limit)
 cart: v1 x2, v2 x1
@@ -64,7 +67,8 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?se
 cart: v2 x2
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:splitA":0,"1:splitB":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:splitA":0,"1:splitB":0},"sections":"cart-drawer"} | GET /?sections
+PASS 12
 
 ## 13. Partial add lands as a separate split line next to an existing M
 cart: v1 x3, v2 x1, v2 x2
@@ -94,47 +98,91 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?se
 cart: v2 x1 props={"gift":"other"}, v2 x2
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
    checkout disabled during reconcile: true
 
 ## 17. Checkout stays locked through reconciliation (add done, remove still running)
 cart: v2 x1
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
 
 ## 18. 422 while an identical addition from another tab lands (same delta) - must not delete original
 cart: v1 x2, v2 x2
 message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 18
 
 ## 19. Network error after the add landed (same delta) - must not delete original
 cart: v1 x2, v2 x2
 message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 19
 
 ## 20. Zero-added 422
 cart: v1 x2
 message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 20
 
 ## 21. Excess target delta (another tab added 1 more)
 cart: v1 x2, v2 x3
 message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 21
 
 ## 22. Original quantity changed during the add
 cart: v1 x3, v2 x2
 message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 22
 
 ## 23. Refresh fails after an error (cart.js 500)
 cart: v1 x1
-message: We could not refresh your bag. Please reload the page and check your sizes before checkout. [role=alert]
-selects: 1 | checkout disabled after: false
+message: We could not refresh your bag. Reload it and check your sizes before checkout. Reload bag [role=alert]
+selects: 1(disabled) | checkout disabled after: true
 calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | GET /cart.js 500 | GET /cart.js 500
+PASS 23
+
+## 24. Partial add, then the sections refresh fails (500)
+cart: v1 x2, v2 x1
+message: We could not refresh your bag. Reload it and check your sizes before checkout. Reload bag [role=alert]
+selects: 1(disabled) | checkout disabled after: true
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections 500
+PASS 24
+
+## 25. Swap succeeds but no usable section markup comes back
+cart: v2 x1
+message: We could not refresh your bag. Reload it and check your sizes before checkout. Reload bag [role=alert]
+selects: 2(disabled) | checkout disabled after: true
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections 500
+PASS 25
+
+## 26. Same-property sibling removed concurrently during the removal
+cart: v2 x1
+message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
+selects: 1 | checkout disabled after: false
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections
+PASS 26
+
+## 27. Retry after refresh failure (Reload bag)
+cart: v2 x1
+message: We could not refresh your bag. Reload it and check your sizes before checkout. Reload bag [role=alert]
+selects: 2(disabled) | checkout disabled after: true
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"} | GET /?sections 500
+   after Reload bag: message=(none)
+PASS 27
+
+## 28. Zero-added 422 while the original quantity changed
+cart: v1 x3
+message: Size change unconfirmed. Check both sizes and quantities before checkout. [role=alert]
+selects: 1 | checkout disabled after: false
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | GET /?sections
+PASS 28
+
+RESULT: ALL ASSERTIONS PASSED
