@@ -176,6 +176,7 @@
   #cxc-{{ section.id }} .cxc-block__head h2{font-size:clamp(22px,5.4vw,30px);font-weight:500;letter-spacing:-.01em}
   #cxc-{{ section.id }} .cxc-block__note{font-size:13px;opacity:.7;margin:0}
   #cxc-{{ section.id }} .cxc-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+  #cxc-{{ section.id }} .cxc-grid > :only-child{grid-column:1 / -1;width:min(100%,420px);justify-self:center}
   #cxc-{{ section.id }} .cxc-grid--pair{gap:12px}
   @media(min-width:990px){
     #cxc-{{ section.id }}{padding-bottom:120px}
@@ -207,6 +208,7 @@
     #cxc-{{ section.id }}.cxc--fp .cxc-hero__media{aspect-ratio:auto;height:100%}
     #cxc-{{ section.id }}.cxc--fp .cxc-hero__copy{padding:16vh 6vw 8vh;border:0;display:flex;flex-direction:column;justify-content:flex-end}
     #cxc-{{ section.id }}.cxc--fp .cxc-grid{--cols:2;max-width:1000px;margin:0 auto}
+    #cxc-{{ section.id }}.cxc--fp .cxc-grid:has(> :only-child){--cols:1;max-width:480px}
   }
   /* IN MOTION: warm tone band, sticky campaign image beside the edit */
   #cxc-{{ section.id }}.cxc--mo{background:#F1ECE6}
@@ -287,7 +289,11 @@
   #cxc-{{ section.id }} .cxd-qa__open.is-open::after{transform:rotate(45deg)}
   #cxc-{{ section.id }} .cxd-qa__open:hover{border-color:currentColor}
   #cxc-{{ section.id }} .cxd-qa__panel{padding-top:8px}
-  #cxc-{{ section.id }} .cxd-qa__row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  #cxc-{{ section.id }} .cxd-qa__row{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:6px;margin-bottom:6px}
+  #cxc-{{ section.id }} .cxd-qa__row .cxd-sz{min-height:38px;min-width:0;padding:0 2px}
+  #cxc-{{ section.id }} .cxd-sw__dots{gap:14px}
+  #cxc-{{ section.id }} .cxd-dot{position:relative}
+  #cxc-{{ section.id }} .cxd-dot::after{content:"";position:absolute;inset:-7px}
   #cxc-{{ section.id }} .cxd-sz{font:inherit;font-size:12px;min-height:34px;min-width:42px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:2px;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
   #cxc-{{ section.id }} .cxd-sz:hover:not(:disabled){border-color:currentColor}
   #cxc-{{ section.id }} .cxd-sz:disabled{opacity:.35;text-decoration:line-through;cursor:default}
@@ -530,13 +536,15 @@
     card.querySelectorAll('.cxd-dot').forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (k === i && focus) b.focus(); });
     card.querySelector('[data-cxd-sw-name]').textContent = x.l;
     const media = card.querySelector('[data-cxd-media]');
+    card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
+    clearTimeout(card._t);
     const swap = () => {
+      if (card._i !== i) return;
       setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb); var cm=card.querySelector('[data-cxd-media]'); if(cm) cm.classList.toggle('is-photo', x.p===1);
       media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
-      card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
       media.classList.remove('is-swapping');
     };
-    if (reduce) swap(); else { media.classList.add('is-swapping'); setTimeout(swap, 180); }
+    if (reduce) swap(); else { media.classList.add('is-swapping'); card._t = setTimeout(swap, 180); }
     const qa = card.querySelector('[data-cxd-qa]'); if (!qa.querySelector('.cxd-qa__panel').hidden) draw(card);
   }
   function side(card, s) {

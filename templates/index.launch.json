@@ -108,7 +108,7 @@
           "type": "row",
           "settings": {
             "heading": "Training Essentials",
-            "cta": "Shop In Motion",
+            "cta": "",
             "link": "shopify://collections/chaos-in-motion",
             "tone": false,
             "products": [
