@@ -26,6 +26,14 @@
         {%- assign u = parts[0] | strip -%}
         {%- assign k = parts[1] | default: 1 -%}
         {%- assign lab = parts[2] | default: '' -%}
+        {%- comment -%} Store Files replaced in place keep their name: use file_url so the URL carries the current version (CDN cache). {%- endcomment -%}
+        {%- if u contains '/files/' and u contains 'cdn.shopify.com' -%}
+          {%- unless u contains '/assets/' or u contains 'v=' -%}
+            {%- assign fparts = u | split: '?' | first | split: '/files/' -%}
+            {%- assign fname = fparts | last -%}
+            {%- assign u = fname | file_url | prepend: 'https:' -%}
+          {%- endunless -%}
+        {%- endif -%}
         {%- if u contains '?' -%}{%- assign sep = '&' -%}{%- else -%}{%- assign sep = '?' -%}{%- endif -%}
         <figure class="cx-still__item" style="--k:{{ k }};--i:{{ forloop.index0 }}">
           <img src="{{ u }}{{ sep }}width=900" srcset="{{ u }}{{ sep }}width=500 500w, {{ u }}{{ sep }}width=900 900w, {{ u }}{{ sep }}width=1300 1300w" sizes="(min-width: 990px) 30vw, 50vw" alt="{{ lab | escape }}" loading="lazy">
