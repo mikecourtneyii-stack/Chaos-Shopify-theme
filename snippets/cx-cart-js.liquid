@@ -31,19 +31,69 @@
     },
   };
 
-  // Size change on a bag line: remove the old line, add the new size in the same quantity.
-  document.addEventListener('change', async (e) => {
-    const sel = e.target.closest?.('[data-cx-swap]');
-    if (!sel) return;
-    const line = Number(sel.dataset.line), qty = Number(sel.dataset.qty) || 1, id = sel.value;
-    sel.disabled = true;
-    sel.closest('tr')?.classList.add('cx-busy');
+  // Size change on a bag line (issue #7 P1): add the new size first, check it landed, then remove
+  // the old line by its key. If anything fails the shopper keeps an item and sees why.
+  const status = (msg, near) => {
+    const items = near?.closest('cart-items-component') || document.querySelector('cart-items-component');
+    let el = document.getElementById('cx-cart-status');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'cx-cart-status';
+      el.className = 'cx-cart-status';
+      el.setAttribute('role', 'alert');
+    }
+    if (items && el.nextElementSibling !== items) items.before(el); // outside the re-rendered section
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  };
+  const getCart = () => fetch(root + '/cart.js', { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Could not read the bag'); return r.json(); });
+  const qtyOf = (cart, id) => cart.items.filter((i) => i.variant_id === id).reduce((n, i) => n + i.quantity, 0);
+  let swapping = false;
+
+  async function swapSize(sel) {
+    const key = sel.dataset.key, oldId = Number(sel.dataset.variant), newId = Number(sel.value);
+    const lock = (on) => document.querySelectorAll('[data-cx-swap]').forEach((s) => { s.disabled = on; s.closest('tr')?.classList.toggle('cx-busy', on); });
+    const reset = () => { sel.value = String(oldId); };
+    if (!key || !newId || newId === oldId) return reset();
+    if (swapping) { reset(); return status('One size change at a time. Please try again.', sel); }
+    swapping = true; lock(true); status('', sel);
+    const lines = [{ merchandiseId: String(newId), quantity: Number(sel.dataset.qty) || 1 }];
     try {
-      await run(sel, [{ merchandiseId: id, quantity: qty }], async (s) => {
-        await j('/cart/change.js', { line, quantity: 0 });
-        return j('/cart/add.js', { items: [{ id: Number(id), quantity: qty }], sections: s.join(',') });
+      await run(sel, lines, async (sections) => {
+        const before = await getCart();
+        const line = before.items.find((i) => i.key === key) || before.items.find((i) => i.variant_id === oldId);
+        if (!line) throw Object.assign(new Error('This item changed in another tab. Your bag has been refreshed.'), { cx: true });
+        const qty = line.quantity, had = qtyOf(before, newId);
+        const add = { id: newId, quantity: qty, properties: line.properties || {} };
+        if (line.selling_plan_allocation?.selling_plan?.id) add.selling_plan = line.selling_plan_allocation.selling_plan.id;
+        try { await j('/cart/add.js', { items: [add] }); }
+        catch (err) { throw Object.assign(new Error((err.message || 'That size could not be added') + '. Your original size is still in your bag.'), { cx: true }); }
+        const mid = await getCart();
+        const added = qtyOf(mid, newId) - had;
+        if (added < qty) {
+          // Partial add (low stock): put the new size back to what it was and keep the original line.
+          const extra = mid.items.find((i) => i.variant_id === newId && i.key !== key);
+          if (extra && added > 0) await j('/cart/change.js', { id: extra.key, quantity: Math.max(0, extra.quantity - added) }).catch(() => {});
+          throw Object.assign(new Error('Only ' + Math.max(0, added) + ' left in that size. Your original size is still in your bag.'), { cx: true });
+        }
+        // Line keys can change when the set discount moves between lines, so find the original line again.
+        const props = JSON.stringify(line.properties || {});
+        const orig = mid.items.find((i) => i.variant_id === oldId && JSON.stringify(i.properties || {}) === props);
+        if (!orig) throw Object.assign(new Error('The new size was added. Please check your bag for the old size.'), { cx: true });
+        try { return await j('/cart/change.js', { id: orig.key, quantity: Math.max(0, orig.quantity - qty), sections: sections.join(',') }); }
+        catch (err) { throw Object.assign(new Error('The new size was added, but the old one could not be removed. Please remove it from your bag.'), { cx: true }); }
       }, 'update');
-    } catch (err) { console.warn('[cx-cart] size change failed', err); sel.disabled = false; sel.closest('tr')?.classList.remove('cx-busy'); }
+    } catch (err) {
+      console.warn('[cx-cart] size change failed', err);
+      reset();
+      status(err.cx ? err.message : 'Something went wrong changing the size. Your bag has been refreshed.', sel);
+    } finally {
+      swapping = false; lock(false);
+    }
+  }
+  document.addEventListener('change', (e) => {
+    const sel = e.target.closest?.('[data-cx-swap]');
+    if (sel) swapSize(sel);
   });
 
   // Recommendation: pick a size, then add.

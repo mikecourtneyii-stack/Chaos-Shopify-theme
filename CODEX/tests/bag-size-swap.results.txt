@@ -1,0 +1,48 @@
+
+## 1. Happy path: S x2 (with a property) -> M
+cart: v2 x2 props={"gift":"yes"}
+message: (none) 
+selects: 2
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/change.js {"id":"1:14","quantity":0,"sections":"cart-drawer"}
+
+## 2. Add fails (sold out / 422)
+cart: v1 x2
+message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
+selects: 1
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]}
+
+## 3. Remove fails after add
+cart: v1 x1, v2 x1
+message: The new size was added, but the old one could not be removed. Please remove it from your bag. [role=alert]
+selects: 1
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+
+## 4. Low stock: only 1 of 2 added
+cart: v1 x2
+message: Only 1 left in that size. Your original size is still in your bag. [role=alert]
+selects: 1
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"2:0","quantity":0}
+
+## 5. New size already in bag (M x1)
+cart: v2 x3
+message: (none) 
+selects: 2, 1
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+
+## 6. Two edits at once
+cart: v3 x1, v2 x1
+message: One size change at a time. Please try again. [role=alert]
+selects: 2, 3
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+
+## 7. Line changed in another tab
+cart: 
+message: This item changed in another tab. Your bag has been refreshed. [role=alert]
+selects: 1
+calls: 
+
+## 8. Keys change after add (set discount moves)
+cart: v9 x1, v2 x1
+message: (none) 
+selects: 2, 1
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:g1","quantity":0,"sections":"cart-drawer"}
