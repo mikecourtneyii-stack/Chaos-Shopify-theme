@@ -109,6 +109,83 @@
             assign chaos_card_back = chaos_m
           endif
         endfor
+        # CHAOS (issue #7 P0): the marked flats show one color. When the card's selected variant
+        # (color filter, search match or ?variant link) is another color, use that color's own
+        # verified flats from cx-media-map, and never show another color's photo.
+        assign chaos_ctx_color = ''
+        assign chaos_ctx_unverified = false
+        assign chaos_color_idx = -1
+        for chaos_opt in product.options_with_values
+          assign chaos_opt_name = chaos_opt.name | downcase
+          if chaos_opt_name == 'color' or chaos_opt_name == 'colour'
+            assign chaos_color_idx = forloop.index0
+          endif
+        endfor
+        # Only when a variant was actually matched (search hit, filter or ?variant link); plain
+        # collection listings keep the curated card color.
+        if chaos_color_idx >= 0 and chaos_card_front and product.selected_variant
+          assign chaos_ctx_color = product.selected_variant.options[chaos_color_idx] | downcase
+          capture chaos_map
+            render 'cx-media-map', handle: product.handle
+          endcapture
+          assign chaos_map = chaos_map | strip
+          if chaos_map != blank
+            assign chaos_front_key = chaos_card_front.id | append: ':'
+            assign chaos_front_color = ''
+            assign chaos_c_f = null
+            assign chaos_c_f2 = null
+            assign chaos_c_b = null
+            assign chaos_c_b2 = null
+            assign chaos_c_any = null
+            assign chaos_entries = chaos_map | split: '|'
+            for chaos_e in chaos_entries
+              assign chaos_parts = chaos_e | split: ':'
+              assign chaos_e_color = chaos_parts[1] | downcase
+              assign chaos_e_view = chaos_parts[2]
+              if chaos_e contains chaos_front_key
+                assign chaos_front_color = chaos_e_color
+              endif
+              if chaos_e_color == chaos_ctx_color and chaos_e_view != 'X'
+                assign chaos_e_id = chaos_parts[0] | plus: 0
+                assign chaos_e_media = product.media | where: 'id', chaos_e_id | first
+                if chaos_e_media
+                  case chaos_e_view
+                    when 'F2'
+                      if chaos_c_f2 == null
+                        assign chaos_c_f2 = chaos_e_media
+                      endif
+                    when 'F'
+                      if chaos_c_f == null
+                        assign chaos_c_f = chaos_e_media
+                      endif
+                    when 'B2'
+                      if chaos_c_b2 == null
+                        assign chaos_c_b2 = chaos_e_media
+                      endif
+                    when 'B'
+                      if chaos_c_b == null
+                        assign chaos_c_b = chaos_e_media
+                      endif
+                    when 'V'
+                    else
+                      if chaos_c_any == null
+                        assign chaos_c_any = chaos_e_media
+                      endif
+                  endcase
+                endif
+              endif
+            endfor
+            if chaos_front_color != '' and chaos_front_color != chaos_ctx_color
+              assign chaos_card_front = chaos_c_f2 | default: chaos_c_f | default: chaos_c_any
+              assign chaos_card_back = chaos_c_b2 | default: chaos_c_b
+              if chaos_card_front == null
+                assign chaos_card_back = null
+                assign chaos_ctx_unverified = true
+              endif
+            endif
+          endif
+        endif
+
         if chaos_card_front
           assign featured_media = chaos_card_front
         endif
@@ -153,7 +230,10 @@
 
           assign other_media = product.media | reject: 'src', product.featured_media
           assign media_list_to_show = product.featured_media | concat: other_media
-          if chaos_card_front
+          if chaos_ctx_unverified
+            # No verified photo for this color: show only Shopify's own variant image, no hover slide.
+            assign media_list_to_show = product.media | where: 'id', product.featured_media.id
+          elsif chaos_card_front
             assign media_list_to_show = product.media | where: 'id', chaos_card_front.id
             if chaos_card_back
               assign chaos_back_list = product.media | where: 'id', chaos_card_back.id

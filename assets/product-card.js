@@ -421,6 +421,10 @@ export class ProductCard extends ProductCardLink {
     if (slideshow && selectedImageId) {
       const { slides = [] } = slideshow.refs;
 
+      // CHAOS: if the selected color has no slide on this card, leave the card as is
+      // rather than hiding every slide or jumping to another color.
+      if (!slides.some((slide) => slide.getAttribute('slide-id') === selectedImageId)) return;
+
       for (const slide of slides) {
         if (slide.getAttribute('variant-image') == null) continue;
 
