@@ -19,6 +19,11 @@
 >
 
 {%- liquid
+  # CHAOS: homepage search title + description (Mike approved Dec 23); Online Store preferences still hold the old ones
+  if request.page_type == 'index'
+    assign page_title = "Women's Athleisure, Matching Sets & Graphic Tees | CHAOS"
+    assign page_description = 'Matching hoodie and jogger sets, cropped zips and leggings, pickleball crewnecks and graphic tees for women. Mix your sizes.'
+  endif
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
