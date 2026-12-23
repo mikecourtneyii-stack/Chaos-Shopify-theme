@@ -111,6 +111,15 @@
           if image_hover and resource.media.size > 1
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase
+              if chaos_m_alt contains 'card-back'
+                assign chaos_secondary = m
+                break
+              endif
+            endfor
+          endif
+          if image_hover and resource.media.size > 1 and chaos_secondary == nil
+            for m in resource.media offset: 1
+              assign chaos_m_alt = m.alt | downcase
               unless chaos_m_alt contains 'retired'
                 assign chaos_secondary = m
                 break

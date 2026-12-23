@@ -66,20 +66,16 @@
         {% capture children %}
           {% for product in collection.products %}
             {%- liquid
-              # CHAOS lookbook: pair each item's model photo with its flat card, alternating sides
+              # CHAOS lookbook: pair each item's approved campaign photo (snippets/cx-look-tile) with its flat card, alternating sides
               assign chaos_look_first = forloop.index0 | modulo: 2
               assign chaos_look = null
-              unless product.gift_card?
-                for chaos_lm in product.media
-                  assign chaos_lm_alt = chaos_lm.alt | downcase
-                  if chaos_lm.media_type == 'image' and chaos_lm.preview_image.aspect_ratio < 0.95 and chaos_lm.preview_image.aspect_ratio > 0.6
-                    unless chaos_lm_alt contains 'card-' or chaos_lm_alt contains 'retired' or chaos_lm_alt contains 'laid flat' or chaos_lm_alt contains 'back and front'
-                      assign chaos_look = chaos_lm
-                      break
-                    endunless
-                  endif
-                endfor
-              endunless
+              capture chaos_look_id
+                render 'cx-look-tile', handle: product.handle
+              endcapture
+              assign chaos_look_id = chaos_look_id | strip | plus: 0
+              if chaos_look_id > 0
+                assign chaos_look = product.media | where: 'id', chaos_look_id | first
+              endif
             -%}
             {%- capture chaos_look_tile -%}
               {%- if chaos_look -%}

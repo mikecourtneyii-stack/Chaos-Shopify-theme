@@ -11,7 +11,7 @@
   endif
 -%}
 {%- if other -%}
-  <a class="cx-setnote" href="{{ routes.root_url }}#signature-set" {{ block.shopify_attributes }}>
+  <a class="cx-setnote" href="{{ routes.collections_url }}/signature-chaos?view=set" {{ block.shopify_attributes }}>
     {%- if img -%}{{ img | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{%- endif -%}
     <span class="cx-setnote__t">
       <strong>The Signature Set</strong>

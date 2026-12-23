@@ -386,7 +386,7 @@
     {%- assign n = 0 -%}
     {%- assign hlist = collection.products | map: 'handle' -%}
     {%- if mode == 'fp' or mode == 'club' -%}
-      {%- if mode == 'fp' -%}{%- assign fp_first = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}{%- else -%}{%- assign fp_first = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' -%}{%- endif -%}
+      {%- if mode == 'fp' -%}{%- assign fp_first = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}{%- else -%}{%- assign fp_first = 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts' -%}{%- endif -%}
       {%- if hlist contains fp_first -%}
         {%- assign hs = fp_first -%}
         {%- for hh in hlist -%}{%- if hh != fp_first -%}{%- assign hs = hs | append: ',' | append: hh -%}{%- endif -%}{%- endfor -%}

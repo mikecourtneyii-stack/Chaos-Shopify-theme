@@ -36,6 +36,14 @@
   {%- for h in handles -%}
     {%- liquid
       assign p = all_products[h]
+      assign cx_slogan = false
+      assign cx_sh_list = settings.cx_slogan_first_handles | split: ','
+      for cx_sh in cx_sh_list
+        assign cx_shs = cx_sh | strip
+        if cx_shs != blank and h == cx_shs
+          assign cx_slogan = true
+        endif
+      endfor
       assign cx_c = ''
       assign cx_p = ''
       assign cx_fl = ''
@@ -238,13 +246,18 @@
         assign i = forloop.index0
         assign vf = ff[i]
         assign vb = bb[i] | default: ''
+        if cx_slogan and vb != ''
+          assign vswap = vf
+          assign vf = vb
+          assign vb = vswap
+        endif
         assign vurl = ''
         assign anyav = false
       -%}
       {%- assign ws = col | split: ' ' -%}
       {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"fl":{% if fl[i] == '1' %}1{% else %}0{% endif %},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"fl":{% if fl[i] == '1' %}1{% else %}0{% endif %},"f":{{ vf | file_url | prepend: 'https:' | json }},"b":{% if vb != '' %}{{ vb | file_url | prepend: 'https:' | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -261,10 +274,10 @@
           if init_c == '' or col == want
             assign init_c = col
             assign init_l = lbl
-            assign init_f = cdn | append: vf
+            assign init_f = vf | file_url | prepend: 'https:'
             assign init_b = ''
             if vb != ''
-              assign init_b = cdn | append: vb
+              assign init_b = vb | file_url | prepend: 'https:'
             endif
             assign init_url = vurl | default: p.url
             assign init_k = kk[i] | default: 1
@@ -285,8 +298,8 @@
     </a>
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
-    <button type="button" aria-pressed="true" data-cxd-side="front">{% if init_fl == '1' %}On model{% else %}Front{% endif %}</button>
-    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_fl == '1' %}Flat{% else %}Back{% endif %}</button>
+    <button type="button" aria-pressed="true" data-cxd-side="front">{% if init_fl == '1' %}On model{% elsif cx_slogan %}Back{% else %}Front{% endif %}</button>
+    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_fl == '1' %}Flat{% elsif cx_slogan %}Front{% else %}Back{% endif %}</button>
   </div>
   <div class="cxd-card__body">
     <div class="cxd-card__meta">
