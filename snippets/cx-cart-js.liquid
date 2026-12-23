@@ -33,7 +33,9 @@
 
   // Size change on a bag line (issue #7 P1): add the new size first, check it landed, then remove
   // the old line by its key. If anything fails the shopper keeps an item and sees why.
-  // Failure message: a fixed toast on <body>, outside every re-rendered section, so a cart refresh can't erase it.
+  // Failure message: a fixed toast outside the re-rendered cart markup. Inside the open drawer
+  // dialog (a direct child, outside cart-drawer-inner) so showModal()'s top layer doesn't hide it;
+  // otherwise on <body> (cart page).
   let statusTimer;
   const status = (msg) => {
     let el = document.getElementById('cx-cart-status');
@@ -42,8 +44,9 @@
       el.id = 'cx-cart-status';
       el.className = 'cx-cart-status';
       el.setAttribute('role', 'alert');
-      document.body.append(el);
     }
+    const host = document.querySelector('dialog[open]') || document.body;
+    if (el.parentElement !== host) host.append(el);
     el.textContent = msg || '';
     el.hidden = !msg;
     clearTimeout(statusTimer);
