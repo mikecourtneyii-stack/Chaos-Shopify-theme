@@ -19,7 +19,7 @@
   .cx-vid{position:absolute;inset:0;z-index:1;opacity:0;visibility:hidden;transition:opacity .6s ease}
   .cx-vid.is-on{opacity:1;visibility:visible}
   .cx-vid video{width:100%;height:100%;object-fit:cover;display:block}
-  .cx-vid__btn{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:2px;border:0;background:rgba(23,23,22,.55);color:#F8F6F1;display:grid;place-items:center;cursor:pointer;padding:0}
+  .cx-vid__btn{position:absolute;right:12px;bottom:12px;width:40px;height:40px;border-radius:2px;border:0;background:rgba(23,23,22,.55);color:#F8F6F1;display:grid;place-items:center;cursor:pointer;padding:0}
   .cx-vid__btn[hidden]{display:none}
   .cx-vid__btn svg{width:14px;height:14px;fill:currentColor}
   .cx-vid__btn:focus-visible{outline:2px solid #F8F6F1;outline-offset:2px}
@@ -31,7 +31,8 @@
 (function(){
   if (window.cxVideoInit) return; window.cxVideoInit = true;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var saver = navigator.connection && navigator.connection.saveData;
+  var connection = navigator.connection;
+  var saver = connection && (connection.saveData || ['slow-2g', '2g', '3g'].includes(connection.effectiveType));
   function setup(el){
     if (el.dataset.cxInit) return; el.dataset.cxInit = '1';
     if (reduce || saver || !('IntersectionObserver' in window)) { el.remove(); return; }

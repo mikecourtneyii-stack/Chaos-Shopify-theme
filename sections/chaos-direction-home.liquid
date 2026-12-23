@@ -758,7 +758,7 @@
   #cx3-{{ section.id }} .cxd-sw__name{font-size:12px;opacity:.65}
   #cx3-{{ section.id }} .cxd-sw.is-single .cxd-sw__dots{display:none}
   #cx3-{{ section.id }} .cxd-qa{margin-top:auto;padding-top:10px}
-  #cx3-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:1px solid var(--line);border-radius:2px;padding:0 12px;min-height:36px;width:100%;text-align:left;color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .25s var(--ease)}
+  #cx3-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:1px solid var(--line);border-radius:2px;padding:0 12px;min-height:40px;width:100%;text-align:left;color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .25s var(--ease)}
   #cx3-{{ section.id }} .cxd-qa__open::after{content:"+";font-size:14px;transition:transform .3s var(--ease-out)}
   #cx3-{{ section.id }} .cxd-qa__open.is-open::after{transform:rotate(45deg)}
   #cx3-{{ section.id }} .cxd-qa__open:hover{border-color:currentColor}
@@ -1106,7 +1106,18 @@
   });
   function draw(card) {
     const x = card._d[card._i]; const box = card.querySelector('[data-cxd-sizes]'); box.textContent = '';
-    x.v.forEach(([id, s, av]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = id; if (!av) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); } box.append(b); });
+    const prices = card.querySelector('[data-cxd-prices]');
+    const available = x.v.filter(v => v[2]);
+    const groups = new Map();
+    available.forEach(([id, size, av, price]) => {
+      if (!groups.has(price)) groups.set(price, []);
+      groups.get(price).push(size);
+    });
+    prices.textContent = groups.size > 1
+      ? Array.from(groups, ([price, sizes]) => sizes.join(', ') + ' ' + price).join(' · ')
+      : (available.length && card.querySelector('.cxd-card__price').textContent.trim() !== available[0][3] ? available[0][3] : '');
+    prices.hidden = !prices.textContent;
+    x.v.forEach(([id, s, av, formatted]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = id; if (av) b.setAttribute('aria-label', s + ', ' + formatted); if (!av) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); } box.append(b); });
     card.querySelector('[data-cxd-msg]').textContent = '';
   }
 })();

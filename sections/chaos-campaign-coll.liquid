@@ -28,20 +28,15 @@
       assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/13272654728152708415_2048.jpg~1~Signature Hoodie in Black;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/3317571779994333553_2048.jpg~1~Signature Joggers in Black'
       assign kicker = 'Signature'
       assign heading = 'The Signature Collection'
-      assign text = 'Size the hoodie and joggers separately. The set savings apply automatically in the bag.'
+      assign text = 'Choose your hoodie and jogger sizes separately.'
       assign lead_h = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie,chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
       assign lead_c = 'Black,Black'
       assign lead_title = 'The Signature Set'
-      capture cx_now
-        render 'cx-set-total', part: 'now'
-      endcapture
-      capture cx_base
-        render 'cx-set-total', part: 'base'
-      endcapture
       if settings.cx_set_saving > 0
-        assign lead_note = cx_now | append: ' together, ' | append: cx_base | append: ' apart. Pick each size on its own.'
-      else
-        assign lead_note = 'Pick each size on its own.'
+        capture cx_saving
+          render 'cx-set-total', part: 'save'
+        endcapture
+        assign lead_note = 'Save ' | append: cx_saving | append: ' when you buy both.'
       endif
       assign skip = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
       assign colors = 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee:Pepper|chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt:Black|chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt:Sage'
@@ -284,7 +279,7 @@
   #cxc-{{ section.id }} .cxd-sw__name{font-size:12px;opacity:.65}
   #cxc-{{ section.id }} .cxd-sw.is-single .cxd-sw__dots{display:none}
   #cxc-{{ section.id }} .cxd-qa{margin-top:auto;padding-top:10px}
-  #cxc-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:1px solid var(--line);border-radius:2px;padding:0 12px;min-height:36px;width:100%;text-align:left;color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .25s var(--ease)}
+  #cxc-{{ section.id }} .cxd-qa__open{font:inherit;font-size:12px;letter-spacing:.03em;background:none;border:1px solid var(--line);border-radius:2px;padding:0 12px;min-height:40px;width:100%;text-align:left;color:inherit;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .25s var(--ease)}
   #cxc-{{ section.id }} .cxd-qa__open::after{content:"+";font-size:14px;transition:transform .3s var(--ease-out)}
   #cxc-{{ section.id }} .cxd-qa__open.is-open::after{transform:rotate(45deg)}
   #cxc-{{ section.id }} .cxd-qa__open:hover{border-color:currentColor}
@@ -573,7 +568,18 @@
   });
   function draw(card) {
     const x = card._d[card._i]; const box = card.querySelector('[data-cxd-sizes]'); box.textContent = '';
-    x.v.forEach(([id, s, av]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = id; if (!av) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); } box.append(b); });
+    const prices = card.querySelector('[data-cxd-prices]');
+    const available = x.v.filter(v => v[2]);
+    const groups = new Map();
+    available.forEach(([id, size, av, price]) => {
+      if (!groups.has(price)) groups.set(price, []);
+      groups.get(price).push(size);
+    });
+    prices.textContent = groups.size > 1
+      ? Array.from(groups, ([price, sizes]) => sizes.join(', ') + ' ' + price).join(' · ')
+      : (available.length && card.querySelector('.cxd-card__price').textContent.trim() !== available[0][3] ? available[0][3] : '');
+    prices.hidden = !prices.textContent;
+    x.v.forEach(([id, s, av, formatted]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cxd-sz'; b.textContent = s; b.dataset.cxdVariant = id; if (av) b.setAttribute('aria-label', s + ', ' + formatted); if (!av) { b.disabled = true; b.setAttribute('aria-label', s + ', sold out'); } box.append(b); });
     card.querySelector('[data-cxd-msg]').textContent = '';
   }
 })();
