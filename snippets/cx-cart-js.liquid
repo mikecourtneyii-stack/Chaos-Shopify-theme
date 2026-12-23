@@ -93,13 +93,25 @@
           const why = addErr ? (addErr.message || 'That size could not be added') : 'Only ' + Math.max(0, added) + ' left in that size';
           throw Object.assign(new Error(why.replace(/\.$/, '') + '. Your original size is still in your bag.'), { cx: true });
         }
-        // Line keys can change when the set discount moves between lines, so find the original line again.
+        // Line keys can change, and an automatic discount can split the original into several
+        // lines, when the set discount moves. Take the full original quantity off every matching
+        // line (exact key first) in one request, then check it.
         const props = JSON.stringify(line.properties || {});
         const plan = line.selling_plan_allocation?.selling_plan?.id || null;
-        const orig = mid.items.find((i) => i.key === line.key) || mid.items.find((i) => i.variant_id === oldId && JSON.stringify(i.properties || {}) === props && (i.selling_plan_allocation?.selling_plan?.id || null) === plan);
-        if (!orig) throw Object.assign(new Error('The new size was added. Please check your bag for the old size.'), { cx: true });
-        try { return await j('/cart/change.js', { id: orig.key, quantity: Math.max(0, orig.quantity - qty), sections: sections.join(',') }); }
-        catch (err) { throw Object.assign(new Error('The new size was added, but the old one could not be removed. Please remove it from your bag.'), { cx: true }); }
+        const same = (i) => i.variant_id === oldId && JSON.stringify(i.properties || {}) === props && (i.selling_plan_allocation?.selling_plan?.id || null) === plan;
+        const matches = mid.items.filter((i) => i.key === line.key || same(i)).sort((x, y) => (y.key === line.key) - (x.key === line.key));
+        const oldBefore = before.items.filter(same).reduce((n, i) => n + i.quantity, 0);
+        const removeFail = () => Object.assign(new Error('The new size was added, but the old one could not be removed. Please remove it from your bag.'), { cx: true });
+        if (!matches.length) throw removeFail();
+        const updates = {};
+        let left = qty;
+        for (const m of matches) { if (left <= 0) break; const take = Math.min(m.quantity, left); updates[m.key] = m.quantity - take; left -= take; }
+        let res;
+        try { res = await j('/cart/update.js', { updates, sections: sections.join(',') }); }
+        catch (err) { throw removeFail(); }
+        const after = await getCart();
+        if (after.items.filter(same).reduce((n, i) => n + i.quantity, 0) > Math.max(0, oldBefore - qty)) throw removeFail();
+        return res;
       }, 'update');
     } catch (err) {
       console.warn('[cx-cart] size change failed', err);

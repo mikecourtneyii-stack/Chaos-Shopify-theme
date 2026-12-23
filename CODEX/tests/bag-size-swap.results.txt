@@ -3,7 +3,7 @@
 cart: v2 x2 props={"gift":"yes"}
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/change.js {"id":"1:14","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/update.js {"updates":{"1:14":0},"sections":"cart-drawer"}
 
 ## 2. Add fails (sold out / 422)
 cart: v1 x2
@@ -15,7 +15,7 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]}
 cart: v1 x1, v2 x1
 message: The new size was added, but the old one could not be removed. Please remove it from your bag. [role=alert]
 selects: 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
 
 ## 4. Low stock: only 1 of 2 added
 cart: v1 x2
@@ -27,13 +27,13 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/ch
 cart: v2 x3
 message: (none) 
 selects: 2, 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
 
 ## 6. Two edits at once
 cart: v3 x1, v2 x1
 message: One size change at a time. Please try again. [role=alert]
 selects: 2, 3 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
 
 ## 7. Line changed in another tab
 cart: 
@@ -45,20 +45,26 @@ calls:
 cart: v9 x1, v2 x1
 message: (none) 
 selects: 2, 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:g1","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:g1":0},"sections":"cart-drawer"}
    checkout disabled mid-swap: true
 
 ## 10. Checkout is locked during the swap
 cart: v2 x1
 message: (none) 
 selects: 2 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
+calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/update.js {"updates":{"1:0":0},"sections":"cart-drawer"}
 
 ## 11. 422 after adding part (Shopify stock limit)
 cart: v1 x2
 message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
 selects: 1 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"2:0","quantity":0}
+
+## 12. Discount splits the old line in two after the add
+cart: v2 x2
+message: (none) 
+selects: 2 | checkout disabled after: false
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:splitA":0,"1:splitB":0},"sections":"cart-drawer"}
 
 ## 9. Low stock, new size already in bag with different properties
 cart: v1 x2 props={"gift":"yes"}, v2 x1 props={"gift":"no"}
