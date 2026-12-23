@@ -109,6 +109,11 @@
           <bdi>{{ price | default: '&nbsp;' }}</bdi>
         </span>
       {% endif %}
+    {% elsif is_product_card and product_resource.price_varies and product_resource.selected_variant == nil %}
+      {%- comment -%} CHAOS (issue #7): cards with no chosen variant say "From" the lowest price, so 2XL upcharges aren't hidden. {%- endcomment -%}
+      <span class="price"
+        ><bdi>{{ 'content.price_from' | t: price: price_min }}</bdi></span
+      >
     {% else %}
       <span class="price"
         ><bdi>{{ price | default: '&nbsp;' }}</bdi></span
