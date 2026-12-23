@@ -109,6 +109,19 @@
             assign chaos_card_back = chaos_m
           endif
         endfor
+        assign chaos_slogan = false
+        assign chaos_sh_list = settings.cx_slogan_first_handles | split: ','
+        for chaos_sh in chaos_sh_list
+          assign chaos_shs = chaos_sh | strip
+          if chaos_shs != blank and product.handle == chaos_shs
+            assign chaos_slogan = true
+          endif
+        endfor
+        if chaos_slogan and chaos_card_back
+          assign chaos_swap = chaos_card_front
+          assign chaos_card_front = chaos_card_back
+          assign chaos_card_back = chaos_swap
+        endif
         if chaos_card_front
           assign featured_media = chaos_card_front
         endif
