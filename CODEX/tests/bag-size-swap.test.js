@@ -38,4 +38,5 @@ await scenario(b,'5. New size already in bag (M x1)',[{variant_id:1,quantity:2},
 await scenario(b,'6. Two edits at once',[{variant_id:1,quantity:1},{variant_id:3,quantity:1}],{},async p=>{await p.evaluate(()=>{const s=[...document.querySelectorAll('[data-cx-swap]')];s[0].value='2';s[0].dispatchEvent(new Event('change',{bubbles:true}));s[1].value='1';s[1].dispatchEvent(new Event('change',{bubbles:true}));});});
 await scenario(b,'7. Line changed in another tab',[{variant_id:1,quantity:1}],{stale:true},pick(0,2));
 await scenario(b,'8. Keys change after add (set discount moves)',[{variant_id:1,quantity:1},{variant_id:9,quantity:1}],{rekey:true},pick(0,2));
+await scenario(b,'9. Low stock, new size already in bag with different properties',[{variant_id:1,quantity:2,properties:{gift:'yes'}},{variant_id:2,quantity:1,properties:{gift:'no'}}],{partial:true},pick(0,2));
 await b.close();})();
