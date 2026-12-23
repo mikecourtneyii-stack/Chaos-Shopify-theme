@@ -1,0 +1,50 @@
+{
+  "sections": {
+    "set": {
+      "type": "chaos-direction-home",
+      "settings": {
+        "heading": "chaos looks good on her",
+        "cta": "Shop the Signature Set",
+        "hero_alt": "Signature Hoodie and Joggers in Black, back view, beside a vintage car",
+        "set_heading": "The Signature Set",
+        "set_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-set-black-full.jpg?v=1797960028",
+        "set_photo_label": "Woman in the black CHAOS Signature Hoodie and Joggers, standing by a sunlit wall",
+        "set_photo_back": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-set-black-full-back.jpg?v=1797960691",
+        "set_photo_back_label": "Back view of the black CHAOS Signature Hoodie and Joggers, LOOKS GOOD ON HER printed on the back",
+        "set_note": "Made to order, ships in 1\u20132 weeks. One free size exchange.",
+        "pair_color": "Black",
+        "product_1": "chaos-looks-good-on-her\u2122-heavy-hoodie-womens-oversized-graphic-hoodie",
+        "name_1": "Signature Hoodie",
+        "p1_img_1": "shopify://shop_images/13272654728152708415_2048.jpg",
+        "product_2": "chaos-looks-good-on-her\u2122-relax-sweatpants-womens-matching-track-pants",
+        "name_2": "Signature Joggers",
+        "p2_img_1": "shopify://shop_images/3317571779994333553_2048.jpg",
+        "ed_label": "",
+        "st_cap_1": "The Signature Set",
+        "st_link_1": "#signature-set",
+        "st_cap_2": "The Club Crewneck",
+        "st_link_2": "shopify://products/chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt",
+        "st_cap_3": "Cropped Zip Hoodie",
+        "st_link_3": "shopify://products/chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up",
+        "st_cap_4": "Pickleball Club",
+        "st_link_4": "shopify://collections/out-of-the-kitchen-club",
+        "ui_font": "dm_sans_n4",
+        "p1_img_2": "shopify://shop_images/7795755290540793444_2048.jpg",
+        "hero_asset": "mood-signature.jpg",
+        "p1_assets": "",
+        "p2_assets": "",
+        "launch_safe": true,
+        "hero_poster": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-mercedes-mobile-c-poster.jpg?v=1797921410",
+        "hero_poster_d": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-mercedes-desktop-f-poster.jpg?v=1797921410",
+        "hero_video": "https://cdn.shopify.com/videos/c/vp/229f97b0847d404cbbe0bf6331a38dbd/229f97b0847d404cbbe0bf6331a38dbd.HD-720p-3.0Mbps-106149887.mp4",
+        "hero_video_d": "https://cdn.shopify.com/videos/c/vp/ac774736fa77411cbe81d9ea7d027ec6/ac774736fa77411cbe81d9ea7d027ec6.HD-1080p-3.3Mbps-106149888.mp4",
+        "hero_video_label": "Signature Hoodie in Black, back, by a vintage car at golden hour",
+        "hero_video_once": true,
+        "set_only": true
+      }
+    }
+  },
+  "order": [
+    "set"
+  ]
+}

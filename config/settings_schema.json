@@ -2130,6 +2130,12 @@
         "id": "cx_set_saving",
         "label": "Signature Set saving (dollars)",
         "default": 18
+      },
+      {
+        "type": "textarea",
+        "id": "cx_slogan_first_handles",
+        "label": "Slogan-first products (handles, comma separated)",
+        "info": "Cards and product pages lead with the back slogan instead of the front."
       }
     ]
   }

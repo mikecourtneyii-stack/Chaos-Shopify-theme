@@ -179,9 +179,18 @@
       endif
     endif
     assign cx_views = 'F,B,M,MB,L,V,D' | split: ','
+    assign cx_slogan = false
+    assign cx_sh_list = settings.cx_slogan_first_handles | split: ','
+    for cx_sh in cx_sh_list
+      assign cx_shs = cx_sh | strip
+      if cx_shs != blank and selected_product.handle == cx_shs
+        assign cx_slogan = true
+      endif
+    endfor
     assign cx_out = '' | split: ','
     assign cx_has_f = false
     assign cx_has_b = false
+    assign cx_has_b2 = false
     assign cx_d = 0
     assign cx_entries = cx_map | split: '|'
     for v in cx_views
@@ -236,10 +245,20 @@
             assign cx_out = cx_one | concat: cx_out
           elsif cx_p[2] == 'B2' and cx_has_b == false
             assign cx_out = cx_out | concat: cx_one
+            assign cx_has_b2 = true
           endif
         endfor
       endif
     endfor
+    if cx_slogan and cx_out.size > 1
+      if cx_has_b or cx_has_b2
+        # slogan tees: lead with the back print, front second
+        assign cx_lead = cx_out | slice: 0, 1
+        assign cx_second = cx_out | slice: 1, 1
+        assign cx_rest = cx_out | slice: 2, 50
+        assign cx_out = cx_second | concat: cx_lead | concat: cx_rest
+      endif
+    endif
     if cx_out.size > 0
       assign sorted_media = cx_out | slice: 0, 8
       assign cx_gallery_done = true
