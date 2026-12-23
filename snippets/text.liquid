@@ -3,6 +3,7 @@
 
   @param {string} [class] - custom class to define in addition to text-block classes
   @param {string} [fallback_text] - fallback text if settings.text does not exist
+  @param {string} [override_text] - text to show instead of settings.text (CHAOS: product titles without the " | " search suffix)
   @param {object} [block] - The block object
   @param {string} [width] - width of the text block
 {%- enddoc -%}
@@ -11,6 +12,18 @@
 
 {% liquid
   assign block_settings = block.settings
+  if override_text == blank and closest.product.title != blank
+    assign cx_full_title = closest.product.title | escape
+    capture cx_short_title
+      render 'cx-short-name', title: closest.product.title
+    endcapture
+    assign cx_short_title = cx_short_title | strip | escape
+    if block_settings.text contains closest.product.title
+      assign override_text = block_settings.text | replace: closest.product.title, cx_short_title
+    elsif block_settings.text contains cx_full_title
+      assign override_text = block_settings.text | replace: cx_full_title, cx_short_title
+    endif
+  endif
   assign plain_text = block_settings.text | strip_newlines | strip
   assign visible_text = plain_text | strip_html
   assign text_width = width | default: block_settings.width
@@ -98,7 +111,7 @@
   </div>
 {% elsif plain_text != blank %}
   <{{ element }} {{ attributes | strip_newlines | strip }}>
-    {{ block.settings.text }}
+    {{ override_text | default: block.settings.text }}
   </{{ element }}>
 {% endif %}
 

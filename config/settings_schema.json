@@ -2117,5 +2117,20 @@
         "default": "equal-width-buttons"
       }
     ]
+  },
+  {
+    "name": "CHAOS set offer",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Used by every Signature Set price and saving on the site (home, collection, product page, bag). Liquid cannot read automatic discounts, so this MUST equal the live 'Hoodie + Sweatpants Set' automatic discount. Set 0 to hide all saving claims."
+      },
+      {
+        "type": "number",
+        "id": "cx_set_saving",
+        "label": "Signature Set saving (dollars)",
+        "default": 18
+      }
+    ]
   }
 ]

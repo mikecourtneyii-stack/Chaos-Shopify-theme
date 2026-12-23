@@ -3,8 +3,18 @@
   assign sub = 'bubble-looks-good-on-her.webp' | asset_url
   assign link = section.settings.button_link | default: routes.all_products_collection_url
 -%}
-<section class="chaos-hero" aria-label="{{ shop.name | escape }}">
-  <div class="chaos-hero__glow" aria-hidden="true"></div>
+<section class="chaos-hero{% if section.settings.photo_asset != blank %} chaos-hero--photo{% endif %}" aria-label="{{ shop.name | escape }}">
+  {%- if section.settings.photo_asset != blank -%}
+    <picture class="chaos-hero__photo" aria-hidden="true">
+      {%- if section.settings.photo_asset_mobile != blank -%}
+        <source media="(max-width: 749px)" srcset="{{ section.settings.photo_asset_mobile | asset_url }}">
+      {%- endif -%}
+      <img src="{{ section.settings.photo_asset | asset_url }}" alt="" fetchpriority="high" width="2688" height="1152">
+    </picture>
+    <div class="chaos-hero__fade" aria-hidden="true"></div>
+  {%- else -%}
+    <div class="chaos-hero__glow" aria-hidden="true"></div>
+  {%- endif -%}
   <div class="chaos-hero__inner">
     {%- if section.settings.eyebrow != blank -%}
       <p class="chaos-hero__eyebrow">{{ section.settings.eyebrow }}</p>
@@ -99,6 +109,15 @@
   .chaos-btn:hover {
     background: #a8615f;
   }
+  /* Photo version: lettering floats over the lifestyle photo, on the open wall (left) on desktop */
+  .chaos-hero--photo { background: #efe3dc; align-items: center; justify-content: flex-start; padding: 0; min-height: min(84vh, 860px); }
+  .chaos-hero__photo, .chaos-hero__photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .chaos-hero__photo img { object-fit: cover; object-position: center 35%; }
+  .chaos-hero__fade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(246, 235, 230, 0.55) 0%, rgba(246, 235, 230, 0.15) 38%, rgba(246, 235, 230, 0) 55%); }
+  .chaos-hero--photo .chaos-hero__inner { width: min(46%, 680px); margin: 0 0 0 4%; gap: 18px; }
+  .chaos-hero--photo .chaos-hero__word { width: 100%; }
+  .chaos-hero--photo .chaos-hero__sub { width: 66%; }
+  .chaos-hero--photo .chaos-hero__eyebrow { color: #4a3533; }
   @keyframes chaos-float {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
@@ -109,6 +128,13 @@
   @media (max-width: 749px) {
     .chaos-hero { min-height: 74vh; padding: 48px 18px 64px; }
     .chaos-hero__sub { width: 74vw; }
+    /* Phone: photo on top, lettering below on blush, so nothing covers faces or shirts */
+    .chaos-hero--photo { min-height: 0; padding: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; background: #f6ebe6; }
+    .chaos-hero--photo .chaos-hero__photo { position: relative; inset: auto; height: 52vh; }
+    .chaos-hero--photo .chaos-hero__photo img { position: absolute; object-position: center 25%; }
+    .chaos-hero--photo .chaos-hero__fade { inset: auto 0 auto 0; top: calc(52vh - 70px); height: 70px; background: linear-gradient(180deg, rgba(246, 235, 230, 0) 0%, #f6ebe6 100%); }
+    .chaos-hero--photo .chaos-hero__inner { width: 86%; margin: 0 auto; padding: 14px 0 40px; gap: 10px; }
+    .chaos-hero--photo .chaos-hero__sub { width: 70%; }
   }
 {% endstylesheet %}
 
@@ -116,6 +142,8 @@
 {
   "name": "CHAOS hero",
   "settings": [
+    { "type": "text", "id": "photo_asset", "label": "Background photo (theme asset file name)" },
+    { "type": "text", "id": "photo_asset_mobile", "label": "Background photo on phones (theme asset file name)" },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "New collection" },
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Life's a mess. Dress accordingly." },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },

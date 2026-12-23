@@ -246,6 +246,9 @@
         {% endform %}
       </span>
     {% endif %}
+    {%- if cart.total_discount > 0 -%}
+      <div class="cart-totals__item cx-saved">You're saving {{ cart.total_discount | money_without_trailing_zeros }}{% for d in cart.discount_applications %}{% if d.title contains 'Set' or d.title contains 'set' %} with the set{% break %}{% endif %}{% endfor %}.</div>
+    {%- endif -%}
     <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
       {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
     </div>

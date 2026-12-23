@@ -105,15 +105,28 @@
             data-media-id: featured_image.id,
             style: primary_focal_point_style
         }}
-        {%- if image_hover and resource.media.size > 1 -%}
+        {% liquid
+          # CHAOS: hover image skips photos retired for accuracy (alt contains "retired")
+          assign chaos_secondary = nil
+          if image_hover and resource.media.size > 1
+            for m in resource.media offset: 1
+              assign chaos_m_alt = m.alt | downcase
+              unless chaos_m_alt contains 'retired'
+                assign chaos_secondary = m
+                break
+              endunless
+            endfor
+          endif
+        %}
+        {%- if image_hover and chaos_secondary != nil -%}
           {% liquid
             assign secondary_focal_point_style = ''
-            if resource.media[1].presentation.focal_point != blank
-              assign secondary_focal_point_style = 'object-position: ' | append: resource.media[1].presentation.focal_point | append: ';'
+            if chaos_secondary.presentation.focal_point != blank
+              assign secondary_focal_point_style = 'object-position: ' | append: chaos_secondary.presentation.focal_point | append: ';'
             endif
           %}
           {{
-            resource.media[1]
+            chaos_secondary
             | image_url: width: image_width
             | image_tag:
               loading: 'lazy',
@@ -121,7 +134,7 @@
               widths: widths,
               sizes: image_sizes,
               ref: ref_image_to_transition,
-              data-media-id: resource.media[1].id,
+              data-media-id: chaos_secondary.id,
               style: secondary_focal_point_style
           }}
         {%- endif -%}
