@@ -1043,7 +1043,7 @@
     t.addEventListener('scroll', upd, { passive: true }); upd();
   });
   // Cards v2: color swatches, front/back view, quick add
-  const W = (u, w) => u ? u + '?width=' + w : '';
+  const W = (u, w) => u ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : '';
   const setImg = (img, u) => { if (!u) { img.hidden = true; return; } img.hidden = false; img.src = W(u, 720); img.srcset = W(u, 400) + ' 400w, ' + W(u, 720) + ' 720w, ' + W(u, 1000) + ' 1000w'; };
   root.querySelectorAll('[data-cxd-card]').forEach(card => {
     const data = JSON.parse(card.querySelector('[data-cxd-data]').textContent);
