@@ -7,6 +7,7 @@ async function scenario(b,name,init,opts,act){
   let cart={items:init.map(i=>({...i,key:key(i.variant_id,i.properties)}))};const log=[];let gen=0;
   const p=await b.newPage();
   await p.route('http://cart.test/**',async r=>{const u=new URL(r.request().url());const path=u.pathname;
+    if((path==='/')&&u.searchParams.has('sections')){log.push('GET /?sections');return r.fulfill({json:{'cart-drawer':'<p>fresh</p>'}});}
     if(path==='/'||path==='/index.html')return r.fulfill({contentType:'text/html',body:page_html(cart.items)});
     if(path==='/cx.js')return r.fulfill({contentType:'text/javascript',body:cx});
     if(path==='/events.js')return r.fulfill({contentType:'text/javascript',body:ev});
@@ -15,12 +16,13 @@ async function scenario(b,name,init,opts,act){
     if(path==='/cart/add.js'){ if(opts.slowAdd) await new Promise(r=>setTimeout(r,500)); if(opts.partialSplit){const it=body.items[0];cart.items.push({variant_id:it.id,quantity:2,properties:it.properties,key:it.id+':splitNew'});return r.fulfill({json:{items:body.items}});}
       if(opts.addFail422Partial){const it=body.items[0];const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);if(ex)ex.quantity+=1;else cart.items.push({variant_id:it.id,quantity:1,properties:it.properties,key:k});return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart.'}});}
       if(opts.addFail)return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart'}});
+      if(opts.concurrent){cart.items.push({variant_id:2,quantity:1,properties:{gift:'other'},key:'2:otherTab'});}
       for(const it of body.items){const n=opts.partial?1:it.quantity;const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);
         if(ex)ex.quantity+=n;else cart.items.push({variant_id:it.id,quantity:n,properties:it.properties,key:k});}
       if(opts.split){const o=cart.items.find(i=>i.variant_id===1&&i.quantity===2); if(o){o.quantity=1;o.key='1:splitA';cart.items.push({variant_id:1,quantity:1,properties:o.properties,key:'1:splitB'});}}
       if(opts.rekey){gen++;cart.items.forEach(i=>i.key=i.variant_id+':g'+gen);}
       return r.fulfill({json:{items:body.items}});}
-    if(path==='/cart/update.js'){ if(opts.removeFail)return r.fulfill({status:500,json:{status:500,description:'Server error'}});
+    if(path==='/cart/update.js'){ if(opts.slowUpdate) await new Promise(r=>setTimeout(r,600)); if(opts.removeFail)return r.fulfill({status:500,json:{status:500,description:'Server error'}});
       for(const [k,q] of Object.entries(body.updates)){const ex=cart.items.find(i=>i.key===k); if(ex) ex.quantity=q;}
       cart.items=cart.items.filter(i=>i.quantity>0); return r.fulfill({json:{...cart,sections:{}}});}
     if(path==='/cart/change.js'){ if(opts.removeFail&&body.quantity===0)return r.fulfill({status:500,json:{status:500,description:'Server error'}});
@@ -29,6 +31,7 @@ async function scenario(b,name,init,opts,act){
     r.fulfill({status:404,body:''});});
   await p.goto('http://cart.test/');await p.waitForTimeout(300);
   if(opts.stale){cart.items=cart.items.filter(i=>i.variant_id!==1);}
+  if(opts.afterLoad){opts.afterLoad(cart);}
   await act(p);await p.waitForTimeout(800);
   const st=await p.evaluate(()=>{window.__x=1;const e=document.getElementById('cx-cart-status');return {msg:e&&!e.hidden?e.textContent:'',role:e?.getAttribute('role'),checkout:document.getElementById('checkout-test').disabled,sel:[...document.querySelectorAll('[data-cx-swap]')].map(s=>s.value+(s.disabled?'(disabled)':''))};});
   console.log(`\n## ${name}\ncart: ${cart.items.map(i=>`v${i.variant_id} x${i.quantity}${i.properties&&Object.keys(i.properties).length?' props='+JSON.stringify(i.properties):''}`).join(', ')}\nmessage: ${st.msg||'(none)'} ${st.msg?'[role='+st.role+']':''}\nselects: ${st.sel.join(', ')} | checkout disabled after: ${st.checkout}\ncalls: ${log.join(' | ')}`);
@@ -49,4 +52,8 @@ await scenario(b,'11. 422 after adding part (Shopify stock limit)',[{variant_id:
 await scenario(b,'12. Discount splits the old line in two after the add',[{variant_id:1,quantity:2}],{split:true},pick(0,2));
 await scenario(b,'13. Partial add lands as a separate split line next to an existing M',[{variant_id:1,quantity:3},{variant_id:2,quantity:1}],{partialSplit:true},pick(0,2));
 await scenario(b,'9. Low stock, new size already in bag with different properties',[{variant_id:1,quantity:2,properties:{gift:'yes'}},{variant_id:2,quantity:1,properties:{gift:'no'}}],{partial:true},pick(0,2));
+await scenario(b,'14. Stale key: line A (S gift=yes) removed in another tab, sibling B (S gift=no) remains; change A to M',[{variant_id:1,quantity:1,properties:{gift:'yes'}},{variant_id:1,quantity:1,properties:{gift:'no'}}],{afterLoad:c=>{c.items=c.items.filter(i=>!(i.properties&&i.properties.gift==='yes'));}},pick(0,2));
+await scenario(b,'15. Another tab adds M (gift=other) during a partial add of ours',[{variant_id:1,quantity:2}],{partial:true,concurrent:true},pick(0,2));
+await scenario(b,'16. Another tab adds M (gift=other) during a full add of ours',[{variant_id:1,quantity:2}],{concurrent:true},pick(0,2));
+await scenario(b,'17. Checkout stays locked through reconciliation (add done, remove still running)',[{variant_id:1,quantity:1}],{slowUpdate:true},async p=>{await p.selectOption('[data-cx-swap]','2');await p.waitForTimeout(300);console.log('   checkout disabled during reconcile:',await p.$eval('#checkout-test',b=>b.disabled));});
 await b.close();})();

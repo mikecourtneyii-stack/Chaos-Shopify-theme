@@ -53,7 +53,6 @@
     if (msg) statusTimer = setTimeout(() => { el.hidden = true; }, 12000);
   };
   const getCart = () => fetch(root + '/cart.js', { headers: { Accept: 'application/json' } }).then((r) => { if (!r.ok) throw new Error('Could not read the bag'); return r.json(); });
-  const qtyOf = (cart, id) => cart.items.filter((i) => i.variant_id === id).reduce((n, i) => n + i.quantity, 0);
   let swapping = false;
 
   async function swapSize(sel) {
@@ -67,35 +66,46 @@
     if (!key || !newId || newId === oldId) return reset();
     if (swapping) { reset(); return status('One size change at a time. Please try again.'); }
     swapping = true; lock(true); status('');
+    let stale = false;
     const lines = [{ merchandiseId: String(newId), quantity: Number(sel.dataset.qty) || 1 }];
     try {
       await run(sel, lines, async (sections) => {
         const before = await getCart();
-        const line = before.items.find((i) => i.key === key) || before.items.find((i) => i.variant_id === oldId);
-        if (!line) throw Object.assign(new Error('This item changed in another tab. Your bag has been refreshed.'), { cx: true });
-        const qty = line.quantity, had = qtyOf(before, newId);
+        // The select must still point at the exact line it was drawn for. If that line is gone or
+        // changed (another tab, an expired bag), write nothing: redraw the bag and ask again.
+        const line = before.items.find((i) => i.key === key);
+        if (!line || line.variant_id !== oldId || line.quantity !== (Number(sel.dataset.qty) || line.quantity)) {
+          stale = true;
+          const fresh = await fetch(root + '/?sections=' + encodeURIComponent(sections.join(',')), { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : {}), () => ({}));
+          return { sections: fresh };
+        }
+        const qty = line.quantity;
         const add = { id: newId, quantity: qty, properties: line.properties || {} };
         if (line.selling_plan_allocation?.selling_plan?.id) add.selling_plan = line.selling_plan_allocation.selling_plan.id;
+        // Count only lines that this add can land on (same size, properties and plan), so another
+        // tab adding the same size with different properties can't be mistaken for our add.
+        const addProps = JSON.stringify(add.properties);
+        const tgt = (i) => i.variant_id === newId && JSON.stringify(i.properties || {}) === addProps && (i.selling_plan_allocation?.selling_plan?.id || null) === (add.selling_plan || null);
+        const tgtQty = (c) => c.items.filter(tgt).reduce((n, i) => n + i.quantity, 0);
+        const had = tgtQty(before);
         // Shopify can add part of the quantity and still answer 422 (stock limit), so always
         // re-read the bag and reconcile, whether the add succeeded or not.
         let addErr = null;
         try { await j('/cart/add.js', { items: [add] }); } catch (err) { addErr = err; }
         const mid = await getCart();
-        const added = qtyOf(mid, newId) - had;
+        const added = tgtQty(mid) - had;
         if (added < qty) {
           // Put the new size back to what it was and keep the original line.
           if (added > 0) {
             // Take the added units back off across every matching target line (an automatic
             // discount can split it), newest lines first, then check the total is back to before.
-            const addProps = JSON.stringify(add.properties);
-            const tgt = (i) => i.variant_id === newId && JSON.stringify(i.properties || {}) === addProps && (i.selling_plan_allocation?.selling_plan?.id || null) === (add.selling_plan || null);
             const oldKeys = new Set(before.items.map((i) => i.key));
             const lines = mid.items.filter(tgt).sort((x, y) => oldKeys.has(x.key) - oldKeys.has(y.key));
-            const tgtBefore = before.items.filter(tgt).reduce((n, i) => n + i.quantity, 0);
+            const tgtBefore = had;
             const updates = {};
             let left = added;
             for (const m of lines) { if (left <= 0) break; const take = Math.min(m.quantity, left); updates[m.key] = m.quantity - take; left -= take; }
-            const undone = await j('/cart/update.js', { updates }).then(getCart).then((c) => c.items.filter(tgt).reduce((n, i) => n + i.quantity, 0) === tgtBefore, () => false);
+            const undone = await j('/cart/update.js', { updates }).then(getCart).then((c) => tgtQty(c) === tgtBefore, () => false);
             if (!undone) throw Object.assign(new Error('Only part of the new size could be added. Please check your bag before checkout.'), { cx: true });
           }
           const why = addErr ? (addErr.message || 'That size could not be added') : 'Only ' + Math.max(0, added) + ' left in that size';
@@ -121,6 +131,7 @@
         if (after.items.filter(same).reduce((n, i) => n + i.quantity, 0) > Math.max(0, oldBefore - qty)) throw removeFail();
         return res;
       }, 'update');
+      if (stale) { reset(); status('Your bag changed in another tab, so nothing was changed. Please pick the size again.'); }
     } catch (err) {
       console.warn('[cx-cart] size change failed', err);
       reset();
