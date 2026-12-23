@@ -17,6 +17,9 @@
   elsif origin_unverified contains p.handle
     assign origin = ''
     assign origin_note = ''
+  elsif title_down contains 'embroidered'
+    assign origin = 'Embroidered in the USA'
+    assign origin_note = 'Made to order just for you'
   else
     assign origin = 'Printed in the USA'
     assign origin_note = 'Printed to order just for you'
