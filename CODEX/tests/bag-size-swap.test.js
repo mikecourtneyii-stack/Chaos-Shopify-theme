@@ -1,7 +1,7 @@
 // Mocked cart tests for the bag size change (issue #7 P1). Run: extract the <script> from snippets/cx-cart-js.liquid to cx.js (root_url -> "/", @shopify/events -> "/events.js"), then node CODEX/tests/bag-size-swap.test.js cx.js
 const {chromium}=require('playwright');const fs=require('fs');
 const cx=fs.readFileSync(process.argv[2]||'cx.js','utf8'), ev=fs.readFileSync(__dirname+'/bag-size-swap.events-stub.js','utf8');
-const page_html=(lines)=>`<!doctype html><body><cart-items-component data-section-id="cart-drawer"><table>${lines.map(l=>`<tr><td><select data-cx-swap data-key="${l.key}" data-variant="${l.variant_id}" data-qty="${l.quantity}"><option value="1">S</option><option value="2">M</option><option value="3">L</option></select></td></tr>`).join('')}</table></cart-items-component><script type="module" src="/cx.js"></script></body>`;
+const page_html=(lines)=>`<!doctype html><body><cart-items-component data-section-id="cart-drawer"><table>${lines.map(l=>`<tr><td><select data-cx-swap data-key="${l.key}" data-variant="${l.variant_id}" data-qty="${l.quantity}"><option value="1">S</option><option value="2">M</option><option value="3">L</option></select></td></tr>`).join('')}</table></cart-items-component><button name="checkout" id="checkout-test">Check out</button><script type="module" src="/cx.js"></script></body>`;
 const key=(v,p)=>v+':'+(p&&Object.keys(p).length?JSON.stringify(p).length:'0');
 async function scenario(b,name,init,opts,act){
   let cart={items:init.map(i=>({...i,key:key(i.variant_id,i.properties)}))};const log=[];let gen=0;
@@ -12,7 +12,7 @@ async function scenario(b,name,init,opts,act){
     if(path==='/events.js')return r.fulfill({contentType:'text/javascript',body:ev});
     if(path==='/cart.js')return r.fulfill({json:cart});
     const body=JSON.parse(r.request().postData()||'{}');log.push(path+' '+JSON.stringify(body));
-    if(path==='/cart/add.js'){ if(opts.addFail)return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart'}});
+    if(path==='/cart/add.js'){ if(opts.slowAdd) await new Promise(r=>setTimeout(r,500)); if(opts.addFail)return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart'}});
       for(const it of body.items){const n=opts.partial?1:it.quantity;const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);
         if(ex)ex.quantity+=n;else cart.items.push({variant_id:it.id,quantity:n,properties:it.properties,key:k});}
       if(opts.rekey){gen++;cart.items.forEach(i=>i.key=i.variant_id+':g'+gen);}
@@ -24,8 +24,8 @@ async function scenario(b,name,init,opts,act){
   await p.goto('http://cart.test/');await p.waitForTimeout(300);
   if(opts.stale){cart.items=cart.items.filter(i=>i.variant_id!==1);}
   await act(p);await p.waitForTimeout(800);
-  const st=await p.evaluate(()=>{const e=document.getElementById('cx-cart-status');return {msg:e&&!e.hidden?e.textContent:'',role:e?.getAttribute('role'),sel:[...document.querySelectorAll('[data-cx-swap]')].map(s=>s.value+(s.disabled?'(disabled)':''))};});
-  console.log(`\n## ${name}\ncart: ${cart.items.map(i=>`v${i.variant_id} x${i.quantity}${i.properties&&Object.keys(i.properties).length?' props='+JSON.stringify(i.properties):''}`).join(', ')}\nmessage: ${st.msg||'(none)'} ${st.msg?'[role='+st.role+']':''}\nselects: ${st.sel.join(', ')}\ncalls: ${log.join(' | ')}`);
+  const st=await p.evaluate(()=>{window.__x=1;const e=document.getElementById('cx-cart-status');return {msg:e&&!e.hidden?e.textContent:'',role:e?.getAttribute('role'),checkout:document.getElementById('checkout-test').disabled,sel:[...document.querySelectorAll('[data-cx-swap]')].map(s=>s.value+(s.disabled?'(disabled)':''))};});
+  console.log(`\n## ${name}\ncart: ${cart.items.map(i=>`v${i.variant_id} x${i.quantity}${i.properties&&Object.keys(i.properties).length?' props='+JSON.stringify(i.properties):''}`).join(', ')}\nmessage: ${st.msg||'(none)'} ${st.msg?'[role='+st.role+']':''}\nselects: ${st.sel.join(', ')} | checkout disabled after: ${st.checkout}\ncalls: ${log.join(' | ')}`);
   await p.close();
 }
 const pick=(i,v)=>async p=>{await p.selectOption(`[data-cx-swap]>>nth=${i}`,String(v));};
@@ -38,5 +38,6 @@ await scenario(b,'5. New size already in bag (M x1)',[{variant_id:1,quantity:2},
 await scenario(b,'6. Two edits at once',[{variant_id:1,quantity:1},{variant_id:3,quantity:1}],{},async p=>{await p.evaluate(()=>{const s=[...document.querySelectorAll('[data-cx-swap]')];s[0].value='2';s[0].dispatchEvent(new Event('change',{bubbles:true}));s[1].value='1';s[1].dispatchEvent(new Event('change',{bubbles:true}));});});
 await scenario(b,'7. Line changed in another tab',[{variant_id:1,quantity:1}],{stale:true},pick(0,2));
 await scenario(b,'8. Keys change after add (set discount moves)',[{variant_id:1,quantity:1},{variant_id:9,quantity:1}],{rekey:true},pick(0,2));
+await scenario(b,'10. Checkout is locked during the swap',[{variant_id:1,quantity:1}],{slowAdd:true},async p=>{await p.selectOption('[data-cx-swap]','2');await p.waitForTimeout(150);console.log('   checkout disabled mid-swap:',await p.$eval('#checkout-test',b=>b.disabled));});
 await scenario(b,'9. Low stock, new size already in bag with different properties',[{variant_id:1,quantity:2,properties:{gift:'yes'}},{variant_id:2,quantity:1,properties:{gift:'no'}}],{partial:true},pick(0,2));
 await b.close();})();
