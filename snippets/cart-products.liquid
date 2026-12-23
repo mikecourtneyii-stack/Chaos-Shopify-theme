@@ -272,7 +272,7 @@
                               <dd>
                                 <label class="cx-line-size__wrap">
                                   <span class="visually-hidden">Change size for {% render 'cx-short-name', title: item.product.title %}</span>
-                                  <select class="cx-line-size__select" data-cx-swap data-line="{{ item.index | plus: 1 }}" data-qty="{{ item.quantity }}">
+                                  <select class="cx-line-size__select" data-cx-swap data-key="{{ item.key }}" data-variant="{{ item.variant.id }}" data-qty="{{ item.quantity }}">
                                     {%- for v in item.product.variants -%}
                                       {%- liquid
                                         assign cx_match = true
