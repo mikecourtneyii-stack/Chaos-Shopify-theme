@@ -58,7 +58,7 @@
             assign cx_kb = '1.147|1.139|1.147'
           when 'chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt'
             assign cx_c = 'White|Blossom|Ivory'
-            assign cx_f = '15719065560469685842_2048_gpu.jpg|2617930675373350051_2048_gpu.jpg|15764270189908972812_2048_gpu.jpg'
+            assign cx_f = '15719065560469685842_2048_gpu.jpg?v=20261223|2617930675373350051_2048_gpu.jpg?v=20261223|15764270189908972812_2048_gpu.jpg?v=20261223'
             assign cx_b = '15704353635258103153_2048_gpu.jpg|8398516478311033554_2048_gpu.jpg|7997224243388655314_2048_gpu.jpg'
             assign cx_x = '#ededed|#f3ccd7|#f1e6d0'
             assign cx_k = '1.132|1.132|1.132'
@@ -93,14 +93,14 @@
             assign cx_kb = '1'
           when 'chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama'
             assign cx_c = 'White|Ivory'
-            assign cx_f = '2210048513747427434_2048_gpu.jpg|16253824946415069576_2048_gpu.jpg'
+            assign cx_f = '2210048513747427434_2048_gpu.jpg?v=20261223|16253824946415069576_2048_gpu.jpg?v=20261223'
             assign cx_b = '11211923186711733181_2048_gpu.jpg|14149768511453019193_2048_gpu.jpg'
             assign cx_x = '#ededed|#f0e6d0'
             assign cx_k = '1.132|1.132'
             assign cx_kb = '1.147|1.147'
           when 'chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip'
             assign cx_c = 'Ivory|White'
-            assign cx_f = '13481867048581085956_2048_gpu.jpg|10623731784944263698_2048_gpu.jpg'
+            assign cx_f = '13481867048581085956_2048_gpu.jpg?v=20261223|10623731784944263698_2048_gpu.jpg?v=20261223'
             assign cx_b = '8538673445692057135_2048_gpu.jpg|8588730973537561410_2048_gpu.jpg'
             assign cx_x = '#f0e6d0|#ededed'
             assign cx_k = '1.132|1.132'
@@ -186,6 +186,15 @@
             assign cx_x = '#3d6b6c|#515467|#5b5c57|#ed8a77'
             assign cx_k = '1.237|1.22|1.237|1.237'
             assign cx_kb = '1.237|1.22|1.237|1.237'
+          when 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts'
+            # Black leads with the approved on-court photo (front), back = Printify back view. White = Printify front/back views.
+            assign cx_c = 'Black|White'
+            assign cx_f = 'image-generations_2Fs2XLyHopgWllawh89d3k_2FbfuohQViIxS8OGe8owZhSMcwOLG3_2F57ab3a42-2f51-4399-a771-6c633a0ea95e-1dc56f6f-e5ac-4afb-bd90-14d0ed1b8308.jpg|11144825633745009768_2048.jpg'
+            assign cx_b = '1001474881846065942_2048.jpg|3391970667952871980_2048.jpg'
+            assign cx_x = '#1c1c1c|#ededed'
+            assign cx_k = '1|0.9'
+            assign cx_kb = '0.9|0.9'
+            assign cx_p = '1|0'
           when 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee'
             assign cx_c = 'Pepper|Black'
             assign cx_f = '15203729500135815616_2048.jpg|16453247327374053832_2048.jpg'
@@ -266,8 +275,9 @@
   ]</script>
   <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}{% if init_p == '1' %} is-photo{% endif %}" data-cxd-media>
     <a href="{{ init_url }}" class="cxd-card__link" data-cxd-link tabindex="-1" aria-hidden="true">
-      <img src="{{ init_f }}?width=720" srcset="{{ init_f }}?width=400 400w, {{ init_f }}?width=720 720w, {{ init_f }}?width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" style="--k:{{ init_k }}" data-cxd-front>
-      <img src="{% if init_b != '' %}{{ init_b }}?width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}?width=400 400w, {{ init_b }}?width=720 720w, {{ init_b }}?width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" style="--k:{{ init_kb }}" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
+      {%- if init_f contains '?' -%}{%- assign fsep = '&' -%}{%- else -%}{%- assign fsep = '?' -%}{%- endif -%}{%- if init_b contains '?' -%}{%- assign bsep = '&' -%}{%- else -%}{%- assign bsep = '?' -%}{%- endif -%}
+      <img src="{{ init_f }}{{ fsep }}width=720" srcset="{{ init_f }}{{ fsep }}width=400 400w, {{ init_f }}{{ fsep }}width=720 720w, {{ init_f }}{{ fsep }}width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" style="--k:{{ init_k }}" data-cxd-front>
+      <img src="{% if init_b != '' %}{{ init_b }}{{ bsep }}width=720{% endif %}" {% if init_b != '' %}srcset="{{ init_b }}{{ bsep }}width=400 400w, {{ init_b }}{{ bsep }}width=720 720w, {{ init_b }}{{ bsep }}width=1000 1000w"{% endif %} sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--back" style="--k:{{ init_kb }}" data-cxd-back{% if init_b == '' %} hidden{% endif %}>
     </a>
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>

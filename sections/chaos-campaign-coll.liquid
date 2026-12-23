@@ -78,7 +78,7 @@
       assign kicker = 'Pickleball Club'
       assign heading = 'Pickleball Club'
       assign text = ''
-      assign colors = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt:Blue Spruce|chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip:Ivory|chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama:White|chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt:Blossom'
+      assign colors = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt:Blue Spruce|chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip:Ivory|chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama:White|chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt:Blossom|chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts:Black'
   endcase
   comment
     SHOP THE LOOK (optional, reusable). Renders only when enabled, on the chosen collection,
@@ -511,7 +511,7 @@
     t.addEventListener('scroll', upd, { passive: true }); upd();
   });
   // Cards v2: color swatches, front/back view, quick add
-  const W = (u, w) => u ? u + '?width=' + w : '';
+  const W = (u, w) => u ? u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : '';
   const setImg = (img, u) => { if (!u) { img.hidden = true; return; } img.hidden = false; img.src = W(u, 720); img.srcset = W(u, 400) + ' 400w, ' + W(u, 720) + ' 720w, ' + W(u, 1000) + ' 1000w'; };
   root.querySelectorAll('[data-cxd-card]').forEach(card => {
     const data = JSON.parse(card.querySelector('[data-cxd-data]').textContent);
