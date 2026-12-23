@@ -54,6 +54,12 @@ message: (none)
 selects: 2 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/change.js {"id":"1:0","quantity":0,"sections":"cart-drawer"}
 
+## 11. 422 after adding part (Shopify stock limit)
+cart: v1 x2
+message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
+selects: 1 | checkout disabled after: false
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"2:0","quantity":0}
+
 ## 9. Low stock, new size already in bag with different properties
 cart: v1 x2 props={"gift":"yes"}, v2 x1 props={"gift":"no"}
 message: Only 1 left in that size. Your original size is still in your bag. [role=alert]
