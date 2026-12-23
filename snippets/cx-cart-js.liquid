@@ -85,9 +85,17 @@
         if (added < qty) {
           // Put the new size back to what it was and keep the original line.
           if (added > 0) {
+            // Take the added units back off across every matching target line (an automatic
+            // discount can split it), newest lines first, then check the total is back to before.
             const addProps = JSON.stringify(add.properties);
-            const extra = mid.items.find((i) => i.variant_id === newId && JSON.stringify(i.properties || {}) === addProps && (i.selling_plan_allocation?.selling_plan?.id || null) === (add.selling_plan || null));
-            const undone = extra ? await j('/cart/change.js', { id: extra.key, quantity: Math.max(0, extra.quantity - added) }).then(() => true, () => false) : false;
+            const tgt = (i) => i.variant_id === newId && JSON.stringify(i.properties || {}) === addProps && (i.selling_plan_allocation?.selling_plan?.id || null) === (add.selling_plan || null);
+            const oldKeys = new Set(before.items.map((i) => i.key));
+            const lines = mid.items.filter(tgt).sort((x, y) => oldKeys.has(x.key) - oldKeys.has(y.key));
+            const tgtBefore = before.items.filter(tgt).reduce((n, i) => n + i.quantity, 0);
+            const updates = {};
+            let left = added;
+            for (const m of lines) { if (left <= 0) break; const take = Math.min(m.quantity, left); updates[m.key] = m.quantity - take; left -= take; }
+            const undone = await j('/cart/update.js', { updates }).then(getCart).then((c) => c.items.filter(tgt).reduce((n, i) => n + i.quantity, 0) === tgtBefore, () => false);
             if (!undone) throw Object.assign(new Error('Only part of the new size could be added. Please check your bag before checkout.'), { cx: true });
           }
           const why = addErr ? (addErr.message || 'That size could not be added') : 'Only ' + Math.max(0, added) + ' left in that size';

@@ -21,7 +21,7 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/up
 cart: v1 x2
 message: Only 1 left in that size. Your original size is still in your bag. [role=alert]
 selects: 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"2:0","quantity":0}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"2:0":0}}
 
 ## 5. New size already in bag (M x1)
 cart: v2 x3
@@ -58,7 +58,7 @@ calls: /cart/add.js {"items":[{"id":2,"quantity":1,"properties":{}}]} | /cart/up
 cart: v1 x2
 message: You can only add 1 of this item to your cart. Your original size is still in your bag. [role=alert]
 selects: 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/change.js {"id":"2:0","quantity":0}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"2:0":0}}
 
 ## 12. Discount splits the old line in two after the add
 cart: v2 x2
@@ -66,8 +66,14 @@ message: (none)
 selects: 2 | checkout disabled after: false
 calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{}}]} | /cart/update.js {"updates":{"1:splitA":0,"1:splitB":0},"sections":"cart-drawer"}
 
+## 13. Partial add lands as a separate split line next to an existing M
+cart: v1 x3, v2 x1
+message: Only 2 left in that size. Your original size is still in your bag. [role=alert]
+selects: 1, 1 | checkout disabled after: false
+calls: /cart/add.js {"items":[{"id":2,"quantity":3,"properties":{}}]} | /cart/update.js {"updates":{"2:splitNew":0}}
+
 ## 9. Low stock, new size already in bag with different properties
 cart: v1 x2 props={"gift":"yes"}, v2 x1 props={"gift":"no"}
 message: Only 1 left in that size. Your original size is still in your bag. [role=alert]
 selects: 1, 1 | checkout disabled after: false
-calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/change.js {"id":"2:14","quantity":0}
+calls: /cart/add.js {"items":[{"id":2,"quantity":2,"properties":{"gift":"yes"}}]} | /cart/update.js {"updates":{"2:14":0}}

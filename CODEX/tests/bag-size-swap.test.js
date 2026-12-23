@@ -12,7 +12,8 @@ async function scenario(b,name,init,opts,act){
     if(path==='/events.js')return r.fulfill({contentType:'text/javascript',body:ev});
     if(path==='/cart.js')return r.fulfill({json:cart});
     const body=JSON.parse(r.request().postData()||'{}');log.push(path+' '+JSON.stringify(body));
-    if(path==='/cart/add.js'){ if(opts.slowAdd) await new Promise(r=>setTimeout(r,500)); if(opts.addFail422Partial){const it=body.items[0];const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);if(ex)ex.quantity+=1;else cart.items.push({variant_id:it.id,quantity:1,properties:it.properties,key:k});return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart.'}});}
+    if(path==='/cart/add.js'){ if(opts.slowAdd) await new Promise(r=>setTimeout(r,500)); if(opts.partialSplit){const it=body.items[0];cart.items.push({variant_id:it.id,quantity:2,properties:it.properties,key:it.id+':splitNew'});return r.fulfill({json:{items:body.items}});}
+      if(opts.addFail422Partial){const it=body.items[0];const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);if(ex)ex.quantity+=1;else cart.items.push({variant_id:it.id,quantity:1,properties:it.properties,key:k});return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart.'}});}
       if(opts.addFail)return r.fulfill({status:422,json:{status:422,description:'You can only add 1 of this item to your cart'}});
       for(const it of body.items){const n=opts.partial?1:it.quantity;const k=key(it.id,it.properties);const ex=cart.items.find(i=>i.key===k);
         if(ex)ex.quantity+=n;else cart.items.push({variant_id:it.id,quantity:n,properties:it.properties,key:k});}
@@ -46,5 +47,6 @@ await scenario(b,'8. Keys change after add (set discount moves)',[{variant_id:1,
 await scenario(b,'10. Checkout is locked during the swap',[{variant_id:1,quantity:1}],{slowAdd:true},async p=>{await p.selectOption('[data-cx-swap]','2');await p.waitForTimeout(150);console.log('   checkout disabled mid-swap:',await p.$eval('#checkout-test',b=>b.disabled));});
 await scenario(b,'11. 422 after adding part (Shopify stock limit)',[{variant_id:1,quantity:2}],{addFail422Partial:true},pick(0,2));
 await scenario(b,'12. Discount splits the old line in two after the add',[{variant_id:1,quantity:2}],{split:true},pick(0,2));
+await scenario(b,'13. Partial add lands as a separate split line next to an existing M',[{variant_id:1,quantity:3},{variant_id:2,quantity:1}],{partialSplit:true},pick(0,2));
 await scenario(b,'9. Low stock, new size already in bag with different properties',[{variant_id:1,quantity:2,properties:{gift:'yes'}},{variant_id:2,quantity:1,properties:{gift:'no'}}],{partial:true},pick(0,2));
 await b.close();})();
