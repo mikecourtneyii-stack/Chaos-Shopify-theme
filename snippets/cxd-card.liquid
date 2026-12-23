@@ -28,6 +28,7 @@
     endif
   endif
   assign low = first_p.price_min
+  assign high = first_p.price_max
 -%}
 <article class="cxd-card cxd-card--{{ size | default: 'md' }}" data-cxd-card>
   <script type="application/json" data-cxd-data>[
@@ -38,6 +39,9 @@
       assign cx_c = ''
       assign cx_p = ''
       assign cx_fl = ''
+      if p.price_max > high
+        assign high = p.price_max
+      endif
       if p.price_min < low
         assign low = p.price_min
       endif
@@ -244,7 +248,7 @@
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
-            {%- if k > 0 -%},{%- endif -%}[{{ v.id }},{% if si >= 0 %}{{ v.options[si] | json }}{% else %}{{ v.title | json }}{% endif %},{{ v.available }}]
+            {%- if k > 0 -%},{%- endif -%}[{{ v.id }},{% if si >= 0 %}{{ v.options[si] | json }}{% else %}{{ v.title | json }}{% endif %},{{ v.available }},{{ v.price | money_without_trailing_zeros | strip_html | json }}]
             {%- assign k = k | plus: 1 -%}
             {%- if vurl == '' and v.available -%}{%- assign vurl = p.url | append: '?variant=' | append: v.id -%}{%- endif -%}
           {%- endif -%}
@@ -287,7 +291,7 @@
   <div class="cxd-card__body">
     <div class="cxd-card__meta">
       <h3 class="cxd-card__title"><a href="{{ init_url }}" data-cxd-link>{{ name | strip }}</a></h3>
-      <p class="cxd-card__price">{{ low | money_without_trailing_zeros }}</p>
+      <p class="cxd-card__price">{% if high > low %}From {% endif %}{{ low | money_without_trailing_zeros }}</p>
     </div>
     <div class="cxd-sw" data-cxd-sw>
       <div class="cxd-sw__dots" role="radiogroup" aria-label="Color"></div>
@@ -296,6 +300,7 @@
     <div class="cxd-qa" data-cxd-qa>
       <button type="button" class="cxd-qa__open" data-cxd-qa-open aria-expanded="false" aria-controls="cxd-qa-{{ uid }}">Quick add</button>
       <div class="cxd-qa__panel" id="cxd-qa-{{ uid }}" hidden>
+        <p class="cxd-qa__msg" data-cxd-prices hidden></p>
         <div class="cxd-qa__row" role="group" aria-label="Size" data-cxd-sizes></div>
         <p class="cxd-qa__msg" data-cxd-msg aria-live="polite"></p>
       </div>
