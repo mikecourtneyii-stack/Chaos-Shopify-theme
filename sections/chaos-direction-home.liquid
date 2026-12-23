@@ -117,7 +117,7 @@
 
   {%- comment -%} THE SIGNATURE SET {%- endcomment -%}
   {%- if p1 and p2 -%}
-  <section class="cx3-set cx3-set--look" id="signature-set" aria-labelledby="cx3-set-h">
+  <section class="cx3-set cx3-set--look" id="signature-set" style="scroll-margin-top:96px" aria-labelledby="cx3-set-h">
     {%- assign set_photo = section.settings.set_photo -%}
     {%- assign set_back = section.settings.set_photo_back -%}
     <figure class="cx3-set__look{% if set_photo != blank and set_back != blank %} has-back{% endif %}" data-reveal{% if set_photo != blank and set_back != blank %} data-set-views{% endif %}>
@@ -242,14 +242,14 @@
       <button type="button" class="cx3-btn" data-add-both disabled>
         <span data-both-label>Choose your size</span>
       </button>
-      <p class="cx3-hint" data-hint aria-live="polite">Pick a size for each piece. The set price comes off in your bag.</p>
+      <p class="cx3-hint" data-hint aria-live="polite">Pick a size for each piece. Your savings apply automatically in the bag.</p>
       {%- capture cx_sur -%}
         {%- for prod in (1..2) -%}
           {%- if prod == 1 -%}{%- assign pp = p1 -%}{%- assign pn = section.settings.name_1 -%}{%- else -%}{%- assign pp = p2 -%}{%- assign pn = section.settings.name_2 -%}{%- endif -%}
           {%- assign lo = nil -%}
-          {%- for v in pp.variants -%}{%- if v.options contains pair_color -%}{%- if lo == nil or v.price < lo -%}{%- assign lo = v.price -%}{%- endif -%}{%- endif -%}{%- endfor -%}
+          {%- for v in pp.variants -%}{%- if v.available and v.options contains pair_color -%}{%- if lo == nil or v.price < lo -%}{%- assign lo = v.price -%}{%- endif -%}{%- endif -%}{%- endfor -%}
           {%- assign up_sizes = '' -%}{%- assign up_amt = 0 -%}{%- assign up_min = 0 -%}
-          {%- for v in pp.variants -%}{%- if v.options contains pair_color and v.price > lo -%}
+          {%- for v in pp.variants -%}{%- if lo != nil and v.available and v.options contains pair_color and v.price > lo -%}
             {%- assign vs = '' -%}{%- for o in v.options -%}{%- if o != pair_color -%}{%- assign vs = o -%}{%- endif -%}{%- endfor -%}
             {%- assign up_sizes = up_sizes | append: vs | append: '/' -%}{%- assign d = v.price | minus: lo -%}{%- if d > up_amt -%}{%- assign up_amt = d -%}{%- endif -%}{%- if up_min == 0 or d < up_min -%}{%- assign up_min = d -%}{%- endif -%}
           {%- endif -%}{%- endfor -%}
@@ -637,6 +637,7 @@
   #cx3-{{ section.id }} .cxd-feature__copy{padding:32px 20px 48px}
   #cx3-{{ section.id }} .cxd-feature .cx3-kicker{color:var(--rose)}
   #cx3-{{ section.id }} .cxd-feature__cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:36px 0 28px}
+  #cx3-{{ section.id }} .cxd-feature__cards > :only-child{grid-column:1 / -1;width:min(100%,420px);justify-self:center}
   #cx3-{{ section.id }} .cxd-feature .cx3-cta--ink{color:var(--paper);border-color:var(--paper)}
   @media(min-width:990px){
     #cx3-{{ section.id }} .cxd-feature{grid-template-columns:7fr 5fr;margin-top:140px;min-height:100vh}
@@ -762,7 +763,11 @@
   #cx3-{{ section.id }} .cxd-qa__open.is-open::after{transform:rotate(45deg)}
   #cx3-{{ section.id }} .cxd-qa__open:hover{border-color:currentColor}
   #cx3-{{ section.id }} .cxd-qa__panel{padding-top:8px}
-  #cx3-{{ section.id }} .cxd-qa__row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  #cx3-{{ section.id }} .cxd-qa__row{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:6px;margin-bottom:6px}
+  #cx3-{{ section.id }} .cxd-qa__row .cxd-sz{min-height:38px;min-width:0;padding:0 2px}
+  #cx3-{{ section.id }} .cxd-sw__dots{gap:14px}
+  #cx3-{{ section.id }} .cxd-dot{position:relative}
+  #cx3-{{ section.id }} .cxd-dot::after{content:"";position:absolute;inset:-7px}
   #cx3-{{ section.id }} .cxd-sz{font:inherit;font-size:12px;min-height:34px;min-width:42px;padding:0 10px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:2px;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
   #cx3-{{ section.id }} .cxd-sz:hover:not(:disabled){border-color:currentColor}
   #cx3-{{ section.id }} .cxd-sz:disabled{opacity:.35;text-decoration:line-through;cursor:default}
@@ -925,17 +930,19 @@
       let t = 0; pick.forEach(v => t += +v.price);
       label.innerHTML = '';
       label.append('Add to Bag · ' + money(t - SAVE));
-      if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.textContent = money(t); label.append(w); }
+      if (SAVE) { const w = document.createElement('s'); w.className = 'cx3-both-was'; w.setAttribute('aria-hidden', 'true'); w.textContent = money(t); label.append(w); }
+      both.setAttribute('aria-label', 'Add the set to bag, ' + money(t - SAVE) + (SAVE ? ', was ' + money(t) : ''));
       if (nowEl) nowEl.textContent = money(t - SAVE);
       if (wasEl) wasEl.textContent = money(t);
       both.disabled = false;
     } else {
       const missing = cards.find(c => !pick.has(c));
       label.textContent = pick.size ? 'Choose a ' + missing.dataset.short + ' size' : 'Choose your sizes';
+      both.removeAttribute('aria-label');
       both.disabled = true;
     }
     if (!hint) return;
-    if (!pick.size) { hint.textContent = 'Pick a size for each piece. The set price comes off in your bag.'; return; }
+    if (!pick.size) { hint.textContent = 'Pick a size for each piece. Your savings apply automatically in the bag.'; return; }
     if (!done) {
       const missing = cards.find(c => !pick.has(c));
       const first = missing.querySelector('.cx3-size:not(:disabled)');
@@ -987,10 +994,10 @@
   async function openBag(from) {
     ret = from; const c = await (await fetch('/cart.js')).json();
     const ul = bag.querySelector('[data-lines]'); ul.innerHTML = '';
-    c.items.forEach((i, k) => { const li = document.createElement('li'); li.style.transitionDelay = (120 + k * 70) + 'ms'; const img = document.createElement('img'); const nm = NAMES[i.handle]; img.src = nm && nm.i ? nm.i : (i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''); img.alt = ''; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = nm ? nm.n : i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '').replace(' / ', ' · ') + ' · ' + money(i.final_line_price) + (i.quantity > 1 ? ' · Qty ' + i.quantity : ''); d.append(t, v); li.append(img, d); ul.append(li); });
+    c.items.forEach((i, k) => { const li = document.createElement('li'); li.style.transitionDelay = (120 + k * 70) + 'ms'; const img = document.createElement('img'); const nm = NAMES[i.handle]; img.src = i.image ? i.image + (i.image.includes('?') ? '&' : '?') + 'width=160' : ''; img.alt = ''; if (!i.image) img.hidden = true; const d = document.createElement('div'); const t = document.createElement('strong'); t.textContent = nm ? nm.n : i.product_title.split(' | ')[0]; const v = document.createElement('div'); v.textContent = (i.variant_title || '').replace(' / ', ' · ') + ' · ' + money(i.final_line_price) + (i.quantity > 1 ? ' · Qty ' + i.quantity : ''); d.append(t, v); li.append(img, d); ul.append(li); });
     bag.querySelector('[data-sub]').textContent = money(c.total_price);
     const sv = bag.querySelector('[data-bag-save]');
-    if (c.total_discount > 0) { sv.textContent = 'You saved ' + money(c.total_discount) + ' with the set.'; sv.hidden = false; } else sv.hidden = true;
+    if (c.total_discount > 0) { sv.textContent = 'You saved ' + money(c.total_discount) + '.'; sv.hidden = false; } else sv.hidden = true;
     bag.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => { bag.classList.add('is-open'); panel.focus(); }));
     document.dispatchEvent(new CustomEvent('cart:update', {bubbles: true}));
   }
@@ -1062,13 +1069,15 @@
     card.querySelectorAll('.cxd-dot').forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; if (k === i && focus) b.focus(); });
     card.querySelector('[data-cxd-sw-name]').textContent = x.l;
     const media = card.querySelector('[data-cxd-media]');
+    card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
+    clearTimeout(card._t);
     const swap = () => {
+      if (card._i !== i) return;
       setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb); var cm=card.querySelector('[data-cxd-media]'); if(cm) cm.classList.toggle('is-photo', x.p===1);
       media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
-      card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
       media.classList.remove('is-swapping');
     };
-    if (reduce) swap(); else { media.classList.add('is-swapping'); setTimeout(swap, 180); }
+    if (reduce) swap(); else { media.classList.add('is-swapping'); card._t = setTimeout(swap, 180); }
     const qa = card.querySelector('[data-cxd-qa]'); if (!qa.querySelector('.cxd-qa__panel').hidden) draw(card);
   }
   function side(card, s) {
