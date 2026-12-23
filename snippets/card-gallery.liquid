@@ -352,6 +352,13 @@
 {% render 'product-media-container-styles' %}
 
 {% stylesheet %}
+  /* CHAOS: selected color has no verified photo on this card */
+  .card-gallery slideshow-component[data-cx-no-photo] slideshow-slide { visibility: hidden; }
+  .card-gallery slideshow-component[data-cx-no-photo]::after {
+    content: 'View product'; position: absolute; inset: 0; display: grid; place-items: center;
+    background: #EEE5DE; color: #171716; font-size: 13px;
+  }
+  .card-gallery slideshow-component[data-cx-no-photo] { position: relative; }
   .card-gallery {
     position: relative;
     overflow: hidden;

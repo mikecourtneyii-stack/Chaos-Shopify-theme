@@ -421,9 +421,11 @@ export class ProductCard extends ProductCardLink {
     if (slideshow && selectedImageId) {
       const { slides = [] } = slideshow.refs;
 
-      // CHAOS: if the selected color has no slide on this card, leave the card as is
-      // rather than hiding every slide or jumping to another color.
-      if (!slides.some((slide) => slide.getAttribute('slide-id') === selectedImageId)) return;
+      // CHAOS: if the selected color has no slide on this card, hide the photos and show a
+      // plain "View product" panel instead of leaving another color's photo up.
+      const hasMatch = slides.some((slide) => slide.getAttribute('slide-id') === selectedImageId);
+      slideshow.toggleAttribute('data-cx-no-photo', !hasMatch);
+      if (!hasMatch) return;
 
       for (const slide of slides) {
         if (slide.getAttribute('variant-image') == null) continue;
