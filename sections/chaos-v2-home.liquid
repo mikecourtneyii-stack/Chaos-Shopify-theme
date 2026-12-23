@@ -132,12 +132,12 @@
 </div>
 
 <style>
-  @font-face{font-family:'Chaos Wordmark';src:url({{ 'unbounded-latin-var.woff2' | asset_url }}) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+  @font-face{font-family:'Chaos Wordmark';src:url({{ 'quicksand-latin-700.woff2' | asset_url }}) format('woff2');font-weight:300 800;font-style:normal;font-display:swap}
   #cx2-{{ section.id }}{--ink:#191918;--paper:#FAF8F4;--rose:#B87980;color:var(--ink);background:var(--paper);font-family:var(--font-body--family),"Helvetica Neue",Arial,sans-serif;font-weight:400}
   #cx2-{{ section.id }} h1,#cx2-{{ section.id }} h2,#cx2-{{ section.id }} h3{font-family:inherit;font-weight:500;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:0}
   .cx2-hero{display:grid;grid-template-columns:1fr;gap:0}
   .cx2-hero__copy{padding:22px 18px 18px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
-  #cx2-{{ section.id }} .cx2-h1{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.02em;font-size:clamp(30px,5vw,76px);line-height:1.02;animation:cx2rise .42s cubic-bezier(.22,1,.36,1) both}
+  #cx2-{{ section.id }} .cx2-h1{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;font-size:clamp(30px,5vw,76px);line-height:1.02;animation:cx2rise .42s cubic-bezier(.22,1,.36,1) both}
   @keyframes cx2rise{from{transform:translateY(10px);opacity:.001}to{transform:none;opacity:1}}
   .cx2-view{display:flex;align-items:center;gap:8px;font-size:15px}
   .cx2-view__btn{font:inherit;background:none;border:1px solid var(--ink);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer}

@@ -12,7 +12,7 @@
     "campaign": {
       "type": "chaos-campaign-v2",
       "settings": {
-        "ui_font": "dm_sans_n4"
+        "ui_font": "figtree_n4"
       }
     }
   },

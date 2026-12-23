@@ -3,7 +3,7 @@
     "campaign": {
       "type": "chaos-campaign-coll",
       "settings": {
-        "ui_font": "dm_sans_n4",
+        "ui_font": "figtree_n4",
         "launch_safe": true,
         "club_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-club-crewneck-bench.jpg?v=1797927252",
         "club_photo_label": "Pickleball Club Crewneck in Pepper beside the Stayed for the Gossip tee, backs, on a courtside bench",

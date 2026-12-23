@@ -67,10 +67,10 @@
 <style>
   {{ section.settings.ui_font | font_face: font_display: 'swap' }}
   {{ ui_med | font_face: font_display: 'swap' }}
-  @font-face{font-family:'Chaos Wordmark';src:url({{ 'unbounded-latin-var.woff2' | asset_url }}) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+  @font-face{font-family:'Chaos Wordmark';src:url({{ 'quicksand-latin-700.woff2' | asset_url }}) format('woff2');font-weight:300 800;font-style:normal;font-display:swap}
   #cxc-{{ section.id }}{--ink:#171716;--paper:#F8F6F1;--rose:#BE858B;--espresso:#493A32;--sand:#D7C5B6;--oat:#EEE7DF;--oxblood:#612D36;--line:#d9d2c8;--ease:cubic-bezier(.2,.7,.2,1);--ease-out:cubic-bezier(.16,1,.3,1);color:var(--ink);background:var(--paper);font-family:{{ section.settings.ui_font.family }},{{ section.settings.ui_font.fallback_families }};font-weight:400;overflow:clip;padding-bottom:72px}
   #cxc-{{ section.id }} h1,#cxc-{{ section.id }} h2,#cxc-{{ section.id }} h3{margin:0;color:inherit;text-transform:none}
-  #cxc-{{ section.id }} .cxc-display{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.02em;line-height:1.02}
+  #cxc-{{ section.id }} .cxc-display{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.02}
   #cxc-{{ section.id }} .cxc-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;opacity:.7}
   #cxc-{{ section.id }} .cxc-text{font-size:16px;line-height:1.55;max-width:36ch;margin:14px 0 0;opacity:.82}
   #cxc-{{ section.id }} .cxc-count{font-size:12px;letter-spacing:.04em;opacity:.6;margin:18px 0 0}
@@ -382,7 +382,7 @@
 {
   "name": "CHAOS campaign v2",
   "settings": [
-    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"dm_sans_n4"}
+    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"figtree_n4"}
   ],
   "presets": []
 }
