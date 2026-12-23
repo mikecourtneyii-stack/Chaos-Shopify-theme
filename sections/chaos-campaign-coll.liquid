@@ -327,12 +327,13 @@
   }
 </style>
 {%- capture tracks -%}
-  {%- if mode == 'fp' -%}
+  {%- comment -%} CHAOS (issue #7): the track list only earns its place with 2+ tees; with one it repeated the card below. {%- endcomment -%}
+  {%- if mode == 'fp' and collection.products_count > 1 -%}
     <ol class="cxc-tracks" aria-label="In this edit">
       {%- assign tl = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' | split: ',' -%}
       {%- for hh in tl -%}{%- assign p = all_products[hh] -%}{%- if p.handle == blank -%}{%- continue -%}{%- endif -%}
         {%- capture nm -%}{% render 'cx-short-name', title: p.title %}{%- endcapture -%}
-        <li><span>A{{ forloop.index }}</span><a href="{{ p.url }}">{{ nm | strip }}</a><span>{{ p.price | money_without_trailing_zeros }}</span></li>
+        <li><span>A{{ forloop.index }}</span><a href="{{ p.url }}">{{ nm | strip }}</a><span>{% if p.price_varies %}From {% endif %}{{ p.price_min | money_without_trailing_zeros }}</span></li>
       {%- endfor -%}
     </ol>
   {%- endif -%}

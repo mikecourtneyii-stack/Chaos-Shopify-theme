@@ -36,14 +36,19 @@
     {% assign section_collections = section_collections | split: ',' %}
   {% endif %}
 
+  {%- comment -%} CHAOS (issue #7): the directory lists only collections that have products, so shoppers never land on an empty page. Nothing is deleted. {%- endcomment -%}
+  {% assign cx_shown = 0 %}
   {% capture list_items %}
-    {% for collection in section_collections limit: max_items %}
+    {% for collection in section_collections %}
+      {% if collection.id != blank and collection.products_count == 0 %}{% continue %}{% endif %}
+      {% if cx_shown >= max_items %}{% break %}{% endif %}
+      {% if cx_shown > 0 %}
+        <!--@list/split-->
+      {% endif %}
+      {% assign cx_shown = cx_shown | plus: 1 %}
       <div class="resource-list__item">
         {% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}
       </div>
-      {% unless forloop.last %}
-        <!--@list/split-->
-      {% endunless %}
     {% endfor %}
   {% endcapture %}
 
