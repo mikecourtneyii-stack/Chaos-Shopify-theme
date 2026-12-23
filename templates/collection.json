@@ -1,14 +1,24 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
+    "campaign": {
+      "type": "chaos-campaign-coll",
+      "settings": {
+        "ui_font": "dm_sans_n4",
+        "launch_safe": true,
+        "club_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-club-crewneck-bench.jpg?v=1797927252",
+        "club_photo_label": "Pickleball Club Crewneck in Pepper beside the Stayed for the Gossip tee, backs, on a courtside bench",
+        "stl_enable": true,
+        "stl_collection": "chaos-in-motion",
+        "stl_photo": "",
+        "stl_photo_label": "Two friends walking under a stone arcade: one in the Bone Not Late. Warming Up. crop tank and Black wide-leg sweatpants, one in the Charcoal double-strap bra and crossover leggings",
+        "stl_kicker": "CHAOS / In Motion",
+        "stl_heading": "Shop the Look",
+        "stl_g1_label": "Bone + Black",
+        "stl_g1": "not-late-warming-up-crop-tank:Bone,chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants:Black",
+        "stl_g2_label": "Charcoal",
+        "stl_g2": "chaos-in-motion-bra:Charcoal:Double-Strap Bra,chaos-in-motion-leggings:Charcoal:Crossover Leggings"
+      }
+    },
     "section": {
       "type": "section",
       "blocks": {
@@ -230,10 +240,46 @@
     },
     "chaos_banner": {
       "type": "chaos-photo-banner",
-      "settings": {}
+      "settings": {},
+      "blocks": {
+        "ch_motion": {
+          "type": "collection_header",
+          "settings": {
+            "collection": "chaos-in-motion",
+            "image": "shopify://shop_images/hero-zip-coffee-walk-v6.png",
+            "heading": "chaos in motion",
+            "text": "Built to hold it together, just like you do."
+          }
+        },
+        "ch_sig": {
+          "type": "collection_header",
+          "settings": {
+            "collection": "signature-chaos",
+            "image": "shopify://shop_images/CHAOS_L01_S03S02_Black_Front_4x5_v01.jpg",
+            "heading": "signature",
+            "text": "Looks expensive. Acts like sweats.",
+            "image_2": "shopify://shop_images/CHAOS_L01_S03S02_Black_Back_4x5_v01.png"
+          }
+        },
+        "ch_pb": {
+          "type": "collection_header",
+          "settings": {
+            "collection": "out-of-the-kitchen-club",
+            "image": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Bench_4x5_v02.png",
+            "image_2": "shopify://shop_images/CHAOS_L03_P_Crew_Pepper_Back_4x5_v01.png",
+            "heading": "pickleball club"
+          }
+        }
+      },
+      "block_order": [
+        "ch_motion",
+        "ch_sig",
+        "ch_pb"
+      ]
     }
   },
   "order": [
+    "campaign",
     "chaos_banner",
     "section",
     "main"

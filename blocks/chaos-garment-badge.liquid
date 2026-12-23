@@ -1,16 +1,22 @@
 {%- comment -%}
   CHAOS garment highlight. Shows the right origin + fabric line per product.
   - Tag a product "made-in-usa" only if the blank is cut, sewn and printed in the USA (e.g. Bayside).
-  - Every other product says "Printed in the USA" (never "Made in USA": FTC rule).
+  - Products printed at a confirmed US provider say "Printed in the USA" (never "Made in USA": FTC rule).
+  - Products routed through Printify Choice (no guaranteed print location per order) show no origin line
+    (Mike, Dec 22: every claim must be accurate per garment). Listed by handle in origin_unverified.
   Fabric line is picked from the product title, SEO title and description.
 {%- endcomment -%}
 {%- liquid
   assign p = closest.product | default: product
   assign title_down = p.title | append: ' ' | append: p.metafields.global.title_tag | append: ' ' | append: p.description | strip_html | downcase
   assign tags_down = p.tags | join: ',' | downcase
+  assign origin_unverified = 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: ','
   if tags_down contains 'made-in-usa'
     assign origin = 'Made in USA'
     assign origin_note = 'Cut, sewn and printed in the USA'
+  elsif origin_unverified contains p.handle
+    assign origin = ''
+    assign origin_note = ''
   else
     assign origin = 'Printed in the USA'
     assign origin_note = 'Printed to order just for you'
@@ -28,22 +34,24 @@
 -%}
 {%- unless p.gift_card? -%}
 <div class="chaos-garment-badge" {{ block.shopify_attributes }}>
+  {%- if origin != '' -%}
   <span class="chaos-garment-badge__origin">
     {%- if origin == 'Made in USA' -%}★ {% endif -%}{{ origin }}
   </span>
-  <span class="chaos-garment-badge__note">{{ origin_note }}</span>
+  {%- endif -%}
+  {%- if origin == 'Made in USA' -%}<span class="chaos-garment-badge__note">{{ origin_note }}</span>{%- endif -%}
   {%- if fabric != '' -%}
     <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
   {%- endif -%}
+  <span class="chaos-garment-badge__photo-note">Photos are styled to show fit and feel. Your piece is printed to order, so color and placement may vary slightly.</span>
 </div>
 {%- endunless -%}
 
 {% stylesheet %}
   .chaos-garment-badge {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    align-items: baseline;
+    flex-direction: column;
+    gap: 6px;
     padding: 10px 0 4px;
     font-size: 0.8rem;
     letter-spacing: 0.08em;
@@ -58,9 +66,13 @@
   .chaos-garment-badge__fabric {
     opacity: 0.75;
   }
-  .chaos-garment-badge__fabric::before {
-    content: '·';
-    margin-inline-end: 14px;
+  .chaos-garment-badge__photo-note {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.75rem;
+    font-style: italic;
+    opacity: 0.6;
+    line-height: 1.4;
   }
 {% endstylesheet %}
 

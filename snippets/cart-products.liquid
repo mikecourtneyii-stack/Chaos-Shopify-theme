@@ -180,7 +180,16 @@
                       style="--ratio:{{ ratio }};"
                     >
                       {%- liquid
-                        echo item.image | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override
+                        assign cx_thumb = item.image
+                        assign cx_color = item.variant.option1 | downcase
+                        if cx_color == 'black'
+                          if item.product.handle contains 'heavy-hoodie'
+                            assign cx_thumb = images['CHAOS_S03_Hoodie_Black_Studio_Front_v02.png'] | default: item.image
+                          elsif item.product.handle contains 'relax-sweatpants'
+                            assign cx_thumb = images['CHAOS_S02_Joggers_Black_Studio_Front_v01.jpg'] | default: item.image
+                          endif
+                        endif
+                        echo cx_thumb | image_url: width: 250 | image_tag: class: 'cart-items__media-image border-style', style: border_override, alt: item.product.title
                       -%}
                     </a>
                   {%- endif %}
@@ -205,7 +214,7 @@
                           aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
                         {% endif %}
                       >
-                        {{- item.product.title -}}
+                        {%- render 'cx-short-name', title: item.product.title -%}
                       </a>
                       {%- render 'cart-disclosure-tooltip',
                         product: item.product,
@@ -239,16 +248,51 @@
                       or item.selling_plan_allocation != null
                     -%}
                       {%- if item.product.has_only_default_variant == false and item.item_components.size == 0 -%}
+                        {%- liquid
+                          assign cx_size_i = nil
+                          for option in item.options_with_values
+                            assign cx_on = option.name | downcase
+                            if cx_on == 'size'
+                              assign cx_size_i = forloop.index0
+                            endif
+                          endfor
+                        -%}
                         <dl class="cart-items__variants">
                           {%- for option in item.options_with_values -%}
+                            {%- unless forloop.index0 == cx_size_i -%}
                             <div class="cart-items__variant">
                               <dt class="visually-hidden">{{ option.name }}:</dt>
+                              <dd>{{- option.value -}}</dd>
+                            </div>
+                            {%- endunless -%}
+                          {%- endfor -%}
+                          {%- if cx_size_i != nil -%}
+                            <div class="cart-items__variant cx-line-size">
+                              <dt class="visually-hidden">Size:</dt>
                               <dd>
-                                {{- option.value -}}
-                                {%- if forloop.last != true %},&nbsp;{% endif -%}
+                                <label class="cx-line-size__wrap">
+                                  <span class="visually-hidden">Change size for {% render 'cx-short-name', title: item.product.title %}</span>
+                                  <select class="cx-line-size__select" data-cx-swap data-line="{{ item.index | plus: 1 }}" data-qty="{{ item.quantity }}">
+                                    {%- for v in item.product.variants -%}
+                                      {%- liquid
+                                        assign cx_match = true
+                                        for o in v.options
+                                          if forloop.index0 != cx_size_i and o != item.variant.options[forloop.index0]
+                                            assign cx_match = false
+                                          endif
+                                        endfor
+                                      -%}
+                                      {%- if cx_match -%}
+                                        {%- assign cx_incart = 0 -%}
+                                        {%- for li in cart.items -%}{%- if li.variant_id == v.id and li.key != item.key -%}{%- assign cx_incart = cx_incart | plus: li.quantity -%}{%- endif -%}{%- endfor -%}
+                                        <option value="{{ v.id }}" data-incart="{{ cx_incart }}" {% if v.id == item.variant.id %}selected{% endif %} {% unless v.available %}disabled{% endunless %}>{{ v.options[cx_size_i] }}</option>
+                                      {%- endif -%}
+                                    {%- endfor -%}
+                                  </select>
+                                </label>
                               </dd>
                             </div>
-                          {%- endfor -%}
+                          {%- endif -%}
                         </dl>
                       {%- endif -%}
 
@@ -410,6 +454,10 @@
                   role="cell"
                   headers="productTotal"
                 >
+                  {%- if item.original_line_price > item.final_line_price -%}
+                    <s class="cx-line-was"><span class="visually-hidden">Regular price </span>{{ item.original_line_price | money }}</s>
+                    <span class="visually-hidden">Set price </span>
+                  {%- endif -%}
                   <text-component value="{{ price | strip_html }}"
                     ><bdi>{{ price }}</bdi></text-component
                   >

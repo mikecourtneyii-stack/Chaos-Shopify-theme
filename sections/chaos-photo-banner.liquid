@@ -1,10 +1,12 @@
+{%- capture cx_legacy -%}{% render 'cx-legacy-hidden' %}{%- endcapture -%}
+{%- if cx_legacy != '1' -%}
 {%- liquid
   assign handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
   assign file = section.settings.image_asset
   if file == blank and template.name == 'collection' and handles contains collection.handle
     assign file = 'chaos-banner-' | append: collection.handle | append: '.webp'
   endif
-  assign letter_handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
+  assign letter_handles = '' | split: ','
   assign lettering = blank
   if template.name == 'collection' and letter_handles contains collection.handle
     assign lettering = 'chaos-lettering-' | append: collection.handle | append: '.webp'
@@ -18,8 +20,14 @@
 -%}
 {%- liquid
   assign clean_header = false
-  if template.name == 'collection' and lettering != blank and collection.products_count > 0
+  assign hero = nil
+  if template.name == 'collection' and collection.products_count > 0
     assign clean_header = true
+    for block in section.blocks
+      if block.settings.collection != blank and block.settings.collection.handle == collection.handle
+        assign hero = block
+      endif
+    endfor
   endif
 -%}
 {%- if clean_header -%}
@@ -31,19 +39,34 @@
       assign short = short | append: '. ' | append: parts[1]
     endif
     assign last_char = short | slice: -1
-    unless last_char == '.' or last_char == '!' or last_char == '?'
+    unless last_char == '.' or last_char == '!' or last_char == '?' or short == blank
       assign short = short | append: '.'
     endunless
+    if hero and hero.settings.text != blank
+      assign short = hero.settings.text
+    endif
   -%}
-  <section class="chaos-band">
-    <p class="chaos-band__eyebrow">The collection</p>
-    <h1 class="chaos-band__title">
-      <img class="chaos-band__lettering" src="{{ lettering | asset_url }}" alt="{{ collection.title | escape }}" width="1400" height="436">
-    </h1>
-    {%- if desc != blank -%}<p class="chaos-band__text">{{ short }}</p>{%- endif -%}
-  </section>
+  {%- if hero and hero.settings.image != blank -%}
+    <section class="cx-ch cx-ch--photo" {{ hero.shopify_attributes }}>
+      <div class="cx-ch__media{% if hero.settings.image_2 != blank %} cx-ch__media--two{% endif %}">
+        {{ hero.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '800,1200,1800,2400', alt: hero.settings.image.alt, style: hero.settings.focal_style }}
+        {%- if hero.settings.image_2 != blank -%}
+          {{ hero.settings.image_2 | image_url: width: 1600 | image_tag: loading: 'eager', sizes: '50vw', widths: '600,1000,1600', alt: hero.settings.image_2.alt }}
+        {%- endif -%}
+      </div>
+      <div class="cx-ch__copy">
+        <h1 class="cx-ch__title">{{ hero.settings.heading | default: collection.title | escape }}</h1>
+        {%- if short != blank -%}<p class="cx-ch__text">{{ short }}</p>{%- endif -%}
+      </div>
+    </section>
+  {%- else -%}
+    <section class="cx-ch cx-ch--text">
+      <h1 class="cx-ch__title">{{ collection.title | escape }}</h1>
+      {%- if short != blank -%}<p class="cx-ch__text">{{ short }}</p>{%- endif -%}
+    </section>
+  {%- endif -%}
   <style>
-    .shopify-section:has(.chaos-band) + .shopify-section { display: none; }
+    .shopify-section:has(.cx-ch) + .shopify-section { display: none; }
   </style>
 {%- elsif file != blank -%}
   <section class="chaos-photo-banner{% if lettering != blank %} chaos-photo-banner--lettered{% endif %}">
@@ -60,6 +83,7 @@
       <style>[id*="__main"].shopify-section { display: none; }</style>
     {%- endif -%}
   </section>
+{%- endif -%}
 {%- endif -%}
 
 {% stylesheet %}
@@ -79,15 +103,22 @@
     display: inline-block; padding: 14px 32px; border-radius: 999px; background: #333330; color: #f1ede5;
     font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; text-decoration: none;
   }
-  .chaos-band { background: #f4e8e4; text-align: center; padding: 44px 24px 40px; }
-  .chaos-band__eyebrow { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.32em; text-transform: uppercase; color: #a8615f; }
-  .chaos-band__title { margin: 0; line-height: 0; }
-  .chaos-band__lettering { display: inline-block; width: min(80vw, 560px); height: auto; filter: drop-shadow(0 10px 14px rgba(120, 60, 58, 0.2)); }
-  .chaos-band__text { max-width: 30em; margin: 20px auto 0; font-size: 16px; line-height: 1.55; color: #333330; }
+  .cx-ch { color: #2b211b; background: #fff; }
+  .cx-ch--photo { position: relative; color: #fff; }
+  .cx-ch__media { display: grid; grid-template-columns: 1fr; background: #e9e1d6; }
+  .cx-ch__media--two { grid-template-columns: 1fr 1fr; }
+  .cx-ch__media img { display: block; width: 100%; height: min(70vh, 680px); object-fit: cover; object-position: center 30%; }
+  .cx-ch--photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(28,20,15,.55) 0%, rgba(28,20,15,.1) 35%, rgba(28,20,15,0) 55%); pointer-events: none; }
+  .cx-ch__copy { position: absolute; z-index: 1; left: clamp(20px, 4vw, 64px); right: 20px; bottom: clamp(28px, 4vw, 56px); }
+  .cx-ch__title { margin: 0; font-family: var(--font-heading--family); font-weight: 800; font-size: clamp(40px, 5.4vw, 88px); line-height: .92; letter-spacing: -.035em; text-transform: uppercase; color: inherit; }
+  .cx-ch__text { margin: 14px 0 0; max-width: 34em; font-size: 16px; line-height: 1.5; color: inherit; opacity: .9; }
+  .cx-ch--text { padding: clamp(48px, 6vw, 88px) clamp(16px, 3vw, 48px) clamp(8px, 1vw, 16px); }
+  .cx-ch--text .cx-ch__text { color: #6b5d53; opacity: 1; }
   @media (max-width: 749px) {
-    .chaos-band { padding: 32px 20px 28px; }
-    .chaos-band__lettering { width: 86vw; }
-    .chaos-band__text { font-size: 15px; max-width: 24em; }
+    .cx-ch__media img { height: auto; aspect-ratio: 4 / 5; }
+    .cx-ch__media--two img { aspect-ratio: 3 / 5; }
+    .cx-ch__title { font-size: clamp(36px, 11vw, 52px); }
+    .cx-ch__text { font-size: 15px; }
     .chaos-photo-banner { padding: 0; margin-top: 0; }
     .chaos-photo-banner img.chaos-photo-banner__lettering { margin-top: -28px; width: 86vw; }
   }
@@ -98,6 +129,20 @@
   "name": "CHAOS photo banner",
   "settings": [
     { "type": "text", "id": "image_asset", "label": "Theme asset filename (blank = automatic for collection/About)" }
+  ],
+  "blocks": [
+    {
+      "type": "collection_header",
+      "name": "Collection header",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "image_picker", "id": "image_2", "label": "Second photo (side by side)" },
+        { "type": "text", "id": "heading", "label": "Heading (defaults to collection name)" },
+        { "type": "text", "id": "text", "label": "Line under the heading (defaults to the description)" },
+        { "type": "text", "id": "focal_style", "label": "Photo position (CSS)", "default": "object-position: center 30%" }
+      ]
+    }
   ],
   "presets": [{ "name": "CHAOS photo banner" }]
 }
