@@ -1,3 +1,5 @@
+{%- capture cx_legacy -%}{% render 'cx-legacy-hidden' %}{%- endcapture -%}
+{%- if cx_legacy != '1' -%}
 {%- liquid
   assign handles = 'signature-chaos,out-of-the-kitchen-club,personal-summer,flour-and-disorder' | split: ','
   assign file = section.settings.image_asset
@@ -81,6 +83,7 @@
       <style>[id*="__main"].shopify-section { display: none; }</style>
     {%- endif -%}
   </section>
+{%- endif -%}
 {%- endif -%}
 
 {% stylesheet %}

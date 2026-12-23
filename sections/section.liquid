@@ -1,3 +1,5 @@
+{%- capture cx_legacy -%}{% render 'cx-legacy-hidden' %}{%- endcapture -%}
+{%- if cx_legacy != '1' -%}
 {% capture children %}
   {% content_for 'blocks' %}
 {% endcapture %}
@@ -8,6 +10,7 @@
   section_id: section.id,
   background_color: section.settings.background_color
 %}
+{%- endif -%}
 
 {% schema %}
 {

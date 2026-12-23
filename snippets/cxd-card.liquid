@@ -37,6 +37,7 @@
       assign p = all_products[h]
       assign cx_c = ''
       assign cx_p = ''
+      assign cx_fl = ''
       if p.price_min < low
         assign low = p.price_min
       endif
@@ -109,13 +110,15 @@
             assign cx_f = '14944814884984862711_2048.jpg|chaos-in-motion-charcoal-leggings-worn.jpg'
             assign cx_b = '|318012980811998836_2048.jpg'
             assign cx_p = '0|1'
+            # Charcoal leggings have no rear view: the 2nd image is the front flat, labeled On model / Flat.
+            assign cx_fl = '0|1'
             assign cx_x = '#191919|#5c5a68'
             assign cx_k = '0.95|0.95'
             assign cx_kb = '1|1'
           when 'chaos-in-motion-bra'
             assign cx_c = 'Black|Charcoal'
             assign cx_f = '2296449134021438124_2048.jpg|chaos-in-motion-charcoal-bra-worn.jpg'
-            assign cx_b = '1466470076460881011_2048.jpg|18411235731181383975_2048.jpg'
+            assign cx_b = '1466470076460881011_2048.jpg|17902678846333535889_2048.jpg'
             assign cx_p = '0|1'
             assign cx_x = '#1c1c1c|#636170'
             assign cx_k = '0.977|0.977'
@@ -205,6 +208,7 @@
       assign kk = cx_k | split: '|'
       assign kkb = cx_kb | split: '|'
       assign pp = cx_p | split: '|'
+      assign fl = cx_fl | split: '|'
       assign ci = -1
       assign si = -1
       for o in p.options_with_values
@@ -227,7 +231,7 @@
       {%- assign ws = col | split: ' ' -%}
       {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"fl":{% if fl[i] == '1' %}1{% else %}0{% endif %},"f":{{ cdn | append: vf | json }},"b":{% if vb != '' %}{{ cdn | append: vb | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -253,6 +257,7 @@
             assign init_k = kk[i] | default: 1
             assign init_kb = kkb[i] | default: 1
             assign init_p = pp[i] | default: '0'
+            assign init_fl = fl[i] | default: '0'
           endif
         endif
       -%}
@@ -266,8 +271,8 @@
     </a>
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
-    <button type="button" aria-pressed="true" data-cxd-side="front">Front</button>
-    <button type="button" aria-pressed="false" data-cxd-side="back">Back</button>
+    <button type="button" aria-pressed="true" data-cxd-side="front">{% if init_fl == '1' %}On model{% else %}Front{% endif %}</button>
+    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_fl == '1' %}Flat{% else %}Back{% endif %}</button>
   </div>
   <div class="cxd-card__body">
     <div class="cxd-card__meta">
