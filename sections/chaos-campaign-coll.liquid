@@ -48,12 +48,14 @@
     when 'the-fine-print'
       assign mode = 'fp'
       assign asset = 'mood-fineprint.jpg'
-      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/2060060182060530933_2048_gpu.jpg~1.1~Thermostat Trust Issues Tee in Ivory, back'
+      assign still = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/441919278438605083_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, front;https://cdn.shopify.com/s/files/1/0805/9872/8895/files/12945240437019857372_2048_gpu.jpg~1.1~Side Quest Club Tee in Blossom, back'
       assign still_bg = '#E6DACD'
       assign kicker = 'The Fine Print'
       assign heading = 'Read it twice.'
       assign text = ''
-      assign colors = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt:Blossom|chaos-personal-summer-club-tee-my-thermostat-has-trust-issues:Ivory'
+      assign colors = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt:Blossom'
+      # Thermostat tee is out for now (Mike, Dec 22): never list it on this line page.
+      assign skip = 'chaos-personal-summer-club-tee-my-thermostat-has-trust-issues'
     when 'chaos-in-motion'
       assign mode = 'mo'
       assign asset = 'mood-motion.jpg'
@@ -326,7 +328,7 @@
 {%- capture tracks -%}
   {%- if mode == 'fp' -%}
     <ol class="cxc-tracks" aria-label="In this edit">
-      {%- assign tl = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt,chaos-personal-summer-club-tee-my-thermostat-has-trust-issues' | split: ',' -%}
+      {%- assign tl = 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' | split: ',' -%}
       {%- for hh in tl -%}{%- assign p = all_products[hh] -%}{%- if p.handle == blank -%}{%- continue -%}{%- endif -%}
         {%- capture nm -%}{% render 'cx-short-name', title: p.title %}{%- endcapture -%}
         <li><span>A{{ forloop.index }}</span><a href="{{ p.url }}">{{ nm | strip }}</a><span>{{ p.price | money_without_trailing_zeros }}</span></li>
