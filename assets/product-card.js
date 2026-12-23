@@ -418,8 +418,20 @@ export class ProductCard extends ProductCardLink {
 
     const selectedImageId = this.variantPicker?.selectedOption.dataset.optionMediaId;
 
+    // CHAOS: a swatch with no image of its own must not leave another color's photo up.
+    if (slideshow && !selectedImageId) {
+      slideshow.toggleAttribute('data-cx-no-photo', true);
+      return;
+    }
+
     if (slideshow && selectedImageId) {
       const { slides = [] } = slideshow.refs;
+
+      // CHAOS: if the selected color has no slide on this card, hide the photos and show a
+      // plain "View product" panel instead of leaving another color's photo up.
+      const hasMatch = slides.some((slide) => slide.getAttribute('slide-id') === selectedImageId);
+      slideshow.toggleAttribute('data-cx-no-photo', !hasMatch);
+      if (!hasMatch) return;
 
       for (const slide of slides) {
         if (slide.getAttribute('variant-image') == null) continue;
