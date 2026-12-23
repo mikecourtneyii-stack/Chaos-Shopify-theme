@@ -108,6 +108,13 @@
         {% liquid
           # CHAOS: hover image skips photos retired for accuracy (alt contains "retired")
           assign chaos_secondary = nil
+          # Hover only pairs the marked card-front with its card-back (same color). If the primary
+          # image is anything else (e.g. a matched color from search), show no hover rather than
+          # risk another color's photo (issue #7).
+          assign chaos_primary_alt = featured_image.alt | downcase
+          unless chaos_primary_alt contains 'card-front'
+            assign image_hover = false
+          endunless
           if image_hover and resource.media.size > 1
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase

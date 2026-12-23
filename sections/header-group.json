@@ -17,7 +17,7 @@
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "One free size exchange per item · Made to order, arrives in 5–12 business days",
+            "text": "One free size exchange per item · Made to order, estimated arrival 5–12 business days",
             "link": "/policies/refund-policy",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
