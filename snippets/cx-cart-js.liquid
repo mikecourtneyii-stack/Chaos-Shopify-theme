@@ -90,7 +90,7 @@
         // Line keys can change when the set discount moves between lines, so find the original line again.
         const props = JSON.stringify(line.properties || {});
         const plan = line.selling_plan_allocation?.selling_plan?.id || null;
-        const orig = mid.items.find((i) => i.variant_id === oldId && JSON.stringify(i.properties || {}) === props && (i.selling_plan_allocation?.selling_plan?.id || null) === plan);
+        const orig = mid.items.find((i) => i.key === line.key) || mid.items.find((i) => i.variant_id === oldId && JSON.stringify(i.properties || {}) === props && (i.selling_plan_allocation?.selling_plan?.id || null) === plan);
         if (!orig) throw Object.assign(new Error('The new size was added. Please check your bag for the old size.'), { cx: true });
         try { return await j('/cart/change.js', { id: orig.key, quantity: Math.max(0, orig.quantity - qty), sections: sections.join(',') }); }
         catch (err) { throw Object.assign(new Error('The new size was added, but the old one could not be removed. Please remove it from your bag.'), { cx: true }); }
