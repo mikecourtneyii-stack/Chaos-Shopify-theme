@@ -87,19 +87,8 @@
             </span>
           </div>
         {%- elsif variant_style == 'swatch' or block_settings.variant_style == 'buttons' -%}
-          {%- liquid
-            # CHAOS: round color swatches for the Color option (option values carry no swatch data from Printify)
-            assign chaos_is_color = false
-            assign chaos_opt_name = product_option.name | downcase
-            if chaos_opt_name == 'color' or chaos_opt_name == 'colour'
-              assign chaos_is_color = true
-            endif
-            if variant_style == 'swatch'
-              assign chaos_is_color = false
-            endif
-          -%}
           <fieldset
-            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}{% if chaos_is_color %} chaos-color-option{% endif %}"
+            class="variant-option variant-option--buttons{% if variant_style == 'swatch' %} variant-option--swatches{% else %} variant-option--{{ settings.variant_button_width }}{% endif %}"
             data-fieldset-index="{{ fieldset_index }}"
             ref="fieldsets[]"
             {{ option_id_attribute }}
@@ -108,65 +97,14 @@
               {{ product_option.name | escape -}}
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
-              {%- elsif chaos_is_color -%}
-                <span class="chaos-color-option__value">: {{ product_option.selected_value }}</span>
-              {%- endif %}
-              {%- if chaos_opt_name == 'size' -%}
-                {%- assign chaos_pt = product.title -%}
-                {%- if chaos_pt contains 'Fitted' or chaos_pt contains 'Hoodie' or chaos_pt contains 'Sweatpants' or chaos_pt contains 'Tee' or chaos_pt contains 'Leggings' or chaos_pt contains 'Bra' or chaos_pt contains 'Crop Tank' -%}
-                <a href="#" class="chaos-size-guide-link" onclick="var c=document.querySelector('.chaos-size-chart');if(c){var d=c.closest('details');if(d){d.open=true;}(d||c).scrollIntoView({behavior:'smooth',block:'start'});}return false;">Size guide</a>
-                {%- else -%}
-                <a href="/pages/contact" class="chaos-size-guide-link">Ask about sizing</a>
-                {%- endif -%}
               {%- endif %}
             </legend>
             {%- for product_option_value in product_option.values -%}
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
-              {%- liquid
-                assign chaos_hex = ''
-                if chaos_is_color
-                  # Dec 21: hex sampled from each color's own product view first
-                  capture chaos_hex
-                    render 'cx-color-hex', name: product_option_value.name
-                  endcapture
-                  assign chaos_hex = chaos_hex | strip
-                endif
-                if chaos_is_color and chaos_hex == blank
-                  case product_option_value.name
-                    when 'White'
-                      assign chaos_hex = '#ffffff'
-                    when 'Black'
-                      assign chaos_hex = '#1f1f1f'
-                    when 'Ivory'
-                      assign chaos_hex = '#f2ead6'
-                    when 'Soft Cream'
-                      assign chaos_hex = '#efe6d2'
-                    when 'Bone'
-                      assign chaos_hex = '#e8e0d0'
-                    when 'Ecru'
-                      assign chaos_hex = '#e2d6bd'
-                    when 'Butter'
-                      assign chaos_hex = '#f3dc8b'
-                    when 'Blossom'
-                      assign chaos_hex = '#f3c6cf'
-                    when 'Violet'
-                      assign chaos_hex = '#b8a5d6'
-                    when 'Sage'
-                      assign chaos_hex = '#a9b49a'
-                    when 'Charcoal'
-                      assign chaos_hex = '#4a4a4a'
-                    when 'Athletic Heather'
-                      assign chaos_hex = '#b9b9b9'
-                    else
-                      assign chaos_hex = '#d9d2cc'
-                  endcase
-                endif
-              -%}
               <label
-                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}{% if chaos_is_color %} chaos-color-swatch{% endif %}"
-                {% if chaos_is_color %}style="--chaos-swatch: {{ chaos_hex }};" title="{{ product_option_value.name | escape }}"{% endif %}
+                class="variant-option__button-label{% if variant_style == 'swatch' %} variant-option__button-label--has-swatch{% endif %}"
               >
                 <input
                   type="radio"
@@ -208,8 +146,7 @@
                   {% render 'swatch',
                     swatch: product_option_value.swatch,
                     variant_image: featured_media,
-                    mode: 'unscaled',
-                    label: product_option_value.name
+                    mode: 'unscaled'
                   %}
                 {% else %}
                   {% if product_option_value.available == true %}
@@ -308,33 +245,4 @@
 {% endunless %}
 
 {% render 'swatch-styles' %}
-
-{% stylesheet %}
-  .variant-option.chaos-color-option { display: flex !important; flex-wrap: wrap; gap: 14px; grid-template-columns: none !important; }
-  .chaos-color-option legend { width: 100%; }
-  .chaos-color-option__value { font-weight: 400; }
-  .variant-option__button-label.chaos-color-swatch {
-    width: 32px !important; max-width: 32px !important; height: 32px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; flex: 0 0 32px !important; aspect-ratio: 1;
-    border-radius: 50%; background: var(--chaos-swatch) !important;
-    border: 1px solid rgb(0 0 0 / 0.18) !important;
-    box-shadow: 0 0 0 3px var(--color-background);
-    overflow: hidden;
-  }
-  .variant-option .variant-option__button-label.chaos-color-swatch:has(input:checked),
-  .variant-option .variant-option__button-label.chaos-color-swatch:hover {
-    background: var(--chaos-swatch) !important; background-color: var(--chaos-swatch) !important;
-  }
-  .variant-option .chaos-color-swatch::before, .variant-option .chaos-color-swatch::after,
-  .variant-option .chaos-color-swatch .variant-option__button-label__pill { display: none !important; }
-  .variant-option__button-label.chaos-color-swatch:has(input:checked) {
-    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 3px var(--color-foreground);
-  }
-  .chaos-color-swatch .variant-option__button-label__text,
-  .chaos-color-swatch .variant-option__button-label__pill { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .chaos-color-swatch input { cursor: pointer; }
-  .variant-option legend:has(.chaos-size-guide-link) { display: flex; justify-content: space-between; align-items: baseline; width: 100%; }
-  /* CHAOS: one clear Add to cart; Shop Pay and other wallets stay available at checkout */
-  .shopify-payment-button, shopify-accelerated-checkout, .shopify-payment-button__more-options { display: none !important; }
-  .chaos-size-guide-link { font-size: 0.8125rem; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
-{% endstylesheet %}
 {% render 'variant-picker-styles' %}

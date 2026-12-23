@@ -94,9 +94,7 @@
           class="sticky-add-to-cart__title"
           data-testid="sticky-product-title"
         >
-          {%- comment -%} CHAOS: short product name (cx-short-name) instead of the full SEO title {%- endcomment -%}
-          {%- capture cx_sticky_title -%}{%- render 'cx-short-name', title: product.title -%}{%- endcapture -%}
-          {{ cx_sticky_title | strip | default: product.title | escape }}
+          {{ product.title | escape }}
         </p>
         <div
           class="sticky-add-to-cart__variant"

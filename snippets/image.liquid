@@ -17,8 +17,6 @@
   {% assign image_height_2x = height | default: image_height | times: 2 %}
   {% assign image_height_3x = height | default: image_height | times: 3 %}
   {% assign image_alt_text = image.alt | default: alt_text_fallback | default: '' %}
-{%- # CHAOS: card-front/card-back/retired are internal markers used by card-gallery; keep them out of the public alt -%}
-{% assign image_alt_text = image_alt_text | remove: ', card-front' | remove: ', card-back' | remove: ', retired-from-gallery' | remove: 'card-front' | remove: 'card-back' | remove: 'retired-from-gallery' | remove: 'retired-photo' | strip %}
 
   {% capture image_srcset -%}
     {{ image | image_url: height: image_height }} 1x, {{ image | image_url: height: image_height_2x }} 2x, {{ image | image_url: height: image_height_3x }} 3x

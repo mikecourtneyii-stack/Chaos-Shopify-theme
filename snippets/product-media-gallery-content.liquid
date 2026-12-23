@@ -145,140 +145,18 @@
   else
     assign sorted_media = selected_product.media
   endif
-  # CHAOS (Dec 21): per-color gallery. Every media item is classified by color + view in snippets/cx-media-map.
-  # The selected color shows only its own photos (front, back, on-model, lifestyle, video, details); other colors and
-  # anything unverified are hidden rather than shown under the wrong color.
-  assign cx_gallery_done = false
-  capture cx_map
-    render 'cx-media-map', handle: selected_product.handle
-  endcapture
-  assign cx_map = cx_map | strip
-  assign cx_color_i = nil
-  for o in selected_product.options_with_values
-    assign cx_on = o.name | downcase
-    if cx_on == 'color' or cx_on == 'colour'
-      assign cx_color_i = forloop.index0
-    endif
-  endfor
-  if cx_map != blank and cx_color_i != nil
-    assign cx_sel = selected_product.options_with_values[cx_color_i].selected_value
-    assign cx_first_c = selected_product.selected_or_first_available_variant.options[cx_color_i]
-    if selected_product.selected_variant == blank and cx_sel == cx_first_c
-      # bare URL: the color the lead photo shows (cx-cart-js then selects that swatch)
-      assign cx_sel = ''
-      assign cx_fid = selected_product.featured_media.id | append: ''
-      assign cx_entries = cx_map | split: '|'
-      for e in cx_entries
-        assign cx_p = e | split: ':'
-        if cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
-          assign cx_sel = cx_p[1]
-        endif
-      endfor
-      if cx_sel == ''
-        assign cx_sel = selected_product.selected_or_first_available_variant.options[cx_color_i]
-      endif
-    endif
-    assign cx_views = 'F,B,M,MB,L,V,D' | split: ','
-    assign cx_out = '' | split: ','
-    assign cx_has_f = false
-    assign cx_has_b = false
-    assign cx_d = 0
-    assign cx_entries = cx_map | split: '|'
-    for v in cx_views
-      for e in cx_entries
-        assign cx_p = e | split: ':'
-        if cx_p[2] != v
-          continue
-        endif
-        if cx_p[1] != cx_sel and cx_p[1] != '*'
-          continue
-        endif
-        assign cx_mid = cx_p[0] | plus: 0
-        assign cx_one = selected_product.media | where: 'id', cx_mid
-        if cx_one.size == 0
-          continue
-        endif
-        assign cx_alt = cx_one.first.alt | downcase
-        if cx_alt contains 'retired' and v != 'F' and v != 'B'
-          continue
-        endif
-        if v == 'D'
-          if cx_d >= 2
-            continue
-          endif
-          assign cx_d = cx_d | plus: 1
-        endif
-        if v == 'F'
-          assign cx_has_f = true
-        endif
-        if v == 'B'
-          assign cx_has_b = true
-        endif
-        assign cx_out = cx_out | concat: cx_one
-      endfor
-      # our own laid-flat front/back only when the provider has none for this color
-      if v == 'B'
-        for e in cx_entries
-          assign cx_p = e | split: ':'
-          if cx_p[1] != cx_sel and cx_p[1] != '*'
-            continue
-          endif
-          assign cx_mid = cx_p[0] | plus: 0
-          assign cx_one = selected_product.media | where: 'id', cx_mid
-          if cx_one.size == 0
-            continue
-          endif
-          assign cx_alt = cx_one.first.alt | downcase
-          if cx_alt contains 'retired'
-            continue
-          endif
-          if cx_p[2] == 'F2' and cx_has_f == false
-            assign cx_out = cx_one | concat: cx_out
-          elsif cx_p[2] == 'B2' and cx_has_b == false
-            assign cx_out = cx_out | concat: cx_one
-          endif
-        endfor
-      endif
-    endfor
-    if cx_out.size > 0
-      assign sorted_media = cx_out | slice: 0, 8
-      assign cx_gallery_done = true
-    endif
-  endif
   # CHAOS: curated gallery. Lead image, then lifestyle (non-square) shots, then a few square mockups; max 6.
-  # With 2+ lifestyle photos, flat Printify mockups are hidden, except one whose alt text contains "back".
-  if sorted_media.size > 1 and cx_gallery_done != true
+  # With 2+ lifestyle photos, flat Printify mockups (sleeve/shoulder/back close-ups) are hidden entirely.
+  if sorted_media.size > 1
     assign chaos_head = sorted_media | slice: 0, 1
     assign chaos_life = '' | split: ','
     assign chaos_square = '' | split: ','
-    assign chaos_back = '' | split: ','
-    assign chaos_video = '' | split: ','
     for media in sorted_media offset: 1
       assign chaos_one = sorted_media | where: 'id', media.id
-      assign chaos_alt_check = media.alt | downcase
-      if chaos_alt_check contains 'retired'
-        # photos retired for accuracy (alt text "retired-photo"): kept in Shopify, never shown
-        continue
-      endif
-      if media.media_type == 'video' or media.media_type == 'external_video'
-        # CHAOS: product videos show right after the lead photo
-        if chaos_video.size == 0
-          assign chaos_video = chaos_one
-        endif
-        continue
-      endif
-      if media.aspect_ratio < 0.6
-        # tall Printify flat drawings (e.g. sweatpants 972x2048): never shown
-        continue
-      elsif media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
+      if media.aspect_ratio < 0.99 or media.aspect_ratio > 1.01
         assign chaos_life = chaos_life | concat: chaos_one
       else
-        assign chaos_alt_down = media.alt | downcase
-        if chaos_back.size == 0 and chaos_alt_down contains 'back'
-          assign chaos_back = chaos_one
-        else
-          assign chaos_square = chaos_square | concat: chaos_one
-        endif
+        assign chaos_square = chaos_square | concat: chaos_one
       endif
     endfor
     assign chaos_life_total = chaos_life.size
@@ -298,14 +176,7 @@
     else
       assign chaos_square = chaos_square | slice: 0, chaos_square_max
     endif
-    # CHAOS: a mockup whose alt text says "back" always shows, so shoppers see the back print.
-    assign chaos_head_alt = chaos_head.first.alt | downcase
-    if chaos_head_alt contains 'laid flat'
-      # CHAOS: gallery leads with the front flat, so the back flat and model photos come before the video
-      assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_video | concat: chaos_back | concat: chaos_square | slice: 0, 6
-    else
-      assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
-    endif
+    assign sorted_media = chaos_head | concat: chaos_life | concat: chaos_square | slice: 0, 6
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
@@ -770,7 +641,6 @@
                         assign focal_point_style = 'object-position: ' | append: media.presentation.focal_point | append: ';'
                       endif
                     %}
-                    {%- capture chaos_thumb_alt -%}{%- render 'chaos-alt', media: media -%}{%- endcapture -%}
                     {{
                       media.preview_image
                       | image_url: width: 1024
@@ -778,7 +648,7 @@
                         loading: 'lazy',
                         sizes: 'auto, 110, (min-width: 750px) 160',
                         widths: '240, 352, 832, 1200',
-                        alt: chaos_thumb_alt,
+                        alt: media.alt,
                         style: focal_point_style
                       | escape
                     }}

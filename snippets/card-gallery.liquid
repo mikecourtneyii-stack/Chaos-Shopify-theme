@@ -97,22 +97,6 @@
       {% liquid
         assign featured_media = product.featured_media
 
-        # CHAOS: cards lead with the clean flat (media alt contains "card-front"),
-        # the back flat (alt "card-back") is the hover/second slide; model photos stay on the product page.
-        assign chaos_card_front = null
-        assign chaos_card_back = null
-        for chaos_m in product.media
-          assign chaos_m_alt = chaos_m.alt | downcase
-          if chaos_card_front == null and chaos_m_alt contains 'card-front'
-            assign chaos_card_front = chaos_m
-          elsif chaos_card_back == null and chaos_m_alt contains 'card-back'
-            assign chaos_card_back = chaos_m
-          endif
-        endfor
-        if chaos_card_front
-          assign featured_media = chaos_card_front
-        endif
-
         assign featured_media_loading = 'lazy'
         assign featured_media_sizes = 'auto, ' | append: image_sizes
         if section.index == null or section.index < 5
@@ -153,13 +137,6 @@
 
           assign other_media = product.media | reject: 'src', product.featured_media
           assign media_list_to_show = product.featured_media | concat: other_media
-          if chaos_card_front
-            assign media_list_to_show = product.media | where: 'id', chaos_card_front.id
-            if chaos_card_back
-              assign chaos_back_list = product.media | where: 'id', chaos_card_back.id
-              assign media_list_to_show = media_list_to_show | concat: chaos_back_list
-            endif
-          endif
 
           # Don't overfetch media if we don't need to
           assign max_visible_slide_count = 1
@@ -172,11 +149,6 @@
           capture slides
             for media in media_list_to_show
               assign hidden = false
-              # CHAOS: photos retired for accuracy (alt contains "retired") never show on product cards
-              assign chaos_alt_check = media.alt | downcase
-              if forloop.first == false and chaos_alt_check contains 'retired' and chaos_card_front == null
-                continue
-              endif
               assign attributes = ''
               if variant_images contains media.src
                 assign attributes = 'variant-image'

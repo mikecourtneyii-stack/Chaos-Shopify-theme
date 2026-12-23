@@ -3,23 +3,18 @@
   {% assign product_title = '<p role="heading" aria-level="3">' | append: text | append: '</p>' %}
   {% render 'text', fallback_text: product_title, block: block %}
 {% else %}
-  {% capture display_title %}{% render 'cx-short-name', title: closest.product.title %}{% endcapture %}{% assign display_title = display_title | strip %}
-  {% assign override_text = nil %}
-  {% if display_title != closest.product.title %}
-    {% assign override_text = block.settings.text | replace: closest.product.title, display_title %}
-  {% endif %}
-  {% assign product_title = '<p role="heading" aria-level="3">' | append: display_title | append: '</p>' %}
+  {% assign product_title = '<p role="heading" aria-level="3">' | append: closest.product.title | append: '</p>' %}
   <a
     class="contents user-select-text"
     ref="productTitleLink"
     href="{{ closest.product.url }}"
   >
-    {% render 'text', fallback_text: product_title, block: block, override_text: override_text %}
+    {% render 'text', fallback_text: product_title, block: block %}
   </a>
   {%- comment -%} CHAOS: fit label so the two stacked tees read differently at a glance. {%- endcomment -%}
-  {%- if closest.product.title contains 'Stacked' and closest.product.title contains 'Fitted' -%}
+  {%- if closest.product.title contains 'Fitted' -%}
     <p class="chaos-fit-label">Slim fit</p>
-  {%- elsif closest.product.title contains 'Stacked' and closest.product.title contains 'Oversized' -%}
+  {%- elsif closest.product.title contains 'Oversized' -%}
     <p class="chaos-fit-label">Oversized fit</p>
   {%- endif -%}
   <style>.chaos-fit-label{margin:2px 0 0;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.65;}</style>

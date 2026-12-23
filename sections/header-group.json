@@ -17,20 +17,7 @@
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "Free size exchange on every order · Made to order, ships in 1–2 weeks",
-            "link": "/policies/refund-policy",
-            "font": "var(--font-subheading--family)",
-            "font_size": "0.75rem",
-            "weight": "",
-            "letter_spacing": "normal",
-            "case": "none"
-          },
-          "blocks": {}
-        },
-        "announcement_gift": {
-          "type": "_announcement",
-          "settings": {
-            "text": "Gifting before Christmas? Send a digital gift card. It arrives instantly.",
+            "text": "Not sure her size? CHAOS gift cards arrive instantly by email. Shirts ship after Christmas.",
             "link": "shopify://products/chaos-digital-gift-card",
             "font": "var(--font-subheading--family)",
             "font_size": "0.75rem",
@@ -38,8 +25,7 @@
             "letter_spacing": "normal",
             "case": "none"
           },
-          "blocks": {},
-          "disabled": true
+          "blocks": {}
         }
       },
       "block_order": [
@@ -72,11 +58,11 @@
           "type": "_header-menu",
           "static": true,
           "settings": {
-            "menu": "relaunch-preview-nav",
-            "type_font_primary_size": "0.9375rem",
+            "menu": "main-menu",
+            "type_font_primary_size": "0.875rem",
             "menu_font_style": "inverse",
             "type_font_primary_link": "body",
-            "type_case_primary_link": "none",
+            "type_case_primary_link": "uppercase",
             "menu_style": "featured_products",
             "featured_products_aspect_ratio": "4 / 5",
             "featured_collections_aspect_ratio": "16 / 9",
@@ -91,14 +77,14 @@
       },
       "settings": {
         "logo_position": "center",
-        "menu_position": "left",
-        "menu_row": "top",
+        "menu_position": "center",
+        "menu_row": "bottom",
         "show_search": true,
         "search_position": "right",
         "search_row": "top",
-        "show_country": false,
+        "show_country": true,
         "country_selector_style": false,
-        "show_language": false,
+        "show_language": true,
         "localization_font": "heading",
         "localization_font_size": "0.875rem",
         "localization_position": "right",
@@ -106,12 +92,10 @@
         "section_width": "page-width",
         "section_height": "standard",
         "enable_sticky_header": "always",
-        "divider_width": 1,
+        "divider_width": 0,
         "divider_size": "page-width",
         "border_width": 0,
-        "enable_transparent_header_home": true,
-        "home_inverse_logo": true,
-        "text_color_transparent_home": "#faf8f4",
+        "enable_transparent_header_home": false,
         "enable_transparent_header_product": false,
         "enable_transparent_header_collection": false
       }
