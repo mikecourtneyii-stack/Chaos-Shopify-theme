@@ -418,6 +418,12 @@ export class ProductCard extends ProductCardLink {
 
     const selectedImageId = this.variantPicker?.selectedOption.dataset.optionMediaId;
 
+    // CHAOS: a swatch with no image of its own must not leave another color's photo up.
+    if (slideshow && !selectedImageId) {
+      slideshow.toggleAttribute('data-cx-no-photo', true);
+      return;
+    }
+
     if (slideshow && selectedImageId) {
       const { slides = [] } = slideshow.refs;
 

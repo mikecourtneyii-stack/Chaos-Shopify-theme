@@ -142,7 +142,7 @@
               assign chaos_parts = chaos_e | split: ':'
               assign chaos_e_color = chaos_parts[1] | downcase
               assign chaos_e_view = chaos_parts[2]
-              if chaos_e contains chaos_front_key
+              if chaos_e contains chaos_front_key and chaos_e_view != 'X'
                 assign chaos_front_color = chaos_e_color
               endif
               if chaos_e_color == chaos_ctx_color and chaos_e_view != 'X'
@@ -175,13 +175,23 @@
                 endif
               endif
             endfor
-            if chaos_front_color != '' and chaos_front_color != chaos_ctx_color
+            # Swap when the marked front is another color, or when it is unmapped or hidden (X),
+            # since then its color can't be verified.
+            if chaos_front_color != chaos_ctx_color
               assign chaos_card_front = chaos_c_f2 | default: chaos_c_f | default: chaos_c_any
               assign chaos_card_back = chaos_c_b2 | default: chaos_c_b
               if chaos_card_front == null
                 assign chaos_card_back = null
                 assign chaos_ctx_unverified = true
               endif
+            endif
+          else
+            # No map for this product: only Shopify's own image for the matched variant counts as
+            # verified; otherwise show the neutral panel.
+            assign chaos_card_back = null
+            assign chaos_card_front = product.selected_variant.featured_media
+            if chaos_card_front == null
+              assign chaos_ctx_unverified = true
             endif
           endif
         endif
@@ -209,7 +219,7 @@
       %}
       {%- if product.media.size == 1 -%}
         <div
-          class="{{ featured_media_class }}"
+          class="{{ featured_media_class }}{% if chaos_ctx_unverified %} cx-no-photo{% endif %}"
           style="--product-media-fit: {{ media_fit | default: 'cover' }};"
         >
           {% render 'product-media',
@@ -231,7 +241,7 @@
           assign other_media = product.media | reject: 'src', product.featured_media
           assign media_list_to_show = product.featured_media | concat: other_media
           if chaos_ctx_unverified
-            # No verified photo for this color: show only Shopify's own variant image, no hover slide.
+            # No verified photo for this color: one slide (hidden by data-cx-no-photo), no hover slide.
             assign media_list_to_show = product.media | where: 'id', product.featured_media.id
           elsif chaos_card_front
             assign media_list_to_show = product.media | where: 'id', chaos_card_front.id
@@ -308,6 +318,9 @@
           if settings.product_card_carousel == false
             assign slideshow_attributes = slideshow_attributes | append: ' disabled="true"'
           endif
+          if chaos_ctx_unverified
+            assign slideshow_attributes = slideshow_attributes | append: ' data-cx-no-photo'
+          endif
         %}
         {% render 'slideshow',
           ref: 'slideshow',
@@ -359,6 +372,12 @@
     background: #EEE5DE; color: #171716; font-size: 13px;
   }
   .card-gallery slideshow-component[data-cx-no-photo] { position: relative; }
+  .card-gallery .cx-no-photo { position: relative; }
+  .card-gallery .cx-no-photo > * { visibility: hidden; }
+  .card-gallery .cx-no-photo::after {
+    content: 'View product'; position: absolute; inset: 0; display: grid; place-items: center;
+    background: #EEE5DE; color: #171716; font-size: 13px;
+  }
   .card-gallery {
     position: relative;
     overflow: hidden;
