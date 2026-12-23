@@ -1,8 +1,11 @@
+{%- capture cx_legacy -%}{% render 'cx-legacy-hidden' %}{%- endcapture -%}
+{%- if cx_legacy != '1' -%}
 <script
   src="{{ 'results-list.js' | asset_url }}"
   type="module"
   fetchpriority="low"
 ></script>
+{%- endif -%}
 
 {% javascript %}
   const url = new URL(window.location.href);
@@ -20,6 +23,8 @@
   }
 {% endjavascript %}
 
+{%- capture cx_legacy -%}{% render 'cx-legacy-hidden' %}{%- endcapture -%}
+{%- if cx_legacy != '1' -%}
 {% comment %} We always render this full-width, as the child blocks have width: page/full settings {% endcomment %}
 {% liquid
   if section.settings.background_color != blank
@@ -127,6 +132,7 @@
   }
   [product-grid-view='zoom-out'] .chaos-look-tile { display: none; }
 </style>
+{%- endif -%}
 
 {% schema %}
 {

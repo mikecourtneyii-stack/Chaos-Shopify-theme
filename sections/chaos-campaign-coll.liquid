@@ -149,8 +149,7 @@
 -%}
 {%- assign cx_lines = 'signature-chaos,the-fine-print,chaos-in-motion,out-of-the-kitchen-club' | split: ',' -%}
 {%- if cx_lines contains collection.handle -%}
-{%- comment -%} Campaign lines only. Any other collection (e.g. /collections/all) skips this section and uses the standard collection sections that follow it in the template. {%- endcomment -%}
-<style>#MainContent > .shopify-section:has(#cxc-{{ section.id }}) ~ .shopify-section:not([class*="footer"]){display:none}</style>
+{%- comment -%} Campaign lines only. Any other collection (e.g. /collections/all) skips this section and uses the standard collection sections that follow it in the template; on these four lines those sections skip themselves (snippets/cx-legacy-hidden). {%- endcomment -%}
 <style>
   {{ section.settings.ui_font | font_face: font_display: 'swap' }}
   {{ ui_med | font_face: font_display: 'swap' }}
@@ -531,7 +530,7 @@
     const media = card.querySelector('[data-cxd-media]');
     const swap = () => {
       setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb); var cm=card.querySelector('[data-cxd-media]'); if(cm) cm.classList.toggle('is-photo', x.p===1);
-      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; side(card, 'front');
+      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
       card.querySelectorAll('[data-cxd-link]').forEach(a => a.href = x.vu);
       media.classList.remove('is-swapping');
     };

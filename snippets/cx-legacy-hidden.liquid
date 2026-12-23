@@ -1,0 +1,8 @@
+{%- comment -%}
+  Outputs "1" when a standard collection section should not render because the
+  campaign section (chaos-campaign-coll) replaces it: default collection template
+  only, and only on the four campaign line handles. Other collections
+  (/collections/all etc.) and the rollback template (collection.pre-launch) are unaffected.
+{%- endcomment -%}
+{%- assign cx_lines = 'signature-chaos,the-fine-print,chaos-in-motion,out-of-the-kitchen-club' | split: ',' -%}
+{%- if template.name == 'collection' and template.suffix == blank and cx_lines contains collection.handle -%}1{%- endif -%}
