@@ -143,7 +143,7 @@
     </figure>
     <div class="cx3-set__panel">
     <header class="cx3-set__head" data-reveal>
-      <h2 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }}</h2>
+      {%- if section.settings.set_only -%}<h1 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }} in Black</h1>{%- else -%}<h2 id="cx3-set-h" class="cx3-display cx3-h2">{{ section.settings.set_heading }}</h2>{%- endif -%}
       <p class="cx3-set__price">
         <span class="cx3-set__now"><span data-set-now>{{ set_now | money_without_trailing_zeros }}</span> for the set</span>
         <span class="cx3-set__was"><span class="visually-hidden">Regular price </span><s data-set-was>{{ set_base | money_without_trailing_zeros }}</s> separately</span>
@@ -1078,7 +1078,7 @@
     const swap = () => {
       if (card._i !== i) return;
       setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb); var cm=card.querySelector('[data-cxd-media]'); if(cm) cm.classList.toggle('is-photo', x.p===1);
-      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
+      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : (x.sw===1 ? 'Back' : 'Front')) : (x.fl===1 ? 'Flat' : (x.sw===1 ? 'Front' : 'Back')); }); side(card, 'front');
       media.classList.remove('is-swapping');
     };
     if (reduce) swap(); else { media.classList.add('is-swapping'); card._t = setTimeout(swap, 180); }
