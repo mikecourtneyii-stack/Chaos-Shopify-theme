@@ -112,7 +112,10 @@
         {%- assign words = section.settings.heading | split: ' ' -%}
         {%- for w in words -%}<span class="cx3-w" style="--i:{{ forloop.index0 }}"><span>{{ w }}</span></span>{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}
       </h1>
-      <a class="cx3-cta" href="#signature-set">{{ section.settings.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>
+      <div class="cx-shop-links">
+        <a class="cx3-cta" href="#signature-set">{{ section.settings.cta }}<span aria-hidden="true" class="cx3-cta__arrow">→</span></a>
+        <a class="cx3-cta" href="{{ routes.all_products_collection_url }}">Shop all</a>
+      </div>
     </div>
   </section>
 
@@ -149,6 +152,16 @@
         <span class="cx3-set__was"><span class="visually-hidden">Regular price </span><s data-set-was>{{ set_base | money_without_trailing_zeros }}</s> separately</span>
         {%- if set_saving > 0 -%}<span class="cx3-set__save">Save {{ set_saving | money_without_trailing_zeros }}</span>{%- endif -%}
       </p>
+      {%- if p1 != blank and p2 != blank -%}
+        <details class="cx-set-guide">
+          <summary>Hoodie &amp; jogger size guide</summary>
+          <p>Choose each size separately. Compare with a hoodie and pants you already own, laid flat.</p>
+          <h3>{{ section.settings.name_1 | escape }}</h3>
+          {% render 'cx-fit-table', fit_product: p1, in_set: true %}
+          <h3>{{ section.settings.name_2 | escape }}</h3>
+          {% render 'cx-fit-table', fit_product: p2, in_set: true %}
+        </details>
+      {%- endif -%}
     </header>
     <div class="cx3-set__grid">
       {%- for n in (1..2) -%}
@@ -410,6 +423,9 @@
       {%- when 'line' -%}
         {%- comment -%} CHAOS Dec 24 (look plan): a brand line, set in the display face, linking to About. {%- endcomment -%}
         <section class="cxd-line" {{ block.shopify_attributes }}>
+          {%- if block.id == 'brand_line' -%}
+            <p style="margin:0 auto 22px;max-width:38ch;line-height:1.5">My wife has a career, a cake pop business and a habit of solving the murder before the documentary gets going. She’s why I started CHAOS.</p>
+          {%- endif -%}
           <a class="cxd-line__link cxd-rise" data-cxd-reveal href="{{ bs.link | default: '/pages/about' }}">
             <span class="cx3-display cxd-line__text">{{ bs.text }}</span>
             {%- if bs.cta != blank -%}<span class="cxd-link cxd-line__cta">{{ bs.cta }}</span>{%- endif -%}
@@ -462,6 +478,12 @@
   .cx3-h1{font-size:clamp(44px,13vw,60px);max-width:9ch;color:var(--paper)}
   .cx3-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.06em}
   .cx3-w>span{display:inline-block;transform:translateY(105%);animation:cx3rise .9s var(--ease-out) forwards;animation-delay:calc(.35s + var(--i) * 70ms)}
+  .cx-shop-links{display:flex;flex-wrap:wrap;gap:4px 24px}
+  .cx-shop-links .cx3-cta{min-height:44px}
+  .cx3-set__panel,.cx3-set__head,.cx-set-guide{min-width:0}
+  .cx-set-guide{font-size:14px;text-align:left;max-width:min(100%,calc(100vw - 40px));line-height:1.45}
+  .cx-set-guide summary{cursor:pointer;padding:12px 0;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+  .cx-set-guide h3{font:inherit;font-weight:600;margin:16px 0 6px}
   .cx3-cta{display:inline-flex;align-items:center;gap:10px;color:var(--paper);text-decoration:none;font-size:15px;font-weight:500;letter-spacing:.01em;padding:6px 0;border-bottom:1px solid currentColor;opacity:0;animation:cx3fade .7s var(--ease) .95s forwards}
   .cx3-cta--ink{color:var(--ink);opacity:1;animation:none}
   .cx3-cta__arrow{display:inline-block;transition:transform .35s var(--ease)}
@@ -1090,7 +1112,7 @@
     const swap = () => {
       if (card._i !== i) return;
       setImg(card.querySelector('[data-cxd-front]'), x.f); setImg(card.querySelector('[data-cxd-back]'), x.b); card.querySelector('[data-cxd-front]').style.setProperty('--k', x.k); card.querySelector('[data-cxd-back]').style.setProperty('--k', x.kb); var cm=card.querySelector('[data-cxd-media]'); if(cm) cm.classList.toggle('is-photo', x.p===1);
-      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
+      media.classList.toggle('has-back', !!x.b); card.querySelector('[data-cxd-view]').hidden = !x.b; card.querySelectorAll('[data-cxd-side]').forEach(function(b){ b.textContent = card.hasAttribute('data-waistband') ? (b.dataset.cxdSide === 'front' ? 'Waistband' : 'Front') : b.dataset.cxdSide === 'front' ? (x.fl===1 ? 'On model' : 'Front') : (x.fl===1 ? 'Flat' : 'Back'); }); side(card, 'front');
       media.classList.remove('is-swapping');
     };
     if (reduce) swap(); else { media.classList.add('is-swapping'); card._t = setTimeout(swap, 180); }
