@@ -5,8 +5,8 @@
       "settings": {
         "ui_font": "figtree_n4",
         "launch_safe": true,
-        "club_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-club-crewneck-bench.jpg?v=1797927252",
-        "club_photo_label": "Pickleball Club Crewneck in Pepper beside the Stayed for the Gossip tee, backs, on a courtside bench",
+        "club_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-look-pickleball-club.jpg?v=1798150646",
+        "club_photo_label": "Woman in the Blue Spruce Pickleball Club Crewneck and white skort on a courtside bench",
         "stl_enable": true,
         "stl_collection": "chaos-in-motion",
         "stl_photo": "",
@@ -17,10 +17,12 @@
         "stl_g1": "not-late-warming-up-crop-tank:Bone,chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants:Black",
         "stl_g2_label": "Charcoal",
         "stl_g2": "chaos-in-motion-bra:Charcoal:Double-Strap Bra,chaos-in-motion-leggings:Charcoal:Crossover Leggings",
-        "sig_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-set-black-full.jpg?v=1797960028",
-        "sig_photo_label": "Woman in the black Signature Hoodie and Joggers, full length",
-        "mo_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-coffee-edit-walking.jpg?v=1797922420",
-        "mo_photo_label": "Woman walking in the Coffee cropped zip hoodie and waistband leggings",
+        "sig_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-look-signature.jpg?v=1798150646",
+        "sig_photo_label": "Woman in the black Signature Hoodie and Joggers on a city sidewalk beside a vintage Mercedes",
+        "mo_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-look-in-motion.jpg?v=1798150646",
+        "mo_photo_label": "Woman jogging up stadium steps in the black CHAOS in Motion bra and crossover leggings",
+        "fp_photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-look-fine-print.jpg?v=1798150646",
+        "fp_photo_label": "Woman in the white Side Quest Club Tee, back slogan, browsing records",
         "video_fp": "https://cdn.shopify.com/videos/c/vp/d4b16d08c61f4779b7645d6ddf8e040d/d4b16d08c61f4779b7645d6ddf8e040d.HD-720p-1.6Mbps-106146650.mp4",
         "video_fp_label": "Side Quest Club Tee in Blossom, back, in a record store"
       }
