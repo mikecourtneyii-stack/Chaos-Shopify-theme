@@ -377,6 +377,27 @@
       assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
     endif
   endif
+  # Dec 24 (issue #7): Everyday High-Rise (waistband) leggings lead with the rear view so the waistband lettering
+  # shows first, then any waistband close-up (alt "waistband detail"), then the front and styling photos.
+  if selected_product.handle contains 'chaos-in-motion-waistband-leggings-in-'
+    assign cx_wb_back = '' | split: ','
+    assign cx_wb_det = '' | split: ','
+    assign cx_wb_rest = '' | split: ','
+    for media in sorted_media
+      assign cx_wb_one = sorted_media | where: 'id', media.id
+      assign cx_wb_alt = media.alt | downcase
+      if cx_wb_alt contains 'waistband detail'
+        assign cx_wb_det = cx_wb_det | concat: cx_wb_one
+      elsif cx_wb_back.size == 0 and cx_wb_alt contains 'back with chaos waistband'
+        assign cx_wb_back = cx_wb_one
+      else
+        assign cx_wb_rest = cx_wb_rest | concat: cx_wb_one
+      endif
+    endfor
+    if cx_wb_back.size > 0
+      assign sorted_media = cx_wb_back | concat: cx_wb_det | concat: cx_wb_rest
+    endif
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   # Determine if we're in single column mode (carousel or grid with one column)

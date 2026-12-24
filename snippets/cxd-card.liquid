@@ -45,6 +45,7 @@
         endif
       endfor
       assign cx_c = ''
+      assign cx_wb = ''
       assign cx_p = ''
       assign cx_fl = ''
       if p.price_max > high
@@ -164,6 +165,7 @@
             assign cx_k = '0.873|0.873|0.873|0.873'
             assign cx_kb = '0.864|0.864|0.864|0.864'
           when 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings'
+            assign cx_wb = 'chaos-waistband-detail-black.jpg'
             assign cx_c = 'Black'
             assign cx_f = '7590907634110085304_2048.jpg'
             assign cx_b = '12869696731638127588_2048.jpg'
@@ -171,6 +173,7 @@
             assign cx_k = '0.891'
             assign cx_kb = '0.896'
           when 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings'
+            assign cx_wb = 'chaos-waistband-detail-coffee.jpg'
             assign cx_c = 'Coffee'
             assign cx_f = '8148724155487180546_2048.jpg'
             assign cx_b = '16294884515748596784_2048.jpg'
@@ -178,6 +181,7 @@
             assign cx_k = '0.891'
             assign cx_kb = '0.896'
           when 'chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings'
+            assign cx_wb = 'chaos-waistband-detail-bone.jpg'
             assign cx_c = 'Bone'
             assign cx_f = '4236551752114847396_2048.jpg'
             assign cx_b = '13338410400080185485_2048.jpg'
@@ -185,6 +189,7 @@
             assign cx_k = '0.891'
             assign cx_kb = '0.896'
           when 'chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
+            assign cx_wb = 'chaos-waistband-detail-matcha.jpg'
             assign cx_c = 'Matcha'
             assign cx_f = '12568099513419986689_2048.jpg'
             assign cx_b = '9626401168366272719_2048.jpg'
@@ -306,13 +311,19 @@
             assign vfl = '1'
           endif
         endfor
+        # Dec 24 (issue #7): waistband leggings show the back waistband lettering as the second view
+        assign vwb = '0'
+        if cx_wb != ''
+          assign vb = cx_wb
+          assign vwb = '1'
+        endif
         assign vurl = ''
         assign anyav = false
       -%}
       {%- assign ws = col | split: ' ' -%}
       {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if vp == '1' %}1{% else %}0{% endif %},"fl":{% if vfl == '1' %}1{% else %}0{% endif %},"f":{{ vf | file_url | prepend: 'https:' | json }},"b":{% if vb != '' %}{{ vb | file_url | prepend: 'https:' | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if vp == '1' %}1{% else %}0{% endif %},"fl":{% if vfl == '1' %}1{% else %}0{% endif %},"wb":{{ vwb }},"f":{{ vf | file_url | prepend: 'https:' | json }},"b":{% if vb != '' %}{{ vb | file_url | prepend: 'https:' | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -339,13 +350,14 @@
             assign init_kb = kkb[i] | default: 1
             assign init_p = vp | default: '0'
             assign init_fl = vfl | default: '0'
+            assign init_wb = vwb
           endif
         endif
       -%}
     {%- endfor -%}
   {%- endfor -%}
   ]</script>
-  <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}{% if init_p == '1' %} is-photo{% endif %}" data-cxd-media>
+  <div class="cxd-card__media{% if init_b != '' %} has-back{% endif %}{% if init_p == '1' %} is-photo{% endif %}{% if init_wb == '1' %} is-wb{% endif %}" data-cxd-media>
     <a href="{{ init_url }}" class="cxd-card__link" data-cxd-link tabindex="-1" aria-hidden="true">
       {%- if init_f contains '?' -%}{%- assign fsep = '&' -%}{%- else -%}{%- assign fsep = '?' -%}{%- endif -%}{%- if init_b contains '?' -%}{%- assign bsep = '&' -%}{%- else -%}{%- assign bsep = '?' -%}{%- endif -%}
       <img src="{{ init_f }}{{ fsep }}width=720" srcset="{{ init_f }}{{ fsep }}width=400 400w, {{ init_f }}{{ fsep }}width=720 720w, {{ init_f }}{{ fsep }}width=1000 1000w" sizes="(min-width: 990px) 24vw, 60vw" alt="" loading="lazy" class="cxd-card__img cxd-card__img--front" style="--k:{{ init_k }}" data-cxd-front>
@@ -354,7 +366,7 @@
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
     <button type="button" aria-pressed="true" data-cxd-side="front">{% if init_fl == '1' %}On model{% elsif cx_slogan %}Back{% else %}Front{% endif %}</button>
-    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_fl == '1' %}Flat{% elsif cx_slogan %}Front{% else %}Back{% endif %}</button>
+    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_wb == '1' %}Back{% elsif init_fl == '1' %}Flat{% elsif cx_slogan %}Front{% else %}Back{% endif %}</button>
   </div>
   <div class="cxd-card__body">
     <div class="cxd-card__meta">
