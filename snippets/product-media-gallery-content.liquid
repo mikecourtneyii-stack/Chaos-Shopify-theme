@@ -179,6 +179,22 @@
       endif
     endif
     assign cx_views = 'F,B,M,MB,L,V,D' | split: ','
+    # Dec 24 (look plan): when this color has a studio photo, it leads; flats follow.
+    assign cx_studio_n = 0
+    assign cx_entries_s = cx_map | split: '|'
+    for e in cx_entries_s
+      assign cx_p = e | split: ':'
+      if cx_p[1] == cx_sel or cx_p[1] == '*'
+        if cx_p[2] == 'M' or cx_p[2] == 'MB'
+          assign cx_mid = cx_p[0] | plus: 0
+          assign cx_one = selected_product.media | where: 'id', cx_mid
+          if cx_one.size > 0 and cx_one.first.preview_image.src contains 'chaos-studio'
+            assign cx_views = 'S,F,B,M,MB,L,V,D' | split: ','
+            break
+          endif
+        endif
+      endif
+    endfor
     assign cx_slogan = false
     assign cx_sh_list = settings.cx_slogan_first_handles | split: ','
     for cx_sh in cx_sh_list
@@ -196,7 +212,13 @@
     for v in cx_views
       for e in cx_entries
         assign cx_p = e | split: ':'
-        if cx_p[2] != v
+        assign cx_ev = cx_p[2]
+        if v == 'S'
+          if cx_ev == 'M' or cx_ev == 'MB'
+            assign cx_ev = 'S'
+          endif
+        endif
+        if cx_ev != v
           continue
         endif
         if cx_p[1] != cx_sel and cx_p[1] != '*'
@@ -206,6 +228,21 @@
         assign cx_one = selected_product.media | where: 'id', cx_mid
         if cx_one.size == 0
           continue
+        endif
+        assign cx_is_studio = false
+        if cx_one.first.preview_image.src contains 'chaos-studio'
+          assign cx_is_studio = true
+        endif
+        if v == 'S' and cx_is_studio == false
+          continue
+        endif
+        if v == 'M' or v == 'MB'
+          if cx_views.first == 'S' and cx_is_studio
+            continue
+          endif
+        endif
+        if v == 'S'
+          assign cx_studio_n = cx_studio_n | plus: 1
         endif
         assign cx_alt = cx_one.first.alt | downcase
         if cx_alt contains 'retired' and v != 'F' and v != 'B'
@@ -242,7 +279,10 @@
             continue
           endif
           if cx_p[2] == 'F2' and cx_has_f == false
-            assign cx_out = cx_one | concat: cx_out
+            # our own front flat goes first among the flats (after any studio photos)
+            assign cx_sh = cx_out | slice: 0, cx_studio_n
+            assign cx_st = cx_out | slice: cx_studio_n, 50
+            assign cx_out = cx_sh | concat: cx_one | concat: cx_st
           elsif cx_p[2] == 'B2' and cx_has_b == false
             assign cx_out = cx_out | concat: cx_one
             assign cx_has_b2 = true
@@ -253,10 +293,14 @@
     if cx_slogan and cx_out.size > 1
       if cx_has_b or cx_has_b2
         # slogan tees: lead with the back print, front second
-        assign cx_lead = cx_out | slice: 0, 1
-        assign cx_second = cx_out | slice: 1, 1
-        assign cx_rest = cx_out | slice: 2, 50
-        assign cx_out = cx_second | concat: cx_lead | concat: cx_rest
+        # (after any studio photos, which already lead)
+        assign cx_i1 = cx_studio_n | plus: 1
+        assign cx_i2 = cx_studio_n | plus: 2
+        assign cx_head = cx_out | slice: 0, cx_studio_n
+        assign cx_lead = cx_out | slice: cx_studio_n, 1
+        assign cx_second = cx_out | slice: cx_i1, 1
+        assign cx_rest = cx_out | slice: cx_i2, 50
+        assign cx_out = cx_head | concat: cx_second | concat: cx_lead | concat: cx_rest
       endif
     endif
     if cx_out.size > 0
