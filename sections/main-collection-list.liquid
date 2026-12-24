@@ -50,7 +50,13 @@
       {% endif %}
       {% assign cx_shown = cx_shown | plus: 1 %}
       <div class="resource-list__item">
-        {% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}
+        {%- capture cx_card -%}{% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}{%- endcapture -%}
+        {%- comment -%} Signature's collection image is the old logo; show the Signature campaign photo here instead (theme-only, the collection image is untouched). {%- endcomment -%}
+        {%- if cx_h == 'signature-chaos' and collection.featured_image -%}
+          {%- assign cx_old = collection.featured_image | image_url | split: '?' | first | split: '/' | last -%}
+          {%- assign cx_card = cx_card | replace: cx_old, 'chaos-signature-set-black-full.jpg' | replace: '/collections/chaos-signature-set-black-full.jpg', '/files/chaos-signature-set-black-full.jpg' -%}
+        {%- endif -%}
+        {{ cx_card }}
       </div>
     {% endfor %}
   {% endcapture %}

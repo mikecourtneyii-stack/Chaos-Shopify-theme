@@ -185,6 +185,11 @@
     for e in cx_entries_s
       assign cx_p = e | split: ':'
       if cx_p[1] == cx_sel or cx_p[1] == '*'
+        # 'S' in the map = a studio photo swapped into an existing media slot (filename unchanged).
+        if cx_p[2] == 'S'
+          assign cx_views = 'S,F,B,M,MB,L,V,D' | split: ','
+          break
+        endif
         if cx_p[2] == 'M' or cx_p[2] == 'MB'
           assign cx_mid = cx_p[0] | plus: 0
           assign cx_one = selected_product.media | where: 'id', cx_mid
@@ -230,7 +235,7 @@
           continue
         endif
         assign cx_is_studio = false
-        if cx_one.first.preview_image.src contains 'chaos-studio'
+        if cx_one.first.preview_image.src contains 'chaos-studio' or cx_p[2] == 'S'
           assign cx_is_studio = true
         endif
         if v == 'S' and cx_is_studio == false
@@ -933,6 +938,13 @@
 {% render 'product-media-container-styles' %}
 {% render 'product-media-gallery-content-styles' %}
 
+{%- comment -%} Dec 24 (look plan): flats sit on the oat tile (white backdrop multiplied away), except on white/cream garments, where multiply would tint the garment itself. {%- endcomment -%}
+{%- assign cx_light = false -%}
+{%- assign cx_sel_d = cx_sel | downcase -%}
+{%- if cx_sel_d contains 'white' or cx_sel_d contains 'ivory' or cx_sel_d contains 'ecru' or cx_sel_d contains 'natural' or cx_sel_d contains 'cream' -%}{%- assign cx_light = true -%}{%- endif -%}
+{%- unless cx_light -%}
+<style>media-gallery .product-media-container,media-gallery .product-media{background:var(--cx-tile,#DDD8D2)!important}media-gallery .product-media img.cx-white,media-gallery .product-media-container img.cx-white{mix-blend-mode:multiply!important}</style>
+{%- endunless -%}
 {% stylesheet %}
   .dialog-thumbnails-list-container {
     position: fixed;
