@@ -181,6 +181,7 @@
     assign cx_views = 'F,B,M,MB,L,V,D' | split: ','
     # Dec 24 (look plan): when this color has a studio photo, it leads; flats follow.
     assign cx_studio_n = 0
+    assign cx_st_ids = ''
     assign cx_entries_s = cx_map | split: '|'
     for e in cx_entries_s
       assign cx_p = e | split: ':'
@@ -248,6 +249,7 @@
         endif
         if v == 'S'
           assign cx_studio_n = cx_studio_n | plus: 1
+          assign cx_st_ids = cx_st_ids | append: cx_mid | append: ','
         endif
         assign cx_alt = cx_one.first.alt | downcase
         if cx_alt contains 'retired' and v != 'F' and v != 'B'
@@ -942,6 +944,17 @@
 {%- assign cx_light = false -%}
 {%- assign cx_sel_d = cx_sel | downcase -%}
 {%- if cx_sel_d contains 'white' or cx_sel_d contains 'ivory' or cx_sel_d contains 'ecru' or cx_sel_d contains 'natural' or cx_sel_d contains 'cream' -%}{%- assign cx_light = true -%}{%- endif -%}
+{%- comment -%} Studio photos fill their slot edge to edge at 4:5 (cover), never boxed or blended, and never stretched to the wide 4:3 lead. {%- endcomment -%}
+{%- assign cx_st_arr = cx_st_ids | split: ',' -%}
+{%- if cx_st_arr.size > 0 -%}
+<style>
+{%- for sid in cx_st_arr -%}
+media-gallery .product-media-container:has(.product-media[data-media-id="{{ sid }}"]),media-gallery li:has(.product-media[data-media-id="{{ sid }}"]) .product-media-container{aspect-ratio:4 / 5!important;--product-media-fit:cover!important}
+media-gallery .product-media[data-media-id="{{ sid }}"],media-gallery .product-media[data-media-id="{{ sid }}"] img{aspect-ratio:4 / 5!important;width:100%!important;height:100%!important;object-fit:cover!important;mix-blend-mode:normal!important}
+.media-gallery--two-column .media-gallery__grid > li:first-child:has(.product-media[data-media-id="{{ sid }}"]){grid-column:auto!important}
+{%- endfor -%}
+</style>
+{%- endif -%}
 {%- unless cx_light -%}
 <style>media-gallery .product-media-container,media-gallery .product-media{background:var(--cx-tile,#DDD8D2)!important}media-gallery .product-media img.cx-white,media-gallery .product-media-container img.cx-white{mix-blend-mode:multiply!important}</style>
 {%- endunless -%}
