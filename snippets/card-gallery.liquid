@@ -274,7 +274,7 @@
             endfor
             if chaos_studio
               assign chaos_card_back = chaos_card_front | default: featured_media
-              if chaos_studio_pass == 2
+              if chaos_studio_pass == 2 or chaos_s_color == '*any*'
                 # hover shows a flat of the same color as the studio photo
                 for chaos_v in (1..4)
                   case chaos_v
