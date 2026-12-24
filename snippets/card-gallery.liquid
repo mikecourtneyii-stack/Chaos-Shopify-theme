@@ -311,6 +311,26 @@
             endif
           endif
         endif
+        assign cx_waist_handles = 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: '|'
+        if cx_waist_handles contains product.handle
+          assign cx_rear = nil
+          assign cx_face = nil
+          for cx_photo in product.media
+            assign cx_tag = cx_photo.alt | downcase
+            if cx_tag contains 'retired' or cx_photo.media_type != 'image'
+              continue
+            endif
+            if cx_tag contains 'card-back' and cx_tag contains 'waistband logo'
+              assign cx_rear = cx_photo
+            elsif cx_tag contains 'card-front'
+              assign cx_face = cx_photo
+            endif
+          endfor
+          if cx_rear and cx_face
+            assign chaos_card_front = cx_rear
+            assign chaos_card_back = cx_face
+          endif
+        endif
         if chaos_card_front
           assign featured_media = chaos_card_front
         endif
