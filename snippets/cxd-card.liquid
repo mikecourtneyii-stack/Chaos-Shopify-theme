@@ -222,6 +222,26 @@
             assign cx_k = '0.864|0.864'
             assign cx_kb = '1|1'
         endcase
+      # Clean studio photos (Mike Dec 23): lead the card on model, flat second.
+      assign cx_st = ''
+      case h
+        when 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts'
+          assign cx_st = 'Black=chaos-studio-skort-black.jpg|White=chaos-studio-skort-white.jpg'
+        when 'chaos-in-motion-racerback-bra'
+          assign cx_st = 'Black=chaos-studio-racerback-leggings.jpg'
+        when 'chaos-in-motion-leggings'
+          assign cx_st = 'Black=chaos-studio-racerback-leggings.jpg|Charcoal=chaos-studio-bra-charcoal.jpg'
+        when 'chaos-in-motion-bra'
+          assign cx_st = 'Charcoal=chaos-studio-bra-charcoal.jpg'
+        when 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+          assign cx_st = 'Black=chaos-studio-tank-wide-leg-black.jpg|Savana=chaos-studio-wide-leg-savana.jpg'
+        when 'my-therapist-says-this-counts-crop-tank'
+          assign cx_st = 'White=chaos-studio-tank-therapist.jpg|Ecru=chaos-studio-tank-wide-leg-black.jpg'
+        when 'not-late-warming-up-crop-tank'
+          assign cx_st = 'White=chaos-studio-tank-not-late.jpg|Ecru=chaos-studio-tank-wide-leg-black.jpg'
+        when 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+          assign cx_st = 'Coffee=chaos-studio-zip-coffee.jpg|Bone=chaos-studio-zip-bone.jpg|MATCHA=chaos-studio-zip-matcha.jpg|Black=chaos-studio-zip-black.jpg'
+      endcase
       assign cc = cx_c | split: '|'
       assign ff = cx_f | split: '|'
       assign bb = cx_b | split: '|'
@@ -251,13 +271,29 @@
           assign vf = vb
           assign vb = vswap
         endif
+        assign vp = pp[i]
+        assign vfl = fl[i]
+        assign st_key = col | append: '='
+        assign st_list = cx_st | split: '|'
+        for st in st_list
+          assign st_head = st | slice: 0, st_key.size
+          if st_head == st_key
+            # keep the flat as the second view (if the old lead was already a photo, keep its back flat)
+            if pp[i] != '1'
+              assign vb = vf
+            endif
+            assign vf = st | remove_first: st_key
+            assign vp = '1'
+            assign vfl = '1'
+          endif
+        endfor
         assign vurl = ''
         assign anyav = false
       -%}
       {%- assign ws = col | split: ' ' -%}
       {%- capture lbl -%}{%- for w in ws -%}{{ w | downcase | capitalize }}{% unless forloop.last %}{{ ' ' }}{% endunless %}{%- endfor -%}{%- endcapture -%}
       {%- if n > 0 -%},{%- endif -%}
-      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if pp[i] == '1' %}1{% else %}0{% endif %},"fl":{% if fl[i] == '1' %}1{% else %}0{% endif %},"f":{{ vf | file_url | prepend: 'https:' | json }},"b":{% if vb != '' %}{{ vb | file_url | prepend: 'https:' | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
+      {"c":{{ col | json }},"l":{{ lbl | json }},"x":{{ xx[i] | json }},"k":{{ kk[i] | default: 1 }},"kb":{{ kkb[i] | default: 1 }},"p":{% if vp == '1' %}1{% else %}0{% endif %},"fl":{% if vfl == '1' %}1{% else %}0{% endif %},"f":{{ vf | file_url | prepend: 'https:' | json }},"b":{% if vb != '' %}{{ vb | file_url | prepend: 'https:' | json }}{% else %}""{% endif %},"u":{{ p.url | json }},"v":[
         {%- assign k = 0 -%}
         {%- for v in p.variants -%}
           {%- if ci < 0 or v.options[ci] == col -%}
@@ -282,8 +318,8 @@
             assign init_url = vurl | default: p.url
             assign init_k = kk[i] | default: 1
             assign init_kb = kkb[i] | default: 1
-            assign init_p = pp[i] | default: '0'
-            assign init_fl = fl[i] | default: '0'
+            assign init_p = vp | default: '0'
+            assign init_fl = vfl | default: '0'
           endif
         endif
       -%}
