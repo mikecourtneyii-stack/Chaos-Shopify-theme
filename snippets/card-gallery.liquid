@@ -229,6 +229,10 @@
                 endif
               endfor
             endif
+            # Gossip's shop tile leads with the Ivory studio photo (Mike's slogan-tee pick), even though its card-front flat is White
+            if product.handle contains 'stayed-for-the-gossip' and product.selected_variant == null
+              assign chaos_s_color = ''
+            endif
             # plain listing with an unmapped (or hidden) lead flat: the first studio photo in the map wins
             if chaos_s_color == '' and product.selected_variant == null
               assign chaos_s_color = '*any*'
