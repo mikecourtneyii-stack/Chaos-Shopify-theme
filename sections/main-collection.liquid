@@ -154,6 +154,19 @@
                 closest.product: product,
                 product_view_context: 'collection'
               %}
+              {%- if product.handle == 'chaos-in-motion-leggings' -%}
+                {%- comment -%} Dec 24 (#7 round 2): both leggings tiles show their colors the same way {%- endcomment -%}
+                <div class="cx-wb-dots" role="group" aria-label="Crossover Leggings colors">
+                  {%- assign cx_cl_cols = 'Black:#2c2c2b,Charcoal:#5d5e66' | split: ',' -%}
+                  {%- for c in cx_cl_cols -%}
+                    {%- assign cp = c | split: ':' -%}
+                    {%- assign cv = product.variants | where: 'available', true | where: 'option2', cp[0] | first -%}
+                    {%- if cv -%}
+                      <a class="cx-wb-dot" href="{{ cv.url }}" style="--c:{{ cp[1] }}" aria-label="{{ cp[0] }}" title="{{ cp[0] }}"></a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
               {%- endif -%}
             </li>
             {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}

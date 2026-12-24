@@ -18,7 +18,7 @@
   // size choice, and a reload or back navigation starts unchosen again. Each form (product page, quick-add modal) has
   // its own state, so a size picked in one never unlocks another.
   const root = document.documentElement;
-  const picked = new Map(); // scope key -> true
+  const picked = new Map(); // scope key -> the size value the shopper chose
   const isSizeFs = (f) => /^\s*size/i.test((f.querySelector('legend') || {}).textContent || '');
   const scopeOf = (el) => el && el.closest('dialog, quick-add-modal, .quick-add-modal, .shopify-section');
   const keyOf = (scope) => {
@@ -34,7 +34,7 @@
       if (!isSizeFs(f) || isCard(f)) return;
       f.classList.add('cx-size-fs');
       const sc = scopeOf(f);
-      const on = !picked.get(keyOf(sc));
+      const on = !valid(sc);
       if (sc) sc.classList.toggle('cx-need-size-scope', on);
       if (on) need = true;
     });
@@ -49,10 +49,19 @@
     });
   };
   const available = (input) => input && !input.disabled && input.dataset.optionAvailable !== 'false';
+  // Dec 24 (#7 round 2): the choice is the exact size value. It stays valid only while the size the form resolves to
+  // right now is that same size and still available (a color switch or section refresh can't sneak in another size).
+  const valid = (sc) => {
+    const want = sc && picked.get(keyOf(sc));
+    if (!want) return false;
+    const sets = sizeSets(sc);
+    if (!sets.length) return false;
+    return sets.every((f) => { const ck = f.querySelector('input[type="radio"]:checked'); return ck && ck.value === want && available(ck); });
+  };
   const choose = (input) => {
     if (!available(input)) return;
     const sc = scopeOf(input);
-    picked.set(keyOf(sc), true);
+    picked.set(keyOf(sc), input.value);
     msg(sc, false);
     mark();
   };
@@ -75,7 +84,7 @@
     if (!btn || isCard(btn)) return null;
     const sc = scopeOf(btn);
     if (!sc || !sizeSets(sc).length) return null;
-    return picked.get(keyOf(sc)) ? null : sc;
+    return valid(sc) ? null : sc;
   };
   // opening a quick add starts that modal unchosen (the modal is reused across products)
   document.addEventListener('click', (e) => {
