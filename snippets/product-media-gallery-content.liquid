@@ -377,6 +377,28 @@
       assign sorted_media = chaos_head | concat: chaos_video | concat: chaos_life | concat: chaos_back | concat: chaos_square | slice: 0, 6
     endif
   endif
+  assign cx_waist_handles = 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: '|'
+  if cx_waist_handles contains selected_product.handle
+    assign cx_rear = nil
+    assign cx_face = nil
+    for cx_photo in selected_product.media
+      assign cx_tag = cx_photo.alt | downcase
+      if cx_tag contains 'retired' or cx_photo.media_type != 'image'
+        continue
+      endif
+      if cx_tag contains 'card-back' and cx_tag contains 'waistband logo'
+        assign cx_rear = cx_photo
+      elsif cx_tag contains 'card-front'
+        assign cx_face = cx_photo
+      endif
+    endfor
+    if cx_rear and cx_face
+      assign cx_lead = selected_product.media | where: 'id', cx_rear.id
+      assign cx_next = selected_product.media | where: 'id', cx_face.id
+      assign cx_rest = sorted_media | reject: 'id', cx_rear.id | reject: 'id', cx_face.id
+      assign sorted_media = cx_lead | concat: cx_next | concat: cx_rest
+    endif
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   # Determine if we're in single column mode (carousel or grid with one column)
