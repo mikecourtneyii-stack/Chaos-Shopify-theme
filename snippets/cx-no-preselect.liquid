@@ -73,12 +73,18 @@
   // only the shopper's own input counts (scripts that sync the color also click radios)
   document.addEventListener('click', (e) => { if (!e.isTrusted) return; const inp = sizeInput(e.target); if (inp) choose(inp); }, true);
   // a script's input.click() still fires a trusted 'change', so a change counts only right after a real tap or key press
-  let lastReal = 0, lastEl = null;
-  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.isTrusted) { lastReal = Date.now(); lastEl = e.target; } }, true));
+  // It must be the same option the shopper touched, or an arrow/space key on a radio in the same size row.
+  let lastReal = 0, lastEl = null, lastKey = '';
+  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.isTrusted) { lastReal = Date.now(); lastEl = e.target; lastKey = t === 'keydown' ? e.key : ''; } }, true));
   document.addEventListener('change', (e) => {
-    if (!e.isTrusted || Date.now() - lastReal > 1500) return;
+    if (!e.isTrusted || Date.now() - lastReal > 1500 || !lastEl) return;
     const inp = sizeInput(e.target);
-    if (inp && lastEl && inp.closest('fieldset').contains(lastEl)) choose(inp);
+    if (!inp) return;
+    const label = inp.closest('label');
+    const touched = lastEl === inp || (label && label.contains(lastEl));
+    const keyed = /^(Arrow|\s|Spacebar)/.test(lastKey) && lastEl.matches && lastEl.matches('input[type="radio"]') && inp.closest('fieldset').contains(lastEl);
+    if (touched || keyed) choose(inp);
+    lastEl = null;
   }, true);
   const blocked = (btn) => {
     if (!btn || isCard(btn)) return null;
