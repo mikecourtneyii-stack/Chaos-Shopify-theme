@@ -155,6 +155,15 @@
             "cta": "Send a gift card"
           }
         },
+        "signup": {
+          "type": "signup",
+          "settings": {
+            "heading": "10% off your first order",
+            "text": "Join the list and your code shows up right here. You'll hear about new drops first.",
+            "note": "The Signature Set already saves $18, so the code doesn't stack with it.",
+            "button": "Get my code"
+          }
+        },
         "brand_line": {
           "type": "line",
           "settings": {
@@ -168,9 +177,10 @@
         "sig_row",
         "gift",
         "brand_line",
+        "club",
+        "signup",
         "motion",
         "train",
-        "club",
         "fine"
       ]
     }

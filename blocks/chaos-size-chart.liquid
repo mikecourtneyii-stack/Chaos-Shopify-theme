@@ -51,7 +51,12 @@
       {%- assign r2n = 'Hip (flat)' -%}{%- assign r2 = '16¼,16½,17½,18¼,19¼,20' | split: ',' -%}
       {%- assign r3n = 'Inseam' -%}{%- assign r3 = '27,27½,28¼,28¾,29¼,30' | split: ',' -%}
     {%- when 'skort' -%}
-      <p>Fitted skort with a stretch elastic waistband and built-in compression shorts with two pockets. Take your usual size. The skirt is about 11½ inches long and the shorts have about a 5¾ inch inseam.</p>
+      <p>Fitted skort with a stretch elastic waistband and built-in compression shorts with two pockets. Take your usual size. If you're between sizes, go by your hip.</p>
+      {%- comment -%} Dec 24 (site audit): Sport-Tek's own body size chart and garment spec for LST486 (sanmar.com/p/38574). {%- endcomment -%}
+      {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL,4XL' | split: ',' -%}
+      {%- assign r1n = 'Your waist' -%}{%- assign r1 = '24–26,27–28,29–30,31–33,34–36,37–39,40–43,44–47' | split: ',' -%}
+      {%- assign r2n = 'Your hip' -%}{%- assign r2 = '34–36,37–38,39–40,41–43,44–46,47–49,50–53,54–57' | split: ',' -%}
+      {%- assign r3n = 'Skirt length' -%}{%- assign r3 = '11,11¼,11½,12,12½,13¼,13¾,14½' | split: ',' -%}
     {%- when 'heavyhood' -%}
       <p>Relaxed, heavyweight unisex fit with room to layer. Take your usual size, or size down for a neater fit.</p>
       {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL' | split: ',' -%}
@@ -126,7 +131,6 @@
       endif
     endfor
   -%}
-  {%- if kind != 'skort' -%}
   <div class="chaos-size-chart__scroll">
     <table>
       <thead><tr><th>Inches</th>{%- for s in sizes -%}{%- assign key = '|' | append: s | append: '|' -%}{%- if offered == '' or offered contains key -%}<th>{{ s }}</th>{%- endif -%}{%- endfor -%}</tr></thead>
@@ -137,13 +141,14 @@
       </tbody>
     </table>
   </div>
-  {%- if kind == 'aop_leggings' or kind == 'wideleg' -%}
+  {%- if kind == 'skort' -%}
+  <p class="chaos-size-chart__note">Waist and hip are body measurements, all the way around. Skirt length is the garment. The built-in shorts have a 5¾ to 6¾ inch inseam, depending on size.</p>
+  {%- elsif kind == 'aop_leggings' or kind == 'wideleg' -%}
   <p class="chaos-size-chart__note">Measured flat, unstretched; waist and hip are straight across (double for all the way around). Allow about ½ to 1 inch either way.</p>
   {%- elsif kind == 'leggings' or kind == 'bra' -%}
   <p class="chaos-size-chart__note">Garment measured flat, unstretched, all the way around. Allow about 1½ inches either way.</p>
   {%- else -%}
   <p class="chaos-size-chart__note">Measured flat. Chest width is armpit to armpit. Allow about ½ to 1½ inches either way.</p>
-  {%- endif -%}
   {%- endif -%}
 </div>
 {%- else -%}
