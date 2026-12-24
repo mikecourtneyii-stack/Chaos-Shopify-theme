@@ -216,7 +216,7 @@
             render 'cx-media-map', handle: product.handle
           endcapture
           assign chaos_map_s = chaos_map_s | strip
-          if chaos_map_s contains ':M'
+          if chaos_map_s contains ':M' or chaos_map_s contains ':S'
             assign chaos_s_color = ''
             assign chaos_s_entries = chaos_map_s | split: '|'
             if chaos_card_front
