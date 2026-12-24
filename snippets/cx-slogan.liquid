@@ -1,0 +1,13 @@
+{%- comment -%}
+  CHAOS Dec 24 (site audit): the line printed on the back of each slogan tee, shown under the tee's name so
+  shoppers can read the joke without opening the product. Outputs nothing for any other product. The crop tanks
+  are left out because their names already are their slogans.
+  Usage: {% capture s %}{% render 'cx-slogan', handle: product.handle %}{% endcapture %}
+{%- endcomment -%}
+{%- case handle -%}
+  {%- when 'chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt' -%}Real women stay out of the kitchen.
+  {%- when 'chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip' -%}I came for the pickleball. I stayed for the gossip.
+  {%- when 'chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama' -%}Here for the dinks and the drama.
+  {%- when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt' -%}Busy. Just not with the thing.
+  {%- when 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee' -%}Life's a mess. Dress accordingly.
+{%- endcase -%}

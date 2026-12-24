@@ -165,15 +165,25 @@
     assign cx_first_c = selected_product.selected_or_first_available_variant.options[cx_color_i]
     if selected_product.selected_variant == blank and cx_sel == cx_first_c
       # bare URL: the color the lead photo shows (cx-cart-js then selects that swatch)
-      assign cx_sel = ''
+      # Dec 24 (site audit): ask cx-lead-color first, the same source cx-cart-js uses, so the photos and the selected
+      # swatch can never disagree (the skort opened on White photos with Black selected). Featured media is the fallback.
+      capture cx_lead
+        render 'cx-lead-color', product: selected_product
+      endcapture
+      assign cx_sel = cx_lead | strip
+      if cx_sel == '*' or cx_sel == '-'
+        assign cx_sel = ''
+      endif
       assign cx_fid = selected_product.featured_media.id | append: ''
       assign cx_entries = cx_map | split: '|'
-      for e in cx_entries
-        assign cx_p = e | split: ':'
-        if cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
-          assign cx_sel = cx_p[1]
-        endif
-      endfor
+      if cx_sel == ''
+        for e in cx_entries
+          assign cx_p = e | split: ':'
+          if cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
+            assign cx_sel = cx_p[1]
+          endif
+        endfor
+      endif
       if cx_sel == ''
         assign cx_sel = selected_product.selected_or_first_available_variant.options[cx_color_i]
       endif
@@ -977,9 +987,12 @@ media-gallery .product-media[data-media-id="{{ sid }}"],media-gallery .product-m
 {%- endfor -%}
 </style>
 {%- endif -%}
-{%- unless cx_light -%}
+{%- if cx_light -%}
+{%- comment -%} Dec 24 (site audit): white/cream garments blend onto the page color itself, so there is no white box and no visible tint. {%- endcomment -%}
+<style>media-gallery .product-media-container,media-gallery .product-media{background:{{ settings.color_palette.background | default: '#FAF8F4' }}!important}media-gallery .product-media img.cx-white,media-gallery .product-media-container img.cx-white{mix-blend-mode:multiply!important}</style>
+{%- else -%}
 <style>media-gallery .product-media-container,media-gallery .product-media{background:var(--cx-tile,#DDD8D2)!important}media-gallery .product-media img.cx-white,media-gallery .product-media-container img.cx-white{mix-blend-mode:multiply!important}</style>
-{%- endunless -%}
+{%- endif -%}
 {% stylesheet %}
   .dialog-thumbnails-list-container {
     position: fixed;

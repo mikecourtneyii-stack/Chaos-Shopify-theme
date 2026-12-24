@@ -56,6 +56,12 @@
           {%- assign cx_old = collection.featured_image | image_url | split: '?' | first | split: '/' | last -%}
           {%- assign cx_card = cx_card | replace: cx_old, 'chaos-signature-set-black-full.jpg' | replace: '/collections/chaos-signature-set-black-full.jpg', '/files/chaos-signature-set-black-full.jpg' -%}
         {%- endif -%}
+        {%- comment -%} Dec 24 (site audit): the Fine Print tile fell back to the old-logo Embroidered Tee flat; show the line's record-store photo. {%- endcomment -%}
+        {%- if cx_h == 'the-fine-print' -%}
+          {%- assign cx_fp_media = collection.featured_image | default: collection.products.first.featured_media -%}
+          {%- assign cx_old = cx_fp_media | image_url: width: 400 | split: '?' | first | split: '/' | last -%}
+          {%- if cx_old != blank -%}{%- assign cx_card = cx_card | replace: cx_old, 'chaos-look-fine-print.jpg' | replace: '/collections/chaos-look-fine-print.jpg', '/files/chaos-look-fine-print.jpg' -%}{%- endif -%}
+        {%- endif -%}
         {{ cx_card }}
         {%- if cx_h == 'signature-chaos' -%}<style>.collection-card__image:has(img[src*="chaos-signature-set-black-full"]){aspect-ratio:auto!important;height:auto!important}.collection-card__image img[src*="chaos-signature-set-black-full"]{aspect-ratio:4/5!important;width:100%!important;height:auto!important;object-fit:cover!important;object-position:50% 30%}</style>{%- endif -%}
       </div>
