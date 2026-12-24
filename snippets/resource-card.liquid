@@ -108,6 +108,15 @@
         {% liquid
           # CHAOS: hover image skips photos retired for accuracy (alt contains "retired")
           assign chaos_secondary = nil
+          # CHAOS Dec 24: also skip media the gallery map hides (id:-:X or id:Color:X)
+          assign chaos_map = ''
+          if image_hover and resource.media.size > 1
+            capture chaos_map
+              echo '|'
+              render 'cx-media-map', handle: resource.handle
+              echo '|'
+            endcapture
+          endif
           if image_hover and resource.media.size > 1
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase
@@ -120,7 +129,12 @@
           if image_hover and resource.media.size > 1 and chaos_secondary == nil
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase
-              unless chaos_m_alt contains 'retired'
+              assign chaos_mhid = '|' | append: m.id | append: ':-:X|'
+              assign chaos_mx = false
+              if chaos_map contains chaos_mhid
+                assign chaos_mx = true
+              endif
+              unless chaos_m_alt contains 'retired' or chaos_mx
                 assign chaos_secondary = m
                 break
               endunless
