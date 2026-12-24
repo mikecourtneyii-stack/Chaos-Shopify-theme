@@ -3,14 +3,14 @@
   - Tag a product "made-in-usa" only if the blank is cut, sewn and printed in the USA (e.g. Bayside).
   - Products printed at a confirmed US provider say "Printed in the USA" (never "Made in USA": FTC rule).
   - Products routed through Printify Choice (no guaranteed print location per order) show no origin line
-    (Mike, Dec 22: every claim must be accurate per garment). Listed by handle in origin_unverified.
+    (Mike, Dec 22: every claim must be accurate per garment). Listed by handle in origin_unverified. Embroidered Tee added Dec 24 (#7): Printful can route embroidery outside the US, so no origin claim.
   Fabric line is picked from the product title, SEO title and description.
 {%- endcomment -%}
 {%- liquid
   assign p = closest.product | default: product
   assign title_down = p.title | append: ' ' | append: p.metafields.global.title_tag | append: ' ' | append: p.description | strip_html | downcase
   assign tags_down = p.tags | join: ',' | downcase
-  assign origin_unverified = 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: ','
+  assign origin_unverified = 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt,chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee,chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings,chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: ','
   if tags_down contains 'made-in-usa'
     assign origin = 'Made in USA'
     assign origin_note = 'Cut, sewn and printed in the USA'

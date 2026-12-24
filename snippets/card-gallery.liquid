@@ -123,14 +123,18 @@
         endfor
         # Only when a variant was actually matched (search hit, filter or ?variant link); plain
         # collection listings keep the curated card color.
-        if chaos_color_idx >= 0 and chaos_card_front and product.selected_variant
+        # Dec 24 (#7): resolve the matched color even when the product has no card-front marker, and fail closed.
+        if chaos_color_idx >= 0 and product.selected_variant
           assign chaos_ctx_color = product.selected_variant.options[chaos_color_idx] | downcase
           capture chaos_map
             render 'cx-media-map', handle: product.handle
           endcapture
           assign chaos_map = chaos_map | strip
           if chaos_map != blank
-            assign chaos_front_key = chaos_card_front.id | append: ':'
+            assign chaos_front_key = 'none:'
+            if chaos_card_front
+              assign chaos_front_key = chaos_card_front.id | append: ':'
+            endif
             assign chaos_front_color = ''
             assign chaos_c_f = null
             assign chaos_c_f2 = null
@@ -382,7 +386,8 @@
               if variant_images contains media.src
                 assign attributes = 'variant-image'
 
-                if forloop.first == false
+                # CHAOS Dec 24 (#7): the curated front/back pair is already color-checked, so its hover flat stays visible
+                if forloop.first == false and chaos_card_front == null
                   # hide all variant images that aren't the first one
                   assign hidden = true
                 endif
@@ -432,7 +437,39 @@
           if chaos_ctx_unverified
             assign slideshow_attributes = slideshow_attributes | append: ' data-cx-no-photo'
           endif
+          # CHAOS Dec 24 (#7): the oat-tile multiply is for white-backdrop flats only; studio photos and light garments
+          # (white/ivory/cream/bone...) keep their own colors.
+          capture chaos_map_nb
+            render 'cx-media-map', handle: product.handle
+          endcapture
+          assign chaos_nb_entries = chaos_map_nb | strip | split: '|'
+          assign chaos_nb_ids = ''
+          for media in media_list_to_show
+            assign chaos_nb = false
+            if media.preview_image.src contains 'chaos-studio' or media.id == chaos_studio.id
+              assign chaos_nb = true
+            else
+              assign chaos_nb_key = media.id | append: ':'
+              for chaos_e in chaos_nb_entries
+                if chaos_e contains chaos_nb_key
+                  assign chaos_nb_parts = chaos_e | split: ':'
+                  assign chaos_nb_c = chaos_nb_parts[1] | downcase
+                  if chaos_nb_parts[2] == 'S' or chaos_nb_c contains 'white' or chaos_nb_c contains 'ivory' or chaos_nb_c contains 'ecru' or chaos_nb_c contains 'natural' or chaos_nb_c contains 'cream' or chaos_nb_c contains 'bone'
+                    assign chaos_nb = true
+                  endif
+                  break
+                endif
+              endfor
+            endif
+            if chaos_nb
+              assign chaos_nb_ids = chaos_nb_ids | append: media.id | append: ','
+            endif
+          endfor
         %}
+        {%- if chaos_nb_ids != '' -%}
+          {%- assign chaos_nb_list = chaos_nb_ids | split: ',' -%}
+          <style>{% for i in chaos_nb_list %}.card-gallery slideshow-slide[slide-id="{{ i }}"] img{% unless forloop.last %},{% endunless %}{% endfor %}{mix-blend-mode:normal!important}</style>
+        {%- endif -%}
         {% render 'slideshow',
           ref: 'slideshow',
           initial_slide: 0,

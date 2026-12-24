@@ -49,11 +49,28 @@
     <div
       class="collection-wrapper grid gap-style{% if section.settings.product_grid_width == 'full-width' %} collection-wrapper--grid-full-width{% endif %}"
     >
+      {%- liquid
+        # Dec 24 (#7): the four waistband leggings show as one tile, so the item count says what the grid shows
+        assign cx_count = collection.products_count
+        assign cx_wb_n = 0
+        assign cx_wb_has_lead = false
+        for p in collection.products
+          if p.handle contains 'chaos-in-motion-waistband-leggings-in-'
+            assign cx_wb_n = cx_wb_n | plus: 1
+            if p.handle == 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings'
+              assign cx_wb_has_lead = true
+            endif
+          endif
+        endfor
+        if cx_wb_has_lead and cx_wb_n > 1
+          assign cx_count = cx_count | minus: cx_wb_n | plus: 1
+        endif
+      -%}
       {% content_for 'block',
         type: 'filters',
         id: 'filters',
         results: collection,
-        results_size: collection.products_count
+        results_size: cx_count
       %}
 
       {% assign products_per_page = 24 %}
@@ -119,8 +136,8 @@
                     product_view_context: 'collection'
                   %}
                 {%- endcapture -%}
-                {{ cx_card | replace: 'Waistband Leggings in Black', 'Waistband Leggings' }}
-                <div class="cx-wb-dots" role="group" aria-label="Waistband Leggings colors">
+                {{ cx_card | replace: 'Everyday High-Rise Leggings in Black', 'Everyday High-Rise Leggings' | replace: 'Waistband Leggings in Black', 'Everyday High-Rise Leggings' }}
+                <div class="cx-wb-dots" role="group" aria-label="Everyday High-Rise Leggings colors">
                   {%- assign cx_wb_cols = 'black:Black:#2c2c2b,coffee:Coffee:#57493c,bone:Bone:#bbb9b4,matcha:Matcha:#a1a597' | split: ',' -%}
                   {%- for c in cx_wb_cols -%}
                     {%- assign cp = c | split: ':' -%}
@@ -157,9 +174,11 @@
 
 <style>
   .product-grid__item:has(.cx-wb-dots){display:flex;flex-direction:column}
-  .cx-wb-dots{display:flex;gap:10px;padding:2px var(--padding-sm,8px) 10px;position:relative;z-index:1}
-  .cx-wb-dot{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:block;position:relative}
-  .cx-wb-dot::after{content:"";position:absolute;inset:-8px}
+  .cx-wb-dots{display:flex;gap:2px;padding:0 calc(var(--padding-sm,8px) - 11px) 4px;position:relative;z-index:1}
+  /* Dec 24 (#7): each dot is a 38px tap target (no overlap); the visible swatch stays 16px */
+  .cx-wb-dot{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+  .cx-wb-dot::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+  .cx-wb-dot:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
   .chaos-look-tile { overflow: hidden; border-radius: var(--product-corner-radius, 0); }
   .chaos-look-tile__link { display: block; height: 100%; }
   .chaos-look-tile__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }

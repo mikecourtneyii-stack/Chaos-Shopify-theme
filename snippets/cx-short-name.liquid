@@ -15,5 +15,22 @@
   elsif n contains 'CHAOS '
     assign n = n | replace_first: 'CHAOS ', ''
   endif
+  # Dec 24 (issue #7): clearer display names so the two leggings and two bras read as different styles.
+  # Display only: product titles, handles, SKUs and checkout names are unchanged.
+  case n
+    when 'Leggings'
+      assign n = 'Crossover Leggings'
+    when 'Bra'
+      assign n = 'Double-Strap Bra'
+    when 'Racerback Bra'
+      assign n = 'Racerback Sports Bra'
+    when 'Cropped Zip Hoodie'
+      assign n = 'Off-Duty Zip Hoodie'
+    when 'Wide-Leg Sweatpants'
+      assign n = 'Off-Duty Wide-Leg Sweats'
+  endcase
+  if n contains 'Waistband Leggings'
+    assign n = n | replace_first: 'Waistband Leggings', 'Everyday High-Rise Leggings'
+  endif
   echo n
 -%}

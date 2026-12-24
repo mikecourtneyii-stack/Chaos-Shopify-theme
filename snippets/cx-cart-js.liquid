@@ -199,7 +199,10 @@
         assign cx_ci = forloop.index0
       endif
     endfor
-    assign cx_want = ''
+    capture cx_want
+      render 'cx-lead-color', product: product
+    endcapture
+    assign cx_want = cx_want | strip
     capture cx_map
       render 'cx-media-map', handle: product.handle
     endcapture
@@ -207,7 +210,7 @@
     assign cx_entries = cx_map | strip | split: '|'
     for e in cx_entries
       assign cx_p = e | split: ':'
-      if cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
+      if cx_want == '' and cx_p[0] == cx_fid and cx_p[1] != '*' and cx_p[1] != '-'
         assign cx_want = cx_p[1]
       endif
     endfor
