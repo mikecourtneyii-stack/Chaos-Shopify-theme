@@ -344,7 +344,7 @@
                     "t": {
                       "type": "text",
                       "settings": {
-                        "text": "<p>Every piece is printed to order, just for you. Orders are printed within 2 to 5 business days and most arrive in about 1 to 2 weeks.</p>",
+                        "text": "<p>Every piece is printed to order, just for you. Orders are printed within 2 to 5 business days and most arrive in 5 to 12 business days.</p>",
                         "width": "100%",
                         "max_width": "normal",
                         "alignment": "left",

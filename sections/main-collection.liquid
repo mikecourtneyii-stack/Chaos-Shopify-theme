@@ -63,16 +63,30 @@
       {% endif %}
 
       {% paginate collection.products by products_per_page %}
+        {%- liquid
+          assign cx_wb_lead = false
+          for p in collection.products
+            if p.handle == 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings'
+              assign cx_wb_lead = true
+            endif
+          endfor
+        -%}
         {% capture children %}
           {% for product in collection.products %}
             {%- liquid
               # CHAOS lookbook: pair each item's approved campaign photo (snippets/cx-look-tile) with its flat card, alternating sides
               assign chaos_look_first = forloop.index0 | modulo: 2
               assign chaos_look = null
-              capture chaos_look_id
-                render 'cx-look-tile', handle: product.handle
-              endcapture
-              assign chaos_look_id = chaos_look_id | strip | plus: 0
+              # Dec 24 (look plan): lookbook tiles retired from the shop grid; lifestyle photos live on home + collection tops.
+              assign chaos_look_id = 0
+              # Dec 24 (look plan): the four waistband leggings show as one tile with color dots.
+              assign cx_wb = false
+              if product.handle contains 'chaos-in-motion-waistband-leggings-in-'
+                assign cx_wb = true
+              endif
+              if cx_wb and product.handle != 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings' and cx_wb_lead
+                continue
+              endif
               if chaos_look_id > 0
                 assign chaos_look = product.media | where: 'id', chaos_look_id | first
               endif
@@ -96,12 +110,34 @@
               {%- comment -%} CHAOS: gift card shows last, clothing leads {%- endcomment -%}
               {%- if product.gift_card? %} style="order: 999;"{% endif %}
             >
+              {%- if cx_wb and cx_wb_lead -%}
+                {%- capture cx_card -%}
+                  {% content_for 'block',
+                    type: '_product-card',
+                    id: 'product-card',
+                    closest.product: product,
+                    product_view_context: 'collection'
+                  %}
+                {%- endcapture -%}
+                {{ cx_card | replace: 'Waistband Leggings in Black', 'Waistband Leggings' }}
+                <div class="cx-wb-dots" role="group" aria-label="Waistband Leggings colors">
+                  {%- assign cx_wb_cols = 'black:Black:#2c2c2b,coffee:Coffee:#57493c,bone:Bone:#bbb9b4,matcha:Matcha:#a1a597' | split: ',' -%}
+                  {%- for c in cx_wb_cols -%}
+                    {%- assign cp = c | split: ':' -%}
+                    {%- assign wh = 'chaos-in-motion-waistband-leggings-in-' | append: cp[0] | append: '-womens-high-waisted-leggings' -%}
+                    {%- if all_products[wh].available -%}
+                      <a class="cx-wb-dot" href="{{ all_products[wh].url }}" style="--c:{{ cp[2] }}" aria-label="{{ cp[1] }}" title="{{ cp[1] }}"></a>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- else -%}
               {% content_for 'block',
                 type: '_product-card',
                 id: 'product-card',
                 closest.product: product,
                 product_view_context: 'collection'
               %}
+              {%- endif -%}
             </li>
             {%- if chaos_look_first == 1 %}{{ chaos_look_tile }}{% endif -%}
           {% endfor %}
@@ -120,6 +156,10 @@
 </collection-component>
 
 <style>
+  .product-grid__item:has(.cx-wb-dots){display:flex;flex-direction:column}
+  .cx-wb-dots{display:flex;gap:10px;padding:2px var(--padding-sm,8px) 10px;position:relative;z-index:1}
+  .cx-wb-dot{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);display:block;position:relative}
+  .cx-wb-dot::after{content:"";position:absolute;inset:-8px}
   .chaos-look-tile { overflow: hidden; border-radius: var(--product-corner-radius, 0); }
   .chaos-look-tile__link { display: block; height: 100%; }
   .chaos-look-tile__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }

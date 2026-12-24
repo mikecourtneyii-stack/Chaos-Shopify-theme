@@ -216,7 +216,7 @@
             render 'cx-media-map', handle: product.handle
           endcapture
           assign chaos_map_s = chaos_map_s | strip
-          if chaos_map_s contains ':M'
+          if chaos_map_s contains ':M' or chaos_map_s contains ':S'
             assign chaos_s_color = ''
             assign chaos_s_entries = chaos_map_s | split: '|'
             if chaos_card_front
@@ -250,10 +250,14 @@
               for chaos_e in chaos_s_entries
                 assign chaos_parts = chaos_e | split: ':'
                 if chaos_parts[1] == chaos_s_color or chaos_s_color == '*any*'
-                  if chaos_parts[2] == 'M' or chaos_parts[2] == 'MB'
+                  if chaos_parts[2] == 'M' or chaos_parts[2] == 'MB' or chaos_parts[2] == 'S'
                     assign chaos_e_id = chaos_parts[0] | plus: 0
                     assign chaos_e_media = product.media | where: 'id', chaos_e_id | first
-                    if chaos_e_media and chaos_e_media.preview_image.src contains 'chaos-studio'
+                    assign chaos_e_st = false
+                    if chaos_e_media.preview_image.src contains 'chaos-studio' or chaos_parts[2] == 'S'
+                      assign chaos_e_st = true
+                    endif
+                    if chaos_e_media and chaos_e_st
                       assign chaos_studio = chaos_e_media
                       assign chaos_studio_color = chaos_parts[1]
                       assign chaos_studio_pass = chaos_pass

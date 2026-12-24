@@ -39,15 +39,25 @@
   {%- comment -%} CHAOS (issue #7): the directory lists only collections that have products, so shoppers never land on an empty page. Nothing is deleted. {%- endcomment -%}
   {% assign cx_shown = 0 %}
   {% capture list_items %}
-    {% for collection in section_collections %}
-      {% if collection.id != blank and collection.products_count == 0 %}{% continue %}{% endif %}
+    {%- comment -%} CHAOS Dec 24 (look plan): only the four brand collections, in this order. {%- endcomment -%}
+    {% assign cx_four = 'signature-chaos,chaos-in-motion,out-of-the-kitchen-club,the-fine-print' | split: ',' %}
+    {% for cx_h in cx_four %}
+      {% assign collection = collections[cx_h] %}
+      {% if collection.id == blank or collection.products_count == 0 %}{% continue %}{% endif %}
       {% if cx_shown >= max_items %}{% break %}{% endif %}
       {% if cx_shown > 0 %}
         <!--@list/split-->
       {% endif %}
       {% assign cx_shown = cx_shown | plus: 1 %}
       <div class="resource-list__item">
-        {% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}
+        {%- capture cx_card -%}{% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}{%- endcapture -%}
+        {%- comment -%} Signature's collection image is the old logo; show the Signature campaign photo here instead (theme-only, the collection image is untouched). {%- endcomment -%}
+        {%- if cx_h == 'signature-chaos' and collection.featured_image -%}
+          {%- assign cx_old = collection.featured_image | image_url | split: '?' | first | split: '/' | last -%}
+          {%- assign cx_card = cx_card | replace: cx_old, 'chaos-signature-set-black-full.jpg' | replace: '/collections/chaos-signature-set-black-full.jpg', '/files/chaos-signature-set-black-full.jpg' -%}
+        {%- endif -%}
+        {{ cx_card }}
+        {%- if cx_h == 'signature-chaos' -%}<style>.collection-card__image:has(img[src*="chaos-signature-set-black-full"]){aspect-ratio:auto!important;height:auto!important}.collection-card__image img[src*="chaos-signature-set-black-full"]{aspect-ratio:4/5!important;width:100%!important;height:auto!important;object-fit:cover!important;object-position:50% 30%}</style>{%- endif -%}
       </div>
     {% endfor %}
   {% endcapture %}

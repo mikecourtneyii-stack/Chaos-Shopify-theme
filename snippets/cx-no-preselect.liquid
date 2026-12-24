@@ -1,0 +1,52 @@
+{%- comment -%}
+  CHAOS Dec 24 (look plan): no size is shown as chosen when a product page opens without a ?variant link.
+  The theme still keeps a variant internally (it needs one), but the size buttons look unselected and
+  Add to cart asks for a size until the shopper taps one, even the one the theme had picked.
+{%- endcomment -%}
+<style>
+  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked){background:transparent!important;color:inherit!important;border-color:rgb(var(--color-foreground-rgb,30 30 30) / .18)!important}
+  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked)::before,html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked)::after{opacity:0!important}
+  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__pill{background:transparent!important;opacity:0!important}
+  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__text{color:inherit!important}
+  .cx-size-msg{margin:8px 0 0;font-size:13px;color:#9b3b2e}
+  .cx-size-msg[hidden]{display:none}
+</style>
+<script>
+(() => {
+  if (new URL(location.href).searchParams.has('variant')) return;
+  let picked = false;
+  const root = document.documentElement;
+  const fieldsets = () => [...document.querySelectorAll('fieldset.variant-option')].filter((f) => /^\s*size/i.test((f.querySelector('legend') || {}).textContent || ''));
+  const mark = () => {
+    const fs = fieldsets();
+    fs.forEach((f) => f.classList.add('cx-size-fs'));
+    if (!picked && fs.length) root.classList.add('cx-need-size');
+  };
+  const msg = (show) => {
+    fieldsets().forEach((f) => {
+      let m = f.querySelector('.cx-size-msg');
+      if (!m) { m = document.createElement('p'); m.className = 'cx-size-msg'; m.setAttribute('role', 'alert'); m.textContent = 'Choose your size first.'; f.append(m); }
+      m.hidden = !show;
+      if (show) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  };
+  // only the main product's buy button (same section as the size buttons), not quick-add cards
+  const inMain = (el) => { const sec = el.closest('.shopify-section'); return !!(sec && sec.querySelector('.cx-size-fs')) && !el.closest('[data-cxd-card], product-card, .product-card, quick-add-component'); };
+  const choose = () => { picked = true; root.classList.remove('cx-need-size'); msg(false); };
+  document.addEventListener('click', (e) => {
+    if (picked) return;
+    const lab = e.target.closest('.cx-size-fs .variant-option__button-label');
+    if (lab) { choose(); return; }
+    const add = e.target.closest('button[name="add"]');
+    if (add && inMain(add)) { e.preventDefault(); e.stopImmediatePropagation(); msg(true); }
+  }, true);
+  document.addEventListener('submit', (e) => {
+    if (picked || !fieldsets().length) return;
+    const b = e.target.querySelector && e.target.querySelector('button[name="add"]');
+    if (b && inMain(b)) { e.preventDefault(); e.stopImmediatePropagation(); msg(true); }
+  }, true);
+  mark();
+  document.addEventListener('DOMContentLoaded', mark);
+  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
