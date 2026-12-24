@@ -952,6 +952,7 @@
 media-gallery .product-media-container:has(.product-media[data-media-id="{{ sid }}"]),media-gallery li:has(.product-media[data-media-id="{{ sid }}"]) .product-media-container{aspect-ratio:4 / 5!important;--product-media-fit:cover!important}
 media-gallery .product-media[data-media-id="{{ sid }}"],media-gallery .product-media[data-media-id="{{ sid }}"] img{aspect-ratio:4 / 5!important;width:100%!important;height:100%!important;object-fit:cover!important;mix-blend-mode:normal!important}
 .media-gallery--two-column .media-gallery__grid > li:first-child:has(.product-media[data-media-id="{{ sid }}"]){grid-column:auto!important}
+.media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child) :is(.product-media[data-media-id="{{ sid }}"],.product-media[data-media-id="{{ sid }}"] img),media-gallery li .product-media-constraint-wrapper:has(.product-media[data-media-id="{{ sid }}"]){aspect-ratio:4 / 5!important;height:100%!important;width:100%!important}
 {%- endfor -%}
 </style>
 {%- endif -%}
