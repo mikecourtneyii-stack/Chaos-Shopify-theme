@@ -113,12 +113,13 @@
 <style>
   :root{--cx-tile:#E2DDD8}
   .card-gallery,.product-card .card-gallery,.product-card__media{background:var(--cx-tile)}
-  .card-gallery img[src*="_2048"]{mix-blend-mode:multiply}
+  .card-gallery .product-media-container,.card-gallery slideshow-slide{background:var(--cx-tile)!important}
+  .card-gallery img.cx-white,.card-gallery img[src*="_2048"]{mix-blend-mode:multiply!important}
   .cxd-card__media,.cxd-feature .cxd-card__media,.cxc--fp .cxd-card__media{background:var(--cx-tile)!important}
 </style>
 {%- comment -%} CHAOS Dec 24 (look plan): the racerback and the leggings share one studio photo; each card crops to its own piece so neighbors never repeat. {%- endcomment -%}
 <style>
-  :is(.product-card,[data-cxd-card],.product-grid__item):has(a[href*="racerback-bra"]) img[src*="chaos-studio-racerback-leggings"]{object-fit:cover;transform:scale(1.75);transform-origin:50% 18%}
-  :is(.product-card,[data-cxd-card],.product-grid__item):has(a[href*="/chaos-in-motion-leggings"]) img[src*="chaos-studio-racerback-leggings"]{object-fit:cover;transform:scale(1.45);transform-origin:50% 88%}
+  :is(.product-card,[data-cxd-card],.product-grid__item):has(a[href*="racerback-bra"]) img[src*="chaos-studio-racerback-leggings"]{object-fit:cover;transform:scale(2.1);transform-origin:50% 20%}
+  :is(.product-card,[data-cxd-card],.product-grid__item):has(a[href*="/chaos-in-motion-leggings"]) img[src*="chaos-studio-racerback-leggings"]{object-fit:cover;transform:scale(1.8);transform-origin:50% 96%}
   :is(.product-card,.product-grid__item,[data-cxd-card]) :is(.card-gallery,.cxd-card__media){overflow:hidden}
 </style>
