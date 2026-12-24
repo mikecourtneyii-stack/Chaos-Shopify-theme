@@ -242,6 +242,14 @@
         {%- endif -%}
       {%- endform -%}
     </product-form-component>
+    {%- if request.page_type == 'product' and section.id contains '__main' and product != blank -%}
+      {%- unless product.gift_card? -%}
+        <span style="display:block;font-size:0.875rem;line-height:1.5;margin-top:12px">
+          <a href="{{ shop.shipping_policy.url }}">U.S. delivery</a> typically takes 5–12 business days. Shipping calculated at checkout.
+          <a href="{{ shop.refund_policy.url }}">One free size exchange</a> per unworn, unwashed item within 30 days of delivery. No change-of-mind refunds.
+        </span>
+      {%- endunless -%}
+    {%- endif -%}
   {%- else -%}
     <div class="product-form-buttons">
       <button
