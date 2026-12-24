@@ -235,7 +235,7 @@
     #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media{aspect-ratio:auto;height:86vh}
     #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media::after{display:none}
     #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__copy{position:static;color:var(--ink,#171716);padding:0 4vw 10vh 6vw}
-    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media img{object-position:50% 40%}
+    #cxc-{{ section.id }}.cxc--club .cxc-hero:has(.cxc-photo) .cxc-hero__media img{object-position:50% 20%}
   }
   /* reveals */
   #cxc-{{ section.id }}.cxd-ready .cxd-rise{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease) var(--d,0ms),transform .9s var(--ease-out) var(--d,0ms)}
@@ -348,7 +348,7 @@
   </div>
 {%- endcapture -%}
 {%- capture hero_media -%}
-  <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 30%{% when 'mo' %}50% 35%{% when 'fp' %}50% 40%{% else %}88% 30%{% endcase %}">
+  <figure class="cxc-hero__media cxd-rise is-in" data-cxd-reveal style="--pos:{% case mode %}{% when 'club' %}50% 40%{% when 'mo' %}50% 35%{% when 'fp' %}50% 35%{% else %}82% 35%{% endcase %};--pos-d:{% case mode %}{% when 'club' %}50% 20%{% when 'mo' %}60% 35%{% when 'fp' %}50% 38%{% else %}50% 25%{% endcase %}">
     {%- liquid
       # CHAOS Dec 24 (look plan): each collection can open on a lifestyle photo, not tiny flats.
       assign cp = ''
@@ -363,6 +363,9 @@
         when 'sig'
           assign cp = section.settings.sig_photo
           assign cp_label = section.settings.sig_photo_label
+        when 'fp'
+          assign cp = section.settings.fp_photo
+          assign cp_label = section.settings.fp_photo_label
       endcase
     -%}
     {%- if cp != blank -%}{%- if cp contains '?' -%}{%- assign csep = '&' -%}{%- else -%}{%- assign csep = '?' -%}{%- endif -%}
@@ -379,7 +382,10 @@
       assign vid = ''
       case mode
         when 'fp'
-          assign vid = section.settings.video_fp
+          # Dec 24: an approved campaign photo replaces the hero video (the video setting stays for a quick restore)
+          if cp == blank
+            assign vid = section.settings.video_fp
+          endif
           assign vid_label = section.settings.video_fp_label
       endcase
     -%}
@@ -628,6 +634,16 @@
       "type": "text",
       "id": "club_photo_label",
       "label": "Pickleball Club: photo description"
+    },
+    {
+      "type": "text",
+      "id": "fp_photo",
+      "label": "The Fine Print hero photo (URL)"
+    },
+    {
+      "type": "text",
+      "id": "fp_photo_label",
+      "label": "The Fine Print hero photo description"
     },
     {
       "type": "text",
