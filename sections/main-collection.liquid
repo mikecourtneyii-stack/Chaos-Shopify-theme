@@ -137,6 +137,11 @@
                   %}
                 {%- endcapture -%}
                 {{ cx_card | replace: 'Everyday High-Rise Leggings in Black', 'Everyday High-Rise Leggings' | replace: 'Waistband Leggings in Black', 'Everyday High-Rise Leggings' }}
+                {%- comment -%} Dec 24 (#7): the back waistband lettering shows on the tile without hover {%- endcomment -%}
+                <a class="cx-wb-detail" href="{{ product.url }}" aria-label="Everyday High-Rise Leggings, waistband detail">
+                  <img src="{{ 'chaos-waistband-detail-black.jpg' | file_url }}&width=300" alt="" loading="lazy" width="150" height="188">
+                  <span>Waistband</span>
+                </a>
                 <div class="cx-wb-dots" role="group" aria-label="Everyday High-Rise Leggings colors">
                   {%- assign cx_wb_cols = 'black:Black:#2c2c2b,coffee:Coffee:#57493c,bone:Bone:#bbb9b4,matcha:Matcha:#a1a597' | split: ',' -%}
                   {%- for c in cx_wb_cols -%}
