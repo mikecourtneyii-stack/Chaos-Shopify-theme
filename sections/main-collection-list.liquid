@@ -57,6 +57,7 @@
           {%- assign cx_card = cx_card | replace: cx_old, 'chaos-signature-set-black-full.jpg' | replace: '/collections/chaos-signature-set-black-full.jpg', '/files/chaos-signature-set-black-full.jpg' -%}
         {%- endif -%}
         {{ cx_card }}
+        {%- if cx_h == 'signature-chaos' -%}<style>.collection-card__image:has(img[src*="chaos-signature-set-black-full"]){aspect-ratio:auto!important;height:auto!important}.collection-card__image img[src*="chaos-signature-set-black-full"]{aspect-ratio:4/5!important;width:100%!important;height:auto!important;object-fit:cover!important;object-position:50% 30%}</style>{%- endif -%}
       </div>
     {% endfor %}
   {% endcapture %}
