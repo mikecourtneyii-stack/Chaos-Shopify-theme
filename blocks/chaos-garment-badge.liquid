@@ -25,7 +25,9 @@
     assign origin_note = 'Printed to order just for you'
   endif
   assign fabric = ''
-  if title_down contains 'embroidered'
+  if p.title contains 'Skort'
+    assign fabric = 'Built-in shorts · Two pockets'
+  elsif title_down contains 'embroidered'
     assign fabric = 'Embroidered logo · Heavyweight cotton'
   elsif title_down contains 'fitted' or title_down contains 'slim fit'
     assign fabric = 'Soft, slim-fit cotton'

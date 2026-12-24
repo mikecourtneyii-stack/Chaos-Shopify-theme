@@ -415,6 +415,26 @@
             {%- if bs.cta != blank -%}<span class="cxd-link cxd-line__cta">{{ bs.cta }}</span>{%- endif -%}
           </a>
         </section>
+      {%- when 'signup' -%}
+        {%- comment -%} CHAOS Dec 24 (site audit): the 10% email offer once, partway down, no popup. Same form and code as the footer. {%- endcomment -%}
+        <section class="cxd-join" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
+          <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2">{{ bs.heading }}</h2>
+          {%- form 'customer', id: 'ChaosHomeSignup', class: 'cxd-join__form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            {%- if form.posted_successfully? -%}
+              <p class="cxd-join__ok" role="status">You're in. Use code <strong>CHAOS10</strong> for 10% off your order.</p>
+            {%- else -%}
+              <p class="cxd-text">{{ bs.text }}</p>
+              <div class="cxd-join__row">
+                <label class="visually-hidden" for="ChaosHomeEmail">Email</label>
+                <input id="ChaosHomeEmail" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" required>
+                <button type="submit">{{ bs.button }}</button>
+              </div>
+              {%- if form.errors -%}<p class="cxd-join__note" role="alert">{{ form.errors.translated_fields.email }} {{ form.errors.messages.email }}</p>{%- endif -%}
+            {%- endif -%}
+            {%- if bs.note != blank -%}<p class="cxd-join__note">{{ bs.note }}</p>{%- endif -%}
+          {%- endform -%}
+        </section>
       {%- when 'gift' -%}
         {%- comment -%} CHAOS Dec 24 (site audit): digital gift card, evergreen wording. {%- endcomment -%}
         {%- assign gc = bs.product -%}
@@ -747,6 +767,15 @@
     #cx3-{{ section.id }} .cx3-set__bar{grid-area:bar;padding:8px 0 0;max-width:none}
   }
   /* CARDS v2 */
+  #cx3-{{ section.id }} .cxd-join{margin-top:96px;padding:64px 20px;text-align:center;background:#EEE5DF}
+  #cx3-{{ section.id }} .cxd-join .cxd-h2,#cx3-{{ section.id }} .cxd-join p{margin:0 auto}
+  #cx3-{{ section.id }} .cxd-join__form{display:grid;gap:18px;max-width:480px;margin:18px auto 0}
+  #cx3-{{ section.id }} .cxd-join__row{display:flex;gap:8px}
+  #cx3-{{ section.id }} .cxd-join__row input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid #b9aea3;border-radius:2px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}
+  #cx3-{{ section.id }} .cxd-join__row button{min-height:48px;padding:0 20px;border:0;border-radius:2px;background:var(--ink);color:var(--paper);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+  #cx3-{{ section.id }} .cxd-join__ok{font-size:18px}
+  #cx3-{{ section.id }} .cxd-join__note{font-size:13px;opacity:.7}
+  @media (min-width:990px){#cx3-{{ section.id }} .cxd-join{margin-top:160px;padding:96px 40px}}
   #cx3-{{ section.id }} .cxd-gift{display:grid;background:#EEE5DF}
   #cx3-{{ section.id }} .cxd-gift__media{display:block}
   #cx3-{{ section.id }} .cxd-gift__media img{display:block;width:100%;height:auto}
@@ -1821,6 +1850,16 @@
           "id": "group_pos",
           "label": "Insert group card after product number"
         }
+      ]
+    },
+    {
+      "type": "signup",
+      "name": "Email offer",
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Heading", "default": "10% off your first order" },
+        { "type": "text", "id": "text", "label": "Text" },
+        { "type": "text", "id": "note", "label": "Small note" },
+        { "type": "text", "id": "button", "label": "Button", "default": "Get my code" }
       ]
     },
     {

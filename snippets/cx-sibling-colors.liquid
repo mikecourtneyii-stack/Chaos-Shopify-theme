@@ -1,0 +1,33 @@
+{%- comment -%}
+  CHAOS Dec 24 (site audit): the four Everyday High-Rise Leggings are separate listings (the all-over-print blank has no
+  color option at the printer), so each page shows the full color row and the swatches move between them. Matches the
+  color picker the other products use. Outputs nothing for any other product.
+  Usage: {% render 'cx-sibling-colors', handle: product.handle %}
+{%- endcomment -%}
+{%- if handle contains 'chaos-in-motion-waistband-leggings-in-' -%}
+  {%- liquid
+    assign cx_cols = 'black:Black:#2c2c2b,coffee:Coffee:#57493c,bone:Bone:#e9e6e0,matcha:Matcha:#a1a597' | split: ','
+    assign cx_now = handle | remove: 'chaos-in-motion-waistband-leggings-in-' | remove: '-womens-high-waisted-leggings'
+  -%}
+  <nav class="cx-sib" aria-label="Color">
+    <p class="cx-sib__label">Color: {{ cx_now | capitalize }}</p>
+    {%- for c in cx_cols -%}
+      {%- liquid
+        assign cp = c | split: ':'
+        assign ch = 'chaos-in-motion-waistband-leggings-in-' | append: cp[0] | append: '-womens-high-waisted-leggings'
+        assign sp = all_products[ch]
+      -%}
+      {%- if sp.available or cp[0] == cx_now -%}
+        <a class="cx-sib__dot" href="{{ sp.url }}" style="--c:{{ cp[2] }}" title="{{ cp[1] }}" aria-label="{{ cp[1] }}"{% if cp[0] == cx_now %} aria-current="page"{% endif %}></a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+  <style>
+    .cx-sib{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 8px}
+    .cx-sib__label{width:100%;margin:0}
+    .cx-sib__dot{position:relative;width:32px;height:32px;border-radius:50%;background:var(--c);border:1px solid rgb(0 0 0 / .18)}
+    .cx-sib__dot::after{content:"";position:absolute;inset:-7px}
+    .cx-sib__dot[aria-current]{box-shadow:0 0 0 2px var(--color-background),0 0 0 3px var(--color-foreground)}
+    .cx-sib__dot:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+  </style>
+{%- endif -%}
