@@ -13,6 +13,11 @@
   endif
   assign cdn = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/'
   assign uid = handles.first | append: section.id | handle | slice: 0, 60
+  assign cx_waist_handles = 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings|chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings' | split: '|'
+  assign cx_waist = false
+  if cx_waist_handles contains handles.first
+    assign cx_waist = true
+  endif
   assign init_f = ''
   assign init_b = ''
   assign init_c = ''
@@ -30,7 +35,7 @@
   assign low = first_p.price_min
   assign high = first_p.price_max
 -%}
-<article class="cxd-card cxd-card--{{ size | default: 'md' }}" data-cxd-card>
+<article class="cxd-card cxd-card--{{ size | default: 'md' }}" data-cxd-card{% if cx_waist %} data-waistband{% endif %}>
   <script type="application/json" data-cxd-data>[
   {%- assign n = 0 -%}
   {%- for h in handles -%}
@@ -168,29 +173,29 @@
             assign cx_f = '7590907634110085304_2048.jpg'
             assign cx_b = '12869696731638127588_2048.jpg'
             assign cx_x = '#2c2c2b'
-            assign cx_k = '0.891'
-            assign cx_kb = '0.896'
+            assign cx_k = '0.896'
+            assign cx_kb = '0.891'
           when 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings'
             assign cx_c = 'Coffee'
             assign cx_f = '8148724155487180546_2048.jpg'
             assign cx_b = '16294884515748596784_2048.jpg'
             assign cx_x = '#57493c'
-            assign cx_k = '0.891'
-            assign cx_kb = '0.896'
+            assign cx_k = '0.896'
+            assign cx_kb = '0.891'
           when 'chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings'
             assign cx_c = 'Bone'
             assign cx_f = '4236551752114847396_2048.jpg'
             assign cx_b = '13338410400080185485_2048.jpg'
             assign cx_x = '#bbb9b4'
-            assign cx_k = '0.891'
-            assign cx_kb = '0.896'
+            assign cx_k = '0.896'
+            assign cx_kb = '0.891'
           when 'chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
             assign cx_c = 'Matcha'
             assign cx_f = '12568099513419986689_2048.jpg'
             assign cx_b = '9626401168366272719_2048.jpg'
             assign cx_x = '#a1a597'
-            assign cx_k = '0.891'
-            assign cx_kb = '0.896'
+            assign cx_k = '0.896'
+            assign cx_kb = '0.891'
           when 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt'
             assign cx_c = 'Blue Spruce|Denim|Pepper|Terracotta'
             assign cx_f = '16889450686958668414_2048.jpg|14068590797964565812_2048.jpg|8400891739694005476_2048.jpg|11165741653623467302_2048.jpg'
@@ -306,6 +311,12 @@
             assign vfl = '1'
           endif
         endfor
+        if cx_waist and bb[i] != blank and ff[i] != blank
+          assign vf = bb[i]
+          assign vb = ff[i]
+          assign vp = '0'
+          assign vfl = '0'
+        endif
         assign vurl = ''
         assign anyav = false
       -%}
@@ -353,8 +364,8 @@
     </a>
   </div>
   <div class="cxd-card__view" role="group" aria-label="{{ name | strip | escape }} view" data-cxd-view{% if init_b == '' %} hidden{% endif %}>
-    <button type="button" aria-pressed="true" data-cxd-side="front">{% if init_fl == '1' %}On model{% elsif cx_slogan %}Back{% else %}Front{% endif %}</button>
-    <button type="button" aria-pressed="false" data-cxd-side="back">{% if init_fl == '1' %}Flat{% elsif cx_slogan %}Front{% else %}Back{% endif %}</button>
+    <button type="button" aria-pressed="true" data-cxd-side="front">{% if cx_waist %}Waistband{% elsif init_fl == '1' %}On model{% elsif cx_slogan %}Back{% else %}Front{% endif %}</button>
+    <button type="button" aria-pressed="false" data-cxd-side="back">{% if cx_waist %}Front{% elsif init_fl == '1' %}Flat{% elsif cx_slogan %}Front{% else %}Back{% endif %}</button>
   </div>
   <div class="cxd-card__body">
     <div class="cxd-card__meta">
