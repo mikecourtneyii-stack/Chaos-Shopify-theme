@@ -39,8 +39,11 @@
   {%- comment -%} CHAOS (issue #7): the directory lists only collections that have products, so shoppers never land on an empty page. Nothing is deleted. {%- endcomment -%}
   {% assign cx_shown = 0 %}
   {% capture list_items %}
-    {% for collection in section_collections %}
-      {% if collection.id != blank and collection.products_count == 0 %}{% continue %}{% endif %}
+    {%- comment -%} CHAOS Dec 24 (look plan): only the four brand collections, in this order. {%- endcomment -%}
+    {% assign cx_four = 'signature-chaos,chaos-in-motion,out-of-the-kitchen-club,the-fine-print' | split: ',' %}
+    {% for cx_h in cx_four %}
+      {% assign collection = collections[cx_h] %}
+      {% if collection.id == blank or collection.products_count == 0 %}{% continue %}{% endif %}
       {% if cx_shown >= max_items %}{% break %}{% endif %}
       {% if cx_shown > 0 %}
         <!--@list/split-->

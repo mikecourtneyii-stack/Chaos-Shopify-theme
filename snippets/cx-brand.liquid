@@ -101,3 +101,18 @@
   .cx-rec__add:not(:disabled):hover{background:var(--cx-ink);color:var(--cx-paper)}
   .cx-rec__add:disabled{opacity:.45;cursor:default}
 </style>
+{%- comment -%} CHAOS Dec 24 (look plan): hide the empty review box until a product has a review. {%- endcomment -%}
+{%- if template.name == 'product' -%}
+  {%- assign cx_rc = product.metafields.reviews.rating_count.value | default: 0 | plus: 0 -%}
+  {%- if cx_rc == 0 -%}
+<style>.shopify-section:has(#judgeme_product_reviews),.shopify-block:has(#judgeme_product_reviews){display:none !important}</style>
+  {%- endif -%}
+{%- endif -%}
+{%- if template.name == 'product' -%}{%- render 'cx-no-preselect' -%}{%- endif -%}
+{%- comment -%} CHAOS Dec 24 (look plan): one oat tile behind every product image (matches the studio set's backdrop). White-background supplier images blend into it. {%- endcomment -%}
+<style>
+  :root{--cx-tile:#E2DDD8}
+  .card-gallery,.product-card .card-gallery,.product-card__media{background:var(--cx-tile)}
+  .card-gallery img[src*="_2048"]{mix-blend-mode:multiply}
+  .cxd-card__media,.cxd-feature .cxd-card__media,.cxc--fp .cxd-card__media{background:var(--cx-tile)!important}
+</style>

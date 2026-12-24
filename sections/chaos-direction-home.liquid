@@ -407,6 +407,14 @@
             <div class="cxd-row__nav"><button type="button" data-cxd-prev aria-label="Previous pieces">←</button><button type="button" data-cxd-next aria-label="Next pieces">→</button></div>
           </div>
         </section>
+      {%- when 'line' -%}
+        {%- comment -%} CHAOS Dec 24 (look plan): a brand line, set in the display face, linking to About. {%- endcomment -%}
+        <section class="cxd-line" {{ block.shopify_attributes }}>
+          <a class="cxd-line__link cxd-rise" data-cxd-reveal href="{{ bs.link | default: '/pages/about' }}">
+            <span class="cx3-display cxd-line__text">{{ bs.text }}</span>
+            {%- if bs.cta != blank -%}<span class="cxd-link cxd-line__cta">{{ bs.cta }}</span>{%- endif -%}
+          </a>
+        </section>
     {%- endcase -%}
   {%- endfor -%}
 
@@ -726,6 +734,10 @@
     #cx3-{{ section.id }} .cx3-set__bar{grid-area:bar;padding:8px 0 0;max-width:none}
   }
   /* CARDS v2 */
+  #cx3-{{ section.id }} .cxd-line{padding:72px 20px;text-align:center;background:var(--paper)}
+  #cx3-{{ section.id }} .cxd-line__link{display:inline-flex;flex-direction:column;align-items:center;gap:18px;color:var(--ink);text-decoration:none;max-width:16ch}
+  #cx3-{{ section.id }} .cxd-line__text{font-size:clamp(34px,9vw,64px);line-height:1.02}
+  @media (min-width:990px){#cx3-{{ section.id }} .cxd-line{padding:120px 40px}#cx3-{{ section.id }} .cxd-line__link{max-width:22ch}}
   #cx3-{{ section.id }} .cxd-card{display:flex;flex-direction:column;height:100%}
   #cx3-{{ section.id }} .cxd-card__media{position:relative;aspect-ratio:4/5;background:radial-gradient(120% 90% at 50% 38%,#F4EFE9 0%,var(--oat) 70%);overflow:hidden;border-radius:2px;transition:opacity .18s var(--ease)}
   #cx3-{{ section.id }} .cxd-card__media.is-swapping{opacity:.35}
@@ -1131,62 +1143,694 @@
 {
   "name": "CHAOS creative direction",
   "settings": [
-    { "type": "checkbox", "id": "set_only", "label": "Show only the Signature Set (set page)", "default": false },
-    {"type":"font_picker","id":"ui_font","label":"Interface font","default":"figtree_n4"},
-    {"type":"text","id":"hero_reserved","label":"Reserved hero label (shown when no hero photo)"},
-    {"type":"checkbox","id":"launch_safe","label":"Launch-safe: verified product imagery instead of mood images","default":false},
-    {"type":"text","id":"hero_asset","label":"Hero theme asset (internal mood reference only)"},
-    {"type":"text","id":"heading","label":"H1","default":"chaos looks good on her"},
-    {"type":"text","id":"cta","label":"Hero link","default":"Shop the Signature Set"},
-    {"type":"image_picker","id":"hero_mobile","label":"Hero, phone (portrait)"},
-    {"type":"image_picker","id":"hero_wide","label":"Hero, desktop (wide)"},
-    {"type":"text","id":"hero_alt","label":"Hero alt text"},
-    {"type":"header","content":"Hero film (optional)"},
-    {"type":"text","id":"hero_poster","label":"Poster still, phone (Shopify file URL)"},
-    {"type":"text","id":"hero_poster_d","label":"Poster still, desktop (Shopify file URL)"},
-    {"type":"text","id":"hero_video","label":"Muted clip, phone (mp4 URL)"},
-    {"type":"text","id":"hero_video_d","label":"Muted clip, desktop (mp4 URL)"},
-    {"type":"text","id":"hero_video_label","label":"Clip description"},
-    {"type":"checkbox","id":"hero_video_once","label":"Play clip once, then hold","default":true},
-    {"type":"header","content":"The Signature Set"},
-    {"type":"text","id":"set_heading","label":"Heading","default":"The Signature Set"},
-    {"type":"text","id":"set_photo","label":"Full-length set photo (Shopify file URL)","info":"Only a verified photo of the Black set on the Signature model. Empty shows a labeled placeholder."},
-    {"type":"text","id":"set_photo_label","label":"Set photo description"},
-    {"type":"text","id":"set_photo_back","label":"Set photo, back view (Shopify file URL)","info":"Optional. Adds a Front / Back toggle on the set photo."},
-    {"type":"text","id":"set_photo_back_label","label":"Back photo description"},
-    {"type":"paragraph","content":"Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."},
-    {"type":"text","id":"set_note","label":"Small note","info":"Size surcharges are added automatically from variant prices."},
-    {"type":"text","id":"pair_color","label":"Color shown","default":"Black"},
-    {"type":"product","id":"product_1","label":"Product 1"},
-    {"type":"text","id":"name_1","label":"Product 1 display name","default":"Signature Hoodie"},
-    {"type":"text","id":"p1_assets","label":"Product 1 studio images (theme assets, comma list)"},
-    {"type":"image_picker","id":"p1_img_1","label":"Product 1 photo 1"},
-    {"type":"image_picker","id":"p1_img_2","label":"Product 1 photo 2"},
-    {"type":"image_picker","id":"p1_img_3","label":"Product 1 photo 3"},
-    {"type":"image_picker","id":"p1_img_4","label":"Product 1 photo 4"},
-    {"type":"product","id":"product_2","label":"Product 2"},
-    {"type":"text","id":"name_2","label":"Product 2 display name","default":"Signature Joggers"},
-    {"type":"text","id":"p2_assets","label":"Product 2 studio images (theme assets, comma list)"},
-    {"type":"image_picker","id":"p2_img_1","label":"Product 2 photo 1"},
-    {"type":"image_picker","id":"p2_img_2","label":"Product 2 photo 2"},
-    {"type":"image_picker","id":"p2_img_3","label":"Product 2 photo 3"},
-    {"type":"image_picker","id":"p2_img_4","label":"Product 2 photo 4"},
-    {"type":"header","content":"Front / back editorial"},
-    {"type":"image_picker","id":"ed_front","label":"Front"},
-    {"type":"image_picker","id":"ed_back","label":"Back"},
-    {"type":"header","content":"Lookbook strip"},
-    {"type":"image_picker","id":"st_img_1","label":"Photo 1"},{"type":"text","id":"st_cap_1","label":"Caption 1"},{"type":"url","id":"st_link_1","label":"Link 1"},
-    {"type":"image_picker","id":"st_img_2","label":"Photo 2"},{"type":"text","id":"st_cap_2","label":"Caption 2"},{"type":"url","id":"st_link_2","label":"Link 2"},
-    {"type":"image_picker","id":"st_img_3","label":"Photo 3"},{"type":"text","id":"st_cap_3","label":"Caption 3"},{"type":"url","id":"st_link_3","label":"Link 3"},
-    {"type":"image_picker","id":"st_img_4","label":"Photo 4"},{"type":"text","id":"st_cap_4","label":"Caption 4"},{"type":"url","id":"st_link_4","label":"Link 4"},
-    {"type":"text","id":"ed_label","label":"Line under the pair"}
+    {
+      "type": "checkbox",
+      "id": "set_only",
+      "label": "Show only the Signature Set (set page)",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "ui_font",
+      "label": "Interface font",
+      "default": "figtree_n4"
+    },
+    {
+      "type": "text",
+      "id": "hero_reserved",
+      "label": "Reserved hero label (shown when no hero photo)"
+    },
+    {
+      "type": "checkbox",
+      "id": "launch_safe",
+      "label": "Launch-safe: verified product imagery instead of mood images",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "hero_asset",
+      "label": "Hero theme asset (internal mood reference only)"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "H1",
+      "default": "chaos looks good on her"
+    },
+    {
+      "type": "text",
+      "id": "cta",
+      "label": "Hero link",
+      "default": "Shop the Signature Set"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_mobile",
+      "label": "Hero, phone (portrait)"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_wide",
+      "label": "Hero, desktop (wide)"
+    },
+    {
+      "type": "text",
+      "id": "hero_alt",
+      "label": "Hero alt text"
+    },
+    {
+      "type": "header",
+      "content": "Hero film (optional)"
+    },
+    {
+      "type": "text",
+      "id": "hero_poster",
+      "label": "Poster still, phone (Shopify file URL)"
+    },
+    {
+      "type": "text",
+      "id": "hero_poster_d",
+      "label": "Poster still, desktop (Shopify file URL)"
+    },
+    {
+      "type": "text",
+      "id": "hero_video",
+      "label": "Muted clip, phone (mp4 URL)"
+    },
+    {
+      "type": "text",
+      "id": "hero_video_d",
+      "label": "Muted clip, desktop (mp4 URL)"
+    },
+    {
+      "type": "text",
+      "id": "hero_video_label",
+      "label": "Clip description"
+    },
+    {
+      "type": "checkbox",
+      "id": "hero_video_once",
+      "label": "Play clip once, then hold",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "The Signature Set"
+    },
+    {
+      "type": "text",
+      "id": "set_heading",
+      "label": "Heading",
+      "default": "The Signature Set"
+    },
+    {
+      "type": "text",
+      "id": "set_photo",
+      "label": "Full-length set photo (Shopify file URL)",
+      "info": "Only a verified photo of the Black set on the Signature model. Empty shows a labeled placeholder."
+    },
+    {
+      "type": "text",
+      "id": "set_photo_label",
+      "label": "Set photo description"
+    },
+    {
+      "type": "text",
+      "id": "set_photo_back",
+      "label": "Set photo, back view (Shopify file URL)",
+      "info": "Optional. Adds a Front / Back toggle on the set photo."
+    },
+    {
+      "type": "text",
+      "id": "set_photo_back_label",
+      "label": "Back photo description"
+    },
+    {
+      "type": "paragraph",
+      "content": "Set prices come from the live variants; the saving comes from Theme settings > CHAOS set offer."
+    },
+    {
+      "type": "text",
+      "id": "set_note",
+      "label": "Small note",
+      "info": "Size surcharges are added automatically from variant prices."
+    },
+    {
+      "type": "text",
+      "id": "pair_color",
+      "label": "Color shown",
+      "default": "Black"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "text",
+      "id": "name_1",
+      "label": "Product 1 display name",
+      "default": "Signature Hoodie"
+    },
+    {
+      "type": "text",
+      "id": "p1_assets",
+      "label": "Product 1 studio images (theme assets, comma list)"
+    },
+    {
+      "type": "image_picker",
+      "id": "p1_img_1",
+      "label": "Product 1 photo 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "p1_img_2",
+      "label": "Product 1 photo 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "p1_img_3",
+      "label": "Product 1 photo 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "p1_img_4",
+      "label": "Product 1 photo 4"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "text",
+      "id": "name_2",
+      "label": "Product 2 display name",
+      "default": "Signature Joggers"
+    },
+    {
+      "type": "text",
+      "id": "p2_assets",
+      "label": "Product 2 studio images (theme assets, comma list)"
+    },
+    {
+      "type": "image_picker",
+      "id": "p2_img_1",
+      "label": "Product 2 photo 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "p2_img_2",
+      "label": "Product 2 photo 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "p2_img_3",
+      "label": "Product 2 photo 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "p2_img_4",
+      "label": "Product 2 photo 4"
+    },
+    {
+      "type": "header",
+      "content": "Front / back editorial"
+    },
+    {
+      "type": "image_picker",
+      "id": "ed_front",
+      "label": "Front"
+    },
+    {
+      "type": "image_picker",
+      "id": "ed_back",
+      "label": "Back"
+    },
+    {
+      "type": "header",
+      "content": "Lookbook strip"
+    },
+    {
+      "type": "image_picker",
+      "id": "st_img_1",
+      "label": "Photo 1"
+    },
+    {
+      "type": "text",
+      "id": "st_cap_1",
+      "label": "Caption 1"
+    },
+    {
+      "type": "url",
+      "id": "st_link_1",
+      "label": "Link 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "st_img_2",
+      "label": "Photo 2"
+    },
+    {
+      "type": "text",
+      "id": "st_cap_2",
+      "label": "Caption 2"
+    },
+    {
+      "type": "url",
+      "id": "st_link_2",
+      "label": "Link 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "st_img_3",
+      "label": "Photo 3"
+    },
+    {
+      "type": "text",
+      "id": "st_cap_3",
+      "label": "Caption 3"
+    },
+    {
+      "type": "url",
+      "id": "st_link_3",
+      "label": "Link 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "st_img_4",
+      "label": "Photo 4"
+    },
+    {
+      "type": "text",
+      "id": "st_cap_4",
+      "label": "Caption 4"
+    },
+    {
+      "type": "url",
+      "id": "st_link_4",
+      "label": "Link 4"
+    },
+    {
+      "type": "text",
+      "id": "ed_label",
+      "label": "Line under the pair"
+    }
   ],
   "blocks": [
-    {"type":"feature","name":"Editorial feature","settings":[{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"video","label":"Optional muted loop (mp4 URL)"},{"type":"text","id":"video_label","label":"Video description"},{"type":"text","id":"video_pos","label":"Video focus"},{"type":"checkbox","id":"video_once","label":"Play video once, then hold","default":false},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
-    {"type":"split","name":"Campaign split","settings":[{"type":"text","id":"photo","label":"Approved campaign photo (Shopify file URL)"},{"type":"text","id":"photo_label","label":"Campaign photo description"},{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
-    {"type":"wide","name":"Wide campaign","settings":[{"type":"text","id":"still","label":"Launch-safe images (url~scale~label; semicolon list)"},{"type":"text","id":"still_bg","label":"Launch-safe ground color"},{"type":"text","id":"still_layout","label":"Launch-safe layout (pair, rack)"},{"type":"text","id":"asset","label":"Theme asset (internal mood reference)"},{"type":"text","id":"pos","label":"Image focus, phone"},{"type":"text","id":"pos_d","label":"Image focus, desktop"},{"type":"text","id":"kicker","label":"Kicker"},{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"text","label":"Text"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]},
-    {"type":"row","name":"Shopping row","settings":[{"type":"text","id":"heading","label":"Heading"},{"type":"text","id":"cta","label":"Link text"},{"type":"url","id":"link","label":"Link"},{"type":"checkbox","id":"tone","label":"Oat band","default":false},{"type":"product_list","id":"products","label":"Products","limit":12},{"type":"text","id":"colors","label":"Colors shown, comma list in product order"},{"type":"number","id":"cols","label":"Cards per view on desktop"},{"type":"text","id":"group_handles","label":"One card for several listings (handles, comma list)"},{"type":"text","id":"group_color","label":"Group card color"},{"type":"number","id":"group_pos","label":"Insert group card after product number"}]}
+    {
+      "type": "feature",
+      "name": "Editorial feature",
+      "settings": [
+        {
+          "type": "text",
+          "id": "still",
+          "label": "Launch-safe images (url~scale~label; semicolon list)"
+        },
+        {
+          "type": "text",
+          "id": "still_bg",
+          "label": "Launch-safe ground color"
+        },
+        {
+          "type": "text",
+          "id": "still_layout",
+          "label": "Launch-safe layout (pair, rack)"
+        },
+        {
+          "type": "text",
+          "id": "asset",
+          "label": "Theme asset (internal mood reference)"
+        },
+        {
+          "type": "text",
+          "id": "pos",
+          "label": "Image focus, phone"
+        },
+        {
+          "type": "text",
+          "id": "pos_d",
+          "label": "Image focus, desktop"
+        },
+        {
+          "type": "text",
+          "id": "video",
+          "label": "Optional muted loop (mp4 URL)"
+        },
+        {
+          "type": "text",
+          "id": "video_label",
+          "label": "Video description"
+        },
+        {
+          "type": "text",
+          "id": "video_pos",
+          "label": "Video focus"
+        },
+        {
+          "type": "checkbox",
+          "id": "video_once",
+          "label": "Play video once, then hold",
+          "default": false
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "Link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products",
+          "limit": 12
+        },
+        {
+          "type": "text",
+          "id": "colors",
+          "label": "Colors shown, comma list in product order"
+        },
+        {
+          "type": "number",
+          "id": "cols",
+          "label": "Cards per view on desktop"
+        },
+        {
+          "type": "text",
+          "id": "group_handles",
+          "label": "One card for several listings (handles, comma list)"
+        },
+        {
+          "type": "text",
+          "id": "group_color",
+          "label": "Group card color"
+        },
+        {
+          "type": "number",
+          "id": "group_pos",
+          "label": "Insert group card after product number"
+        }
+      ]
+    },
+    {
+      "type": "split",
+      "name": "Campaign split",
+      "settings": [
+        {
+          "type": "text",
+          "id": "photo",
+          "label": "Approved campaign photo (Shopify file URL)"
+        },
+        {
+          "type": "text",
+          "id": "photo_label",
+          "label": "Campaign photo description"
+        },
+        {
+          "type": "text",
+          "id": "still",
+          "label": "Launch-safe images (url~scale~label; semicolon list)"
+        },
+        {
+          "type": "text",
+          "id": "still_bg",
+          "label": "Launch-safe ground color"
+        },
+        {
+          "type": "text",
+          "id": "still_layout",
+          "label": "Launch-safe layout (pair, rack)"
+        },
+        {
+          "type": "text",
+          "id": "asset",
+          "label": "Theme asset (internal mood reference)"
+        },
+        {
+          "type": "text",
+          "id": "pos",
+          "label": "Image focus, phone"
+        },
+        {
+          "type": "text",
+          "id": "pos_d",
+          "label": "Image focus, desktop"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "Link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products",
+          "limit": 12
+        },
+        {
+          "type": "text",
+          "id": "colors",
+          "label": "Colors shown, comma list in product order"
+        },
+        {
+          "type": "number",
+          "id": "cols",
+          "label": "Cards per view on desktop"
+        },
+        {
+          "type": "text",
+          "id": "group_handles",
+          "label": "One card for several listings (handles, comma list)"
+        },
+        {
+          "type": "text",
+          "id": "group_color",
+          "label": "Group card color"
+        },
+        {
+          "type": "number",
+          "id": "group_pos",
+          "label": "Insert group card after product number"
+        }
+      ]
+    },
+    {
+      "type": "wide",
+      "name": "Wide campaign",
+      "settings": [
+        {
+          "type": "text",
+          "id": "still",
+          "label": "Launch-safe images (url~scale~label; semicolon list)"
+        },
+        {
+          "type": "text",
+          "id": "still_bg",
+          "label": "Launch-safe ground color"
+        },
+        {
+          "type": "text",
+          "id": "still_layout",
+          "label": "Launch-safe layout (pair, rack)"
+        },
+        {
+          "type": "text",
+          "id": "asset",
+          "label": "Theme asset (internal mood reference)"
+        },
+        {
+          "type": "text",
+          "id": "pos",
+          "label": "Image focus, phone"
+        },
+        {
+          "type": "text",
+          "id": "pos_d",
+          "label": "Image focus, desktop"
+        },
+        {
+          "type": "text",
+          "id": "kicker",
+          "label": "Kicker"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "Link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products",
+          "limit": 12
+        },
+        {
+          "type": "text",
+          "id": "colors",
+          "label": "Colors shown, comma list in product order"
+        },
+        {
+          "type": "number",
+          "id": "cols",
+          "label": "Cards per view on desktop"
+        },
+        {
+          "type": "text",
+          "id": "group_handles",
+          "label": "One card for several listings (handles, comma list)"
+        },
+        {
+          "type": "text",
+          "id": "group_color",
+          "label": "Group card color"
+        },
+        {
+          "type": "number",
+          "id": "group_pos",
+          "label": "Insert group card after product number"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "name": "Shopping row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "Link text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "checkbox",
+          "id": "tone",
+          "label": "Oat band",
+          "default": false
+        },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products",
+          "limit": 12
+        },
+        {
+          "type": "text",
+          "id": "colors",
+          "label": "Colors shown, comma list in product order"
+        },
+        {
+          "type": "number",
+          "id": "cols",
+          "label": "Cards per view on desktop"
+        },
+        {
+          "type": "text",
+          "id": "group_handles",
+          "label": "One card for several listings (handles, comma list)"
+        },
+        {
+          "type": "text",
+          "id": "group_color",
+          "label": "Group card color"
+        },
+        {
+          "type": "number",
+          "id": "group_pos",
+          "label": "Insert group card after product number"
+        }
+      ]
+    },
+    {
+      "type": "line",
+      "name": "Brand line",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Line",
+          "default": "Life's a mess. Dress accordingly."
+        },
+        {
+          "type": "text",
+          "id": "cta",
+          "label": "Link label",
+          "default": "Our story"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        }
+      ]
+    }
   ],
-  "presets": [{"name":"CHAOS creative direction"}]
+  "presets": [
+    {
+      "name": "CHAOS creative direction"
+    }
+  ]
 }
 {% endschema %}

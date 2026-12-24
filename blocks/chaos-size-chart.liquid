@@ -7,6 +7,8 @@
   assign kind = ''
   if p.gift_card?
     assign kind = ''
+  elsif p.title contains 'Skort'
+    assign kind = 'skort'
   elsif p.title contains 'Waistband Leggings'
     assign kind = 'aop_leggings'
   elsif p.title contains 'Leggings'
@@ -48,6 +50,8 @@
       {%- assign r1n = 'Waist (flat)' -%}{%- assign r1 = '13½,13½,13¾,14,14¼,14¼' | split: ',' -%}
       {%- assign r2n = 'Hip (flat)' -%}{%- assign r2 = '16¼,16½,17½,18¼,19¼,20' | split: ',' -%}
       {%- assign r3n = 'Inseam' -%}{%- assign r3 = '27,27½,28¼,28¾,29¼,30' | split: ',' -%}
+    {%- when 'skort' -%}
+      <p>Fitted skort with a stretch elastic waistband and built-in compression shorts with two pockets. Take your usual size. The skirt is about 11½ inches long and the shorts have about a 5¾ inch inseam.</p>
     {%- when 'heavyhood' -%}
       <p>Relaxed, heavyweight unisex fit with room to layer. Take your usual size, or size down for a neater fit.</p>
       {%- assign sizes = 'XS,S,M,L,XL,2XL,3XL' | split: ',' -%}
@@ -122,6 +126,7 @@
       endif
     endfor
   -%}
+  {%- if kind != 'skort' -%}
   <div class="chaos-size-chart__scroll">
     <table>
       <thead><tr><th>Inches</th>{%- for s in sizes -%}{%- assign key = '|' | append: s | append: '|' -%}{%- if offered == '' or offered contains key -%}<th>{{ s }}</th>{%- endif -%}{%- endfor -%}</tr></thead>
@@ -138,6 +143,7 @@
   <p class="chaos-size-chart__note">Garment measured flat, unstretched, all the way around. Allow about 1½ inches either way.</p>
   {%- else -%}
   <p class="chaos-size-chart__note">Measured flat. Chest width is armpit to armpit. Allow about ½ to 1½ inches either way.</p>
+  {%- endif -%}
   {%- endif -%}
 </div>
 {%- else -%}
