@@ -64,9 +64,13 @@
   // only the shopper's own input counts (scripts that sync the color also click radios)
   document.addEventListener('click', (e) => { if (!e.isTrusted) return; const inp = sizeInput(e.target); if (inp) choose(inp); }, true);
   // a script's input.click() still fires a trusted 'change', so a change counts only right after a real tap or key press
-  let lastReal = 0;
-  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.isTrusted) lastReal = Date.now(); }, true));
-  document.addEventListener('change', (e) => { if (!e.isTrusted || Date.now() - lastReal > 1500) return; const inp = sizeInput(e.target); if (inp) choose(inp); }, true);
+  let lastReal = 0, lastEl = null;
+  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.isTrusted) { lastReal = Date.now(); lastEl = e.target; } }, true));
+  document.addEventListener('change', (e) => {
+    if (!e.isTrusted || Date.now() - lastReal > 1500) return;
+    const inp = sizeInput(e.target);
+    if (inp && lastEl && inp.closest('fieldset').contains(lastEl)) choose(inp);
+  }, true);
   const blocked = (btn) => {
     if (!btn || isCard(btn)) return null;
     const sc = scopeOf(btn);
