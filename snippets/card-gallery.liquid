@@ -209,6 +209,46 @@
           assign chaos_card_front = chaos_card_back
           assign chaos_card_back = chaos_swap
         endif
+        # CHAOS (Mike Dec 23): when a clean studio photo exists for the card's color, lead with it;
+        # the flat becomes the hover view.
+        if chaos_card_front and chaos_ctx_unverified == false
+          capture chaos_map_s
+            render 'cx-media-map', handle: product.handle
+          endcapture
+          assign chaos_map_s = chaos_map_s | strip
+          if chaos_map_s contains ':M'
+            assign chaos_s_key = chaos_card_front.id | append: ':'
+            assign chaos_s_color = ''
+            assign chaos_s_entries = chaos_map_s | split: '|'
+            for chaos_e in chaos_s_entries
+              assign chaos_parts = chaos_e | split: ':'
+              if chaos_e contains chaos_s_key and chaos_parts[2] != 'X'
+                assign chaos_s_color = chaos_parts[1]
+                break
+              endif
+            endfor
+            assign chaos_studio = null
+            if chaos_s_color != ''
+              for chaos_e in chaos_s_entries
+                assign chaos_parts = chaos_e | split: ':'
+                if chaos_parts[1] == chaos_s_color
+                  if chaos_parts[2] == 'M' or chaos_parts[2] == 'MB'
+                    assign chaos_e_id = chaos_parts[0] | plus: 0
+                    assign chaos_e_media = product.media | where: 'id', chaos_e_id | first
+                    if chaos_e_media and chaos_e_media.preview_image.src contains 'chaos-studio'
+                      assign chaos_studio = chaos_e_media
+                      break
+                    endif
+                  endif
+                endif
+              endfor
+            endif
+            if chaos_studio
+              assign chaos_card_back = chaos_card_front
+              assign chaos_card_front = chaos_studio
+            endif
+          endif
+        endif
         if chaos_card_front
           assign featured_media = chaos_card_front
         endif
