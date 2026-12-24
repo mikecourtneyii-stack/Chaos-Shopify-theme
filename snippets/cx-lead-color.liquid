@@ -1,0 +1,75 @@
+{%- comment -%}
+  CHAOS Dec 24 (issue #7 P0): outputs the color a plain shop tile leads with (same rules as card-gallery on a
+  plain listing), so a bare product link opens in the color the shopper just saw. Outputs nothing when the
+  product has no studio lead (then the caller keeps its own rule).
+  Usage: {% capture c %}{% render 'cx-lead-color', product: product %}{% endcapture %}
+{%- endcomment -%}
+{%- liquid
+  capture lc_map
+    render 'cx-media-map', handle: product.handle
+  endcapture
+  assign lc_map = lc_map | strip
+  unless lc_map contains ':M' or lc_map contains ':S'
+    break
+  endunless
+  assign lc_front = null
+  assign lc_back = null
+  for m in product.media
+    assign a = m.alt | downcase
+    if lc_front == null and a contains 'card-front'
+      assign lc_front = m
+    elsif lc_back == null and a contains 'card-back'
+      assign lc_back = m
+    endif
+  endfor
+  assign lc_sl = settings.cx_slogan_first_handles | split: ','
+  for h in lc_sl
+    assign hs = h | strip
+    if hs != blank and product.handle == hs and lc_back
+      assign lc_front = lc_back
+    endif
+  endfor
+  assign lc_entries = lc_map | split: '|'
+  assign lc_color = ''
+  if lc_front
+    assign lc_key = lc_front.id | append: ':'
+    for e in lc_entries
+      assign p = e | split: ':'
+      if e contains lc_key and p[2] != 'X'
+        assign lc_color = p[1]
+        break
+      endif
+    endfor
+  endif
+  if product.handle contains 'stayed-for-the-gossip'
+    assign lc_color = ''
+  endif
+  if lc_color == ''
+    assign lc_color = '*any*'
+  endif
+  assign lc_out = ''
+  for pass in (1..2)
+    if lc_out != ''
+      break
+    endif
+    if pass == 2
+      assign lc_color = '*any*'
+    endif
+    for e in lc_entries
+      assign p = e | split: ':'
+      if p[1] == lc_color or lc_color == '*any*'
+        if p[2] == 'M' or p[2] == 'MB' or p[2] == 'S'
+          assign mid = p[0] | plus: 0
+          assign md = product.media | where: 'id', mid | first
+          if md
+            if md.preview_image.src contains 'chaos-studio' or p[2] == 'S'
+              assign lc_out = p[1]
+              break
+            endif
+          endif
+        endif
+      endif
+    endfor
+  endfor
+  echo lc_out
+-%}

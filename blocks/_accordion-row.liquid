@@ -30,11 +30,14 @@
     </div>
   </details>
 {% endcapture %}
+{%- comment -%} CHAOS Dec 24 (#7): the gift card is digital, so the clothing rows (size, made to order, shipping, details, care) don't apply. {%- endcomment -%}
+{%- unless closest.product.gift_card? -%}
 {% render 'accordion-custom-component',
   children: accordion_row_children,
   open_by_default_on_desktop: block_settings.open_by_default,
   open_by_default_on_mobile: block_settings.open_by_default
 %}
+{%- endunless -%}
 
 {% schema %}
 {

@@ -1,52 +1,106 @@
 {%- comment -%}
-  CHAOS Dec 24 (look plan): no size is shown as chosen when a product page opens without a ?variant link.
-  The theme still keeps a variant internally (it needs one), but the size buttons look unselected and
-  Add to cart asks for a size until the shopper taps one, even the one the theme had picked.
+  CHAOS Dec 24: no size is shown as chosen until the shopper picks one, on product pages and in quick-add modals,
+  whatever the URL says. The theme still keeps a variant internally (it needs one), but the size buttons look
+  unselected and Add to cart / Buy now ask for a size until the shopper deliberately picks an available one.
 {%- endcomment -%}
 <style>
-  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked){background:transparent!important;color:inherit!important;border-color:rgb(var(--color-foreground-rgb,30 30 30) / .18)!important}
-  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked)::before,html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked)::after{opacity:0!important}
-  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__pill{background:transparent!important;opacity:0!important}
-  html.cx-need-size .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__text{color:inherit!important}
-  .cx-size-msg{margin:8px 0 0;font-size:13px;color:#9b3b2e}
+  .cx-need-size-scope .cx-size-fs .variant-option__button-label:has(input:checked){background:transparent!important;color:inherit!important;border-color:rgb(var(--color-foreground-rgb,30 30 30) / .18)!important}
+  .cx-need-size-scope .cx-size-fs .variant-option__button-label:has(input:checked)::before,.cx-need-size-scope .cx-size-fs .variant-option__button-label:has(input:checked)::after{opacity:0!important}
+  .cx-need-size-scope .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__pill{background:transparent!important;opacity:0!important}
+  .cx-need-size-scope .cx-size-fs .variant-option__button-label:has(input:checked) .variant-option__button-label__text{color:inherit!important}
+  .cx-size-msg{margin:8px 0 0;font-size:13px;color:#9b3b2e;flex:0 0 100%;width:100%;grid-column:1 / -1}
   .cx-size-msg[hidden]{display:none}
 </style>
 <script>
 (() => {
-  if (new URL(location.href).searchParams.has('variant')) return;
-  let picked = false;
+  // CHAOS Dec 24 (ChatGPT #7 follow-up): a size counts as chosen only when the shopper deliberately picks an available
+  // size in THIS purchase form. A ?variant link (from a color swatch or a card) keeps its color but never stands in for a
+  // size choice, and a reload or back navigation starts unchosen again. Each form (product page, quick-add modal) has
+  // its own state, so a size picked in one never unlocks another.
   const root = document.documentElement;
-  const fieldsets = () => [...document.querySelectorAll('fieldset.variant-option')].filter((f) => /^\s*size/i.test((f.querySelector('legend') || {}).textContent || ''));
-  const mark = () => {
-    const fs = fieldsets();
-    fs.forEach((f) => f.classList.add('cx-size-fs'));
-    if (!picked && fs.length) root.classList.add('cx-need-size');
+  const picked = new Map(); // scope key -> true
+  const isSizeFs = (f) => /^\s*size/i.test((f.querySelector('legend') || {}).textContent || '');
+  const scopeOf = (el) => el && el.closest('dialog, quick-add-modal, .quick-add-modal, .shopify-section');
+  const keyOf = (scope) => {
+    if (!scope) return '';
+    if (!scope.dataset.cxScope) scope.dataset.cxScope = 's' + Math.random().toString(36).slice(2);
+    return scope.dataset.cxScope;
   };
-  const msg = (show) => {
-    fieldsets().forEach((f) => {
+  const isCard = (el) => !el.closest('dialog, quick-add-modal, .quick-add-modal') && !!el.closest('[data-cxd-card], product-card, .product-card, .card-gallery');
+  const sizeSets = (scope) => [...scope.querySelectorAll('fieldset.variant-option')].filter((f) => isSizeFs(f) && !isCard(f));
+  const mark = () => {
+    let need = false;
+    document.querySelectorAll('fieldset.variant-option').forEach((f) => {
+      if (!isSizeFs(f) || isCard(f)) return;
+      f.classList.add('cx-size-fs');
+      const sc = scopeOf(f);
+      const on = !picked.get(keyOf(sc));
+      if (sc) sc.classList.toggle('cx-need-size-scope', on);
+      if (on) need = true;
+    });
+    root.classList.toggle('cx-need-size', need);
+  };
+  const msg = (scope, show) => {
+    sizeSets(scope).forEach((f) => {
       let m = f.querySelector('.cx-size-msg');
       if (!m) { m = document.createElement('p'); m.className = 'cx-size-msg'; m.setAttribute('role', 'alert'); m.textContent = 'Choose your size first.'; f.append(m); }
       m.hidden = !show;
-      if (show) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (show) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); const first = f.querySelector('input:not([disabled])'); if (first) first.focus({ preventScroll: true }); }
     });
   };
-  // only the main product's buy button (same section as the size buttons), not quick-add cards
-  const inMain = (el) => { const sec = el.closest('.shopify-section'); return !!(sec && sec.querySelector('.cx-size-fs')) && !el.closest('[data-cxd-card], product-card, .product-card, quick-add-component'); };
-  const choose = () => { picked = true; root.classList.remove('cx-need-size'); msg(false); };
+  const available = (input) => input && !input.disabled && input.dataset.optionAvailable !== 'false';
+  const choose = (input) => {
+    if (!available(input)) return;
+    const sc = scopeOf(input);
+    picked.set(keyOf(sc), true);
+    msg(sc, false);
+    mark();
+  };
+  const sizeInput = (t) => {
+    const inp = t.closest('input[type="radio"]') || (t.closest('.variant-option__button-label') || {}).querySelector?.('input[type="radio"]');
+    return inp && inp.closest('fieldset.cx-size-fs') ? inp : null;
+  };
+  // pointer or keyboard (space on the focused radio fires click; arrow keys fire change)
+  // only the shopper's own input counts (scripts that sync the color also click radios)
+  document.addEventListener('click', (e) => { if (!e.isTrusted) return; const inp = sizeInput(e.target); if (inp) choose(inp); }, true);
+  // a script's input.click() still fires a trusted 'change', so a change counts only right after a real tap or key press
+  let lastReal = 0, lastEl = null;
+  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => document.addEventListener(t, (e) => { if (e.isTrusted) { lastReal = Date.now(); lastEl = e.target; } }, true));
+  document.addEventListener('change', (e) => {
+    if (!e.isTrusted || Date.now() - lastReal > 1500) return;
+    const inp = sizeInput(e.target);
+    if (inp && lastEl && inp.closest('fieldset').contains(lastEl)) choose(inp);
+  }, true);
+  const blocked = (btn) => {
+    if (!btn || isCard(btn)) return null;
+    const sc = scopeOf(btn);
+    if (!sc || !sizeSets(sc).length) return null;
+    return picked.get(keyOf(sc)) ? null : sc;
+  };
+  // opening a quick add starts that modal unchosen (the modal is reused across products)
   document.addEventListener('click', (e) => {
-    if (picked) return;
-    const lab = e.target.closest('.cx-size-fs .variant-option__button-label');
-    if (lab) { choose(); return; }
-    const add = e.target.closest('button[name="add"]');
-    if (add && inMain(add)) { e.preventDefault(); e.stopImmediatePropagation(); msg(true); }
+    if (e.target.closest && e.target.closest('quick-add-component, .quick-add')) {
+      document.querySelectorAll('dialog, quick-add-modal, .quick-add-modal').forEach((d) => { if (d.dataset.cxScope) picked.delete(d.dataset.cxScope); });
+      setTimeout(mark, 50);
+    }
+  }, true);
+  document.addEventListener('click', (e) => {
+    const add = e.target.closest('button[name="add"], [data-cx-buy], .shopify-payment-button__button, .shopify-payment-button button');
+    const sc = add && blocked(add);
+    if (sc) { e.preventDefault(); e.stopImmediatePropagation(); msg(sc, true); }
   }, true);
   document.addEventListener('submit', (e) => {
-    if (picked || !fieldsets().length) return;
-    const b = e.target.querySelector && e.target.querySelector('button[name="add"]');
-    if (b && inMain(b)) { e.preventDefault(); e.stopImmediatePropagation(); msg(true); }
+    const f = e.target;
+    if (!f || !f.querySelector) return;
+    const btn = f.querySelector('button[name="add"]') || f;
+    const sc = blocked(btn);
+    if (sc) { e.preventDefault(); e.stopImmediatePropagation(); msg(sc, true); }
   }, true);
+  // back/forward cache restores the old page: start unchosen again
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { picked.clear(); mark(); } });
   mark();
   document.addEventListener('DOMContentLoaded', mark);
-  new MutationObserver(mark).observe(document.documentElement, { childList: true, subtree: true });
+  let t = 0;
+  new MutationObserver(() => { clearTimeout(t); t = setTimeout(mark, 30); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 </script>
