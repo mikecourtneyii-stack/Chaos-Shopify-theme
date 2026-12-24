@@ -234,6 +234,18 @@
               assign chaos_s_color = '*any*'
             endif
             assign chaos_studio = null
+            for chaos_pass in (1..2)
+            if chaos_studio
+              break
+            endif
+            # 2nd pass, plain listing only: no studio photo in the lead flat's color, so take any studio photo
+            if chaos_pass == 2
+              if product.selected_variant == null
+                assign chaos_s_color = '*any*'
+              else
+                break
+              endif
+            endif
             if chaos_s_color != ''
               for chaos_e in chaos_s_entries
                 assign chaos_parts = chaos_e | split: ':'
@@ -243,14 +255,46 @@
                     assign chaos_e_media = product.media | where: 'id', chaos_e_id | first
                     if chaos_e_media and chaos_e_media.preview_image.src contains 'chaos-studio'
                       assign chaos_studio = chaos_e_media
+                      assign chaos_studio_color = chaos_parts[1]
+                      assign chaos_studio_pass = chaos_pass
                       break
                     endif
                   endif
                 endif
               endfor
             endif
+            endfor
             if chaos_studio
               assign chaos_card_back = chaos_card_front | default: featured_media
+              if chaos_studio_pass == 2
+                # hover shows a flat of the same color as the studio photo
+                for chaos_v in (1..4)
+                  case chaos_v
+                    when 1
+                      assign chaos_want = 'B2'
+                    when 2
+                      assign chaos_want = 'F2'
+                    when 3
+                      assign chaos_want = 'B'
+                    else
+                      assign chaos_want = 'F'
+                  endcase
+                  for chaos_e in chaos_s_entries
+                    assign chaos_parts = chaos_e | split: ':'
+                    if chaos_parts[1] == chaos_studio_color and chaos_parts[2] == chaos_want
+                      assign chaos_e_id = chaos_parts[0] | plus: 0
+                      assign chaos_e_media = product.media | where: 'id', chaos_e_id | first
+                      if chaos_e_media
+                        assign chaos_card_back = chaos_e_media
+                        break
+                      endif
+                    endif
+                  endfor
+                  if chaos_card_back.id == chaos_e_media.id and chaos_e_media
+                    break
+                  endif
+                endfor
+              endif
               assign chaos_card_front = chaos_studio
             endif
           endif
