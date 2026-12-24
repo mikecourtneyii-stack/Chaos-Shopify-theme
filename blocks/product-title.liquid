@@ -16,6 +16,10 @@
   >
     {% render 'text', fallback_text: product_title, block: block, override_text: override_text %}
   </a>
+  {%- comment -%} CHAOS Dec 24: slogan tees show the line printed on the back. {%- endcomment -%}
+  {%- capture cx_line -%}{% render 'cx-slogan', handle: closest.product.handle %}{%- endcapture -%}
+  {%- assign cx_line = cx_line | strip -%}
+  {%- if cx_line != '' -%}<p class="cx-slogan">“{{ cx_line }}”</p><style>.cx-slogan{margin:2px 0 0;font-size:.8125rem;line-height:1.35;opacity:.7;text-wrap:balance}</style>{%- endif -%}
   {%- comment -%} CHAOS: fit label so the two stacked tees read differently at a glance. {%- endcomment -%}
   {%- if closest.product.title contains 'Stacked' and closest.product.title contains 'Fitted' -%}
     <p class="chaos-fit-label">Slim fit</p>

@@ -372,6 +372,9 @@
     <div class="cxd-card__meta">
       <h3 class="cxd-card__title"><a href="{{ init_url }}" data-cxd-link>{{ name | strip }}</a></h3>
       <p class="cxd-card__price">{% if high > low %}From {% endif %}{{ low | money_without_trailing_zeros }}</p>
+      {%- capture cx_line -%}{% render 'cx-slogan', handle: handles.first %}{%- endcapture -%}
+      {%- assign cx_line = cx_line | strip -%}
+      {%- if cx_line != '' -%}<p class="cxd-card__slogan">“{{ cx_line }}”</p>{%- endif -%}
     </div>
     <div class="cxd-sw" data-cxd-sw>
       <div class="cxd-sw__dots" role="radiogroup" aria-label="Color"></div>
