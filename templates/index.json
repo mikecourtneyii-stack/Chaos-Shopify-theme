@@ -11,7 +11,7 @@
         "set_photo_label": "Woman in the black CHAOS Signature Hoodie and Joggers, standing by a sunlit wall",
         "set_photo_back": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-signature-set-black-full-back.jpg?v=1797960691",
         "set_photo_back_label": "Back view of the black CHAOS Signature Hoodie and Joggers, LOOKS GOOD ON HER printed on the back",
-        "set_note": "Ships free. Made to order, arrives in 5–12 business days. One free size exchange.",
+        "set_note": "Free US shipping. Made to order, estimated 5–12 business days. One free size exchange.",
         "pair_color": "Black",
         "product_1": "chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie",
         "name_1": "Signature Hoodie",
@@ -127,7 +127,7 @@
           "type": "split",
           "settings": {
             "asset": "mood-club.jpg",
-            "pos": "50% 30%",
+            "pos": "50% 5%",
             "kicker": "",
             "heading": "Pickleball Club",
             "cta": "Shop Pickleball Club",
@@ -142,8 +142,8 @@
             "still": "",
             "still_bg": "#E8E0D3",
             "still_layout": "rack",
-            "photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-club-crewneck-net.jpg?v=1797927252",
-            "photo_label": "Pickleball Club Crewneck in Blue Spruce, back, and in Pepper, front, at the net"
+            "photo": "https://cdn.shopify.com/s/files/1/0805/9872/8895/files/chaos-look-pickleball-club.jpg?v=1798156269",
+            "photo_label": "Pickleball Club Crewneck in Blue Spruce with the white skort, courtside"
           }
         },
         "gift": {
@@ -151,16 +151,16 @@
           "settings": {
             "product": "chaos-digital-gift-card",
             "heading": "Not sure of her size?",
-            "text": "Send a digital gift card. It arrives by email right away, and she picks the color, the size and the slogan. $25 to $150, and it never expires.",
+            "text": "Send a digital gift card. It arrives by email right away, and she picks the color, the size and the slogan. It never expires.",
             "cta": "Send a gift card"
           }
         },
         "signup": {
           "type": "signup",
           "settings": {
-            "heading": "10% off your first order",
-            "text": "Join the list and your code shows up right here. You'll hear about new drops first.",
-            "note": "The Signature Set already saves $18, so the code doesn't stack with it.",
+            "heading": "10% off your order",
+            "text": "Join the list and your code shows up right here, one use per customer. You'll hear about new drops first.",
+            "note": "The Signature Set already has its own price, so the code doesn't stack with it.",
             "button": "Get my code"
           }
         },

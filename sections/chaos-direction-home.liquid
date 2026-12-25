@@ -440,7 +440,8 @@
         {%- assign gc = bs.product -%}
         {%- if gc != blank and gc.available -%}
         <section class="cxd-gift" {{ block.shopify_attributes }} aria-labelledby="cxd-h-{{ block.id }}">
-          <a class="cxd-gift__media cxd-rise" data-cxd-reveal href="{{ gc.url }}" tabindex="-1" aria-hidden="true">{{ gc.featured_media | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400,700,1000,1200', sizes: '(min-width: 990px) 44vw, 100vw', alt: '' }}</a>
+          {%- if gc.featured_media -%}
+          <a class="cxd-gift__media cxd-rise" data-cxd-reveal href="{{ gc.url }}" tabindex="-1" aria-hidden="true">{{ gc.featured_media | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '400,700,1000,1200', sizes: '(min-width: 990px) 44vw, 100vw', alt: '' }}</a>{%- endif -%}
           <div class="cxd-gift__copy">
             <h2 id="cxd-h-{{ block.id }}" class="cx3-display cxd-h2 cxd-rise" data-cxd-reveal>{{ bs.heading }}</h2>
             <p class="cxd-text cxd-rise" data-cxd-reveal>{{ bs.text }}</p>
