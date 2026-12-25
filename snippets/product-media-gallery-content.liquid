@@ -340,6 +340,11 @@
         # photos retired for accuracy (alt text "retired-photo"): kept in Shopify, never shown
         continue
       endif
+      # Dec 24 (#7): the Black studio zip photo shows a dipped waistband seam; the Everyday leggings are straight.
+      # Hidden on that leggings page only (it stays on the zip page, where the hoodie is the product).
+      if selected_product.handle == 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings' and media.id == 47644172845247
+        continue
+      endif
       if media.media_type == 'video' or media.media_type == 'external_video'
         # CHAOS: product videos show right after the lead photo
         if chaos_video.size == 0

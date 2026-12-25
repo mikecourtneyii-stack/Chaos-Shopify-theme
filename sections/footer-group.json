@@ -80,7 +80,7 @@
               "type": "text",
               "name": "t:names.text",
               "settings": {
-                "text": "<p>Join the list for 10% off your first order and first dibs on new drops.</p>",
+                "text": "<p>Join the list for 10% off your order (one use per customer) and first dibs on new drops.</p>",
                 "width": "100%",
                 "max_width": "normal",
                 "alignment": "left",
@@ -236,7 +236,7 @@
       "type": "chaos-footer",
       "settings": {
         "heading": "First access.",
-        "text": "10% off your first order.",
+        "text": "10% off your order.",
         "button_label": "Sign up",
         "menu_1": "relaunch-preview-nav",
         "menu_1_title": "Shop",
