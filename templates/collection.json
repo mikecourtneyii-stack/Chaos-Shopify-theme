@@ -284,12 +284,17 @@
         "ch_sig",
         "ch_pb"
       ]
+    },
+    "chaos_faq": {
+      "type": "chaos-collection-faq",
+      "settings": {}
     }
   },
   "order": [
     "campaign",
     "chaos_banner",
     "section",
-    "main"
+    "main",
+    "chaos_faq"
   ]
 }
