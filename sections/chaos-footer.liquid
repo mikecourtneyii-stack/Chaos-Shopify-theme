@@ -24,6 +24,7 @@
         {%- if form.posted_successfully? -%}
           <p class="cxf__note" role="status">You're in. Use code <strong>CHAOS10</strong> for 10% off your order.</p>
         {%- else -%}
+          {%- if form.errors -%}<p class="cxf__note" role="alert">{{ form.errors | default_errors }}</p>{%- endif -%}
           <label class="visually-hidden" for="ChaosFooterEmail">Email</label>
           <input id="ChaosFooterEmail" type="email" name="contact[email]" placeholder="Email address" autocomplete="email" required>
           <button type="submit">{{ section.settings.button_label }}</button>
