@@ -20,6 +20,9 @@
 
 {%- liquid
   # CHAOS: homepage search title + description (Mike approved Dec 23); Online Store preferences still hold the old ones
+  if request.page_type == 'blog'
+    assign page_title = 'Journal | CHAOS'
+  endif
   if request.page_type == 'index'
     assign page_title = "Women's Athleisure, Matching Sets & Graphic Tees | CHAOS"
     assign page_description = 'Matching hoodie and jogger sets, cropped zips and leggings, pickleball crewnecks and graphic tees for women. Mix your sizes.'
@@ -130,13 +133,16 @@
   {{ page_title }}
   {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
   {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-  {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+  {%- comment -%} CHAOS Dec 24 (SEO): short titles. No suffix when the title already says CHAOS, otherwise " | CHAOS". {%- endcomment -%}
+  {%- assign cx_t = page_title | downcase -%}
+  {%- unless cx_t contains 'chaos' %} | CHAOS{% endunless -%}
 </title>
 
 <link
   rel="canonical"
   href="{{ canonical_url }}"
 >
+{% render 'cx-seo-schema', page_description: page_description %}
 
 {% if page_description %}
   <meta

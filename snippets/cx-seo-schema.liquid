@@ -1,0 +1,46 @@
+{%- comment -%}
+  CHAOS Dec 24 (SEO): BreadcrumbList on collection and product pages, CollectionPage on collections.
+  Rendered from snippets/meta-tags.liquid. No prices or claims here, only names and URLs.
+{%- endcomment -%}
+{%- if request.page_type == 'collection' and collection -%}
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ request.origin | append: routes.root_url | json }}},
+      {"@type": "ListItem", "position": 2, "name": {{ collection.title | json }}, "item": {{ request.origin | append: collection.url | json }}}
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": {{ collection.title | json }},
+    "url": {{ request.origin | append: collection.url | json }},
+    "description": {{ collection.description | strip_html | strip_newlines | truncate: 300 | default: page_description | json }},
+    "isPartOf": {"@type": "WebSite", "name": {{ shop.name | json }}, "url": {{ request.origin | json }}}
+  }
+]
+</script>
+{%- elsif request.page_type == 'product' and product -%}
+{%- assign cx_bc = product.collections | where: 'handle', 'signature-chaos' | first -%}
+{%- unless cx_bc -%}{%- assign cx_bc = product.collections | where: 'handle', 'chaos-in-motion' | first -%}{%- endunless -%}
+{%- unless cx_bc -%}{%- assign cx_bc = product.collections | where: 'handle', 'out-of-the-kitchen-club' | first -%}{%- endunless -%}
+{%- unless cx_bc -%}{%- assign cx_bc = product.collections | where: 'handle', 'the-fine-print' | first -%}{%- endunless -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "Home", "item": {{ request.origin | append: routes.root_url | json }}},
+    {%- if cx_bc -%}
+    {"@type": "ListItem", "position": 2, "name": {{ cx_bc.title | json }}, "item": {{ request.origin | append: cx_bc.url | json }}},
+    {"@type": "ListItem", "position": 3, "name": {{ product.title | json }}, "item": {{ request.origin | append: product.url | json }}}
+    {%- else -%}
+    {"@type": "ListItem", "position": 2, "name": {{ product.title | json }}, "item": {{ request.origin | append: product.url | json }}}
+    {%- endif -%}
+  ]
+}
+</script>
+{%- endif -%}

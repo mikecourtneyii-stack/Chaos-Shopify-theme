@@ -1,0 +1,96 @@
+{%- comment -%}
+  CHAOS Dec 24 (SEO, Mike "show me a mockup first"): short FAQ accordion at the bottom of each collection page,
+  plus matching FAQPage JSON-LD built from the same visible text. Q&A is chosen by collection handle.
+  Set price and saving come from snippets/cx-set-total (one source, no hard-coded prices).
+  Separator inside a pair: '::'. Between pairs: '||'.
+{%- endcomment -%}
+{%- liquid
+  capture set_now
+    render 'cx-set-total', part: 'now'
+  endcapture
+  capture set_save
+    render 'cx-set-total', part: 'save'
+  endcapture
+  assign set_now = set_now | strip
+  assign set_save = set_save | strip
+  assign save_cents = settings.cx_set_saving | default: 0
+
+  assign q_size = 'What if the size is wrong?::Every item gets one free size exchange.'
+  assign q_ship = 'How long does it take to arrive?::Each piece is made to order, so allow about 5 to 12 business days.'
+
+  assign faq = ''
+  case collection.handle
+    when 'signature-chaos'
+      assign q_set = 'How much is the matching set?::' | append: set_now | append: ' for the hoodie and sweatpants together'
+      if save_cents > 0
+        assign q_set = q_set | append: ', ' | append: set_save | append: ' less than buying them separately.'
+      else
+        assign q_set = q_set | append: '.'
+      endif
+      assign faq = 'Can I buy the hoodie and sweatpants in different sizes?::Yes. You pick a size for each piece, so the set fits top and bottom.||' | append: q_set | append: '||' | append: q_size | append: '||' | append: q_ship
+    when 'chaos-in-motion'
+      assign faq = 'Do the leggings match the cropped zip hoodie?::Yes. The Everyday High-Rise Leggings come in the same four colors as the zip: Black, Coffee, Bone and Matcha.||Are the leggings high-waisted?::Yes. The Everyday High-Rise Leggings sit high on the waist, with chaos across the back waistband.||' | append: q_size | append: '||' | append: q_ship
+    when 'out-of-the-kitchen-club'
+      assign faq = 'What do women wear to play pickleball?::A skort with built-in shorts for play, plus a crewneck for cool-morning warm-ups.||Does the skort have shorts underneath?::Yes. The Pickleball Club Skort has built-in shorts and two pockets.||Is this a good gift for a pickleball player?::Yes. If the size is off, she gets one free size exchange.||' | append: q_ship
+    when 'leggings'
+      assign faq = "What leggings are in this collection?::The Everyday High-Rise Leggings in four colors and the Crossover Leggings.||" | append: q_size | append: '||' | append: q_ship
+    when 'hoodies-and-sweats'
+      assign faq = 'What is in this collection?::The Signature hoodie and sweatpants, the Embroidered Hoodie, the cropped zip hoodie, wide-leg sweatpants and the Pickleball Club crewneck.||' | append: q_size | append: '||' | append: q_ship
+    when 'tees-and-tanks'
+      assign faq = 'What is in this collection?::Our slogan tees, the Embroidered Tee, the boxy tee and two slogan crop tanks.||' | append: q_size | append: '||' | append: q_ship
+    when 'bras'
+      assign faq = 'What is in this collection?::Two sports bras from CHAOS in Motion that go with our leggings.||' | append: q_size | append: '||' | append: q_ship
+    when 'all'
+      assign faq = q_size | append: '||' | append: q_ship
+  endcase
+  assign pairs = faq | split: '||'
+-%}
+{%- if pairs.size > 0 -%}
+<section class="cx-faq" aria-labelledby="cx-faq-h-{{ section.id }}">
+  <div class="cx-faq__in">
+    <h2 id="cx-faq-h-{{ section.id }}" class="cx-faq__h">Good to know</h2>
+    {%- for p in pairs -%}
+      {%- assign qa = p | split: '::' -%}
+      <details class="cx-faq__row">
+        <summary class="cx-faq__q">{{ qa[0] }}<span class="cx-faq__ic" aria-hidden="true"></span></summary>
+        <p class="cx-faq__a">{{ qa[1] }}</p>
+      </details>
+    {%- endfor -%}
+  </div>
+</section>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for p in pairs -%}
+      {%- assign qa = p | split: '::' -%}
+      {"@type": "Question", "name": {{ qa[0] | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ qa[1] | json }}}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+<style>
+  .cx-faq{background:var(--cx-paper,#FAF8F4);color:var(--cx-ink,#191918);padding:48px 20px 64px}
+  .cx-faq__in{max-width:760px;margin:0 auto}
+  .cx-faq__h{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.05;font-size:clamp(28px,3vw,40px);margin:0 0 20px}
+  .cx-faq__row{border-top:1px solid rgba(25,25,24,.14)}
+  .cx-faq__row:last-child{border-bottom:1px solid rgba(25,25,24,.14)}
+  .cx-faq__q{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;min-height:44px;font-size:16px;font-weight:500}
+  .cx-faq__q::-webkit-details-marker{display:none}
+  .cx-faq__ic{position:relative;flex:0 0 14px;height:14px}
+  .cx-faq__ic::before,.cx-faq__ic::after{content:'';position:absolute;left:0;top:6px;width:14px;height:1.5px;background:currentColor;transition:transform .3s var(--cx-ease,ease)}
+  .cx-faq__ic::after{transform:rotate(90deg)}
+  .cx-faq__row[open] .cx-faq__ic::after{transform:rotate(0)}
+  .cx-faq__a{margin:0 0 20px;font-size:15px;line-height:1.6;opacity:.82;max-width:60ch}
+  @media (min-width:990px){.cx-faq{padding:72px 40px 96px}}
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "CHAOS collection FAQ",
+  "settings": [],
+  "presets": [{ "name": "CHAOS collection FAQ" }]
+}
+{% endschema %}
