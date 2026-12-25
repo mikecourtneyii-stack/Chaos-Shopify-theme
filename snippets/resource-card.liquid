@@ -129,6 +129,12 @@
                   assign chaos_mx = true
                 endif
               endif
+              if resource.handle == 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings' and m.id == 47644172845247
+                assign chaos_mx = true
+              endif
+              if chaos_m_alt contains 'retired'
+                assign chaos_mx = true
+              endif
               if chaos_m_alt contains 'card-back' and chaos_mx == false
                 assign chaos_secondary = m
                 break
@@ -146,6 +152,9 @@
                 if chaos_mview == 'X'
                   assign chaos_mx = true
                 endif
+              endif
+              if resource.handle == 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings' and m.id == 47644172845247
+                assign chaos_mx = true
               endif
               unless chaos_m_alt contains 'retired' or chaos_mx
                 assign chaos_secondary = m
