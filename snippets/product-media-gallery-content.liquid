@@ -795,6 +795,9 @@
             {% if media.presentation.focal_point != blank %}
               data-focal-point="{{ media.presentation.focal_point }}"
             {% endif %}
+            {%- assign cx_sid_key = ',' | append: media.id | append: ',' -%}
+            {%- assign cx_sid_all = ',' | append: cx_st_ids -%}
+            {% if cx_sid_all contains cx_sid_key %}data-cx-studio{% endif %}
           >
             {%- if block_settings.zoom and media.media_type == 'image' -%}
               <button

@@ -5,7 +5,12 @@
   @media (min-width: 750px){
     .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child){grid-column:1 / -1}
     .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child) :is(.product-media,deferred-media,.product-media__image,img){aspect-ratio:4 / 3!important}
+    /* Dec 25: a studio lead keeps its 4:5 half-width slot. Marked on the li itself (data-cx-studio) so it survives the gallery re-render after a color tap; the per-id style block in the gallery snippet is not refreshed then. */
+    .media-gallery--two-column .media-gallery__grid > li[data-cx-studio]:first-child{grid-column:auto!important}
   }
+  /* Dec 25: studio photos fill their slot edge to edge at 4:5 (same rules as the per-id block in the gallery snippet, keyed to the li so they hold after a color tap). */
+  media-gallery li[data-cx-studio]{aspect-ratio:4 / 5!important;--product-media-fit:cover!important}
+  media-gallery li[data-cx-studio] .product-media-constraint-wrapper,media-gallery li[data-cx-studio] .product-media,media-gallery li[data-cx-studio] .product-media img{aspect-ratio:4 / 5!important;width:100%!important;height:100%!important;object-fit:cover!important;mix-blend-mode:normal!important}
   /* CHAOS (Dec 21, PR 8 review): never crop product photos in the PDP gallery. Tall flats (e.g. joggers) were cut to mid-leg by
      object-fit:cover, hiding the waistband, hip logo and cuffs. Contain shows the whole garment. Every PDP photo renders with
      normal blending (original garment/logo colors, overriding chaos-tile-tone's cx-white multiply); a flat's own white
