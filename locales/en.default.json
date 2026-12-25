@@ -306,7 +306,7 @@
     "search_results_view_all_button": "View all",
     // Label for customer's note to seller during checkout
     "seller_note": "Special instructions",
-    "shipping_policy": "Free US shipping over $100. Otherwise calculated at checkout.",
+    "shipping_policy": "Free US shipping on orders $100+. Otherwise calculated at checkout.",
     "shipping_policy_html": "<a href=\"{{ link }}\">Shipping</a> calculated at checkout.",
     "store_owner_link_html": "Are you the store owner? <a href=\"{{ link }}\">Log in here</a>",
     "taxes_at_checkout_shipping_at_checkout_with_policy_html": "Taxes, discounts and <a href=\"{{ link }}\">shipping</a> calculated at checkout.",

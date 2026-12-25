@@ -108,7 +108,7 @@
         {% liquid
           # CHAOS: hover image skips photos retired for accuracy (alt contains "retired")
           assign chaos_secondary = nil
-          # CHAOS Dec 24: also skip media the gallery map hides (id:-:X or id:Color:X)
+          # CHAOS Dec 24: skip media the gallery map hides (any id:Color:X entry)
           assign chaos_map = ''
           if image_hover and resource.media.size > 1
             capture chaos_map
@@ -120,7 +120,16 @@
           if image_hover and resource.media.size > 1
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase
-              if chaos_m_alt contains 'card-back'
+              assign chaos_mx = false
+              assign chaos_mpre = '|' | append: m.id | append: ':'
+              if chaos_map contains chaos_mpre
+                assign chaos_mrest = chaos_map | split: chaos_mpre | last | split: '|' | first
+                assign chaos_mview = chaos_mrest | split: ':' | last
+                if chaos_mview == 'X'
+                  assign chaos_mx = true
+                endif
+              endif
+              if chaos_m_alt contains 'card-back' and chaos_mx == false
                 assign chaos_secondary = m
                 break
               endif
@@ -129,10 +138,14 @@
           if image_hover and resource.media.size > 1 and chaos_secondary == nil
             for m in resource.media offset: 1
               assign chaos_m_alt = m.alt | downcase
-              assign chaos_mhid = '|' | append: m.id | append: ':-:X|'
               assign chaos_mx = false
-              if chaos_map contains chaos_mhid
-                assign chaos_mx = true
+              assign chaos_mpre = '|' | append: m.id | append: ':'
+              if chaos_map contains chaos_mpre
+                assign chaos_mrest = chaos_map | split: chaos_mpre | last | split: '|' | first
+                assign chaos_mview = chaos_mrest | split: ':' | last
+                if chaos_mview == 'X'
+                  assign chaos_mx = true
+                endif
               endif
               unless chaos_m_alt contains 'retired' or chaos_mx
                 assign chaos_secondary = m
