@@ -802,7 +802,8 @@
             {% endif %}
             {%- assign cx_sid_key = ',' | append: media.id | append: ',' -%}
             {%- assign cx_sid_all = ',' | append: cx_st_ids -%}
-            {% if cx_sid_all contains cx_sid_key %}data-cx-studio{% endif %}
+            {%- assign cx_li_src = media.preview_image.src | downcase -%}
+            {% if cx_sid_all contains cx_sid_key %}data-cx-studio{% elsif forloop.first and selected_product.handle contains 'chaos-in-motion-waistband-leggings-in-' and cx_li_src contains 'zip-' %}data-cx-studio{% endif %}
           >
             {%- if block_settings.zoom and media.media_type == 'image' -%}
               <button
