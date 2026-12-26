@@ -15,19 +15,22 @@
   assign set_save = set_save | strip
   assign save_cents = settings.cx_set_saving | default: 0
 
-  assign q_size = 'What if the size is wrong?::Every item gets one free size exchange.'
-  assign q_ship = 'How long does it take to arrive?::Each piece is made to order, so allow about 5 to 12 business days.'
+  assign q_size = 'What if the size is wrong?::Every item gets one free size exchange. Email us within 30 days of delivery. The item should be unworn and unwashed.'
+  assign q_ship = 'How long does it take to arrive?::Each piece is made to order. US delivery is estimated at 5 to 12 business days, including production. Holidays can take longer.'
 
   assign faq = ''
   case collection.handle
     when 'signature-chaos'
-      assign q_set = 'How much is the matching set?::' | append: set_now | append: ' for the hoodie and sweatpants together'
+      assign q_set = 'How much is the matching set?::From ' | append: set_now | append: ' for the hoodie and sweatpants together'
       if save_cents > 0
         assign q_set = q_set | append: ', ' | append: set_save | append: ' less than buying them separately.'
       else
         assign q_set = q_set | append: '.'
       endif
+      assign q_set = q_set | append: ' The total depends on the sizes you pick.'
       assign faq = 'Can I buy the hoodie and sweatpants in different sizes?::Yes. You pick a size for each piece, so the set fits top and bottom.||' | append: q_set | append: '||' | append: q_size | append: '||' | append: q_ship
+    when 'the-fine-print'
+      assign faq = q_size | append: '||' | append: q_ship
     when 'chaos-in-motion'
       assign faq = 'Do the leggings match the cropped zip hoodie?::Yes. The Everyday High-Rise Leggings come in the same four colors as the zip: Black, Coffee, Bone and Matcha.||Are the leggings high-waisted?::Yes. The Everyday High-Rise Leggings sit high on the waist, with chaos across the back waistband.||' | append: q_size | append: '||' | append: q_ship
     when 'out-of-the-kitchen-club'

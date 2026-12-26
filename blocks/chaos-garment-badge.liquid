@@ -36,6 +36,15 @@
   elsif title_down contains 'garment-dyed' or title_down contains 'oversized' or p.title contains 'Tee'
     assign fabric = 'Garment-dyed heavyweight cotton · Relaxed fit'
   endif
+  # Dec 25 (#7 audit): fabric per listing where the keyword rule was wrong.
+  case p.handle
+    when 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt'
+      assign fabric = 'Embroidered logo · Cotton blend'
+    when 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+      assign fabric = 'Soft midweight fleece'
+    when 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+      assign fabric = 'Soft French terry · Wide leg'
+  endcase
 -%}
 {%- unless p.gift_card? -%}
 <div class="chaos-garment-badge" {{ block.shopify_attributes }}>
@@ -48,7 +57,7 @@
   {%- if fabric != '' -%}
     <span class="chaos-garment-badge__fabric">{{ fabric }}</span>
   {%- endif -%}
-  <span class="chaos-garment-badge__photo-note">Photos are styled to show fit and feel. Your piece is printed to order, so color and placement may vary slightly.</span>
+  <span class="chaos-garment-badge__photo-note">Photos are styled to show fit and feel. Your piece is made to order, so color and placement may vary slightly.</span>
 </div>
 {%- endunless -%}
 
