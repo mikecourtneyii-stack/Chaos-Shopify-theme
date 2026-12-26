@@ -398,10 +398,15 @@
     assign cx_wb_back = '' | split: ','
     assign cx_wb_det = '' | split: ','
     assign cx_wb_rest = '' | split: ','
+    assign cx_wb_model = '' | split: ','
     for media in sorted_media
       assign cx_wb_one = sorted_media | where: 'id', media.id
       assign cx_wb_alt = media.alt | downcase
-      if cx_wb_alt contains 'waistband detail'
+      assign cx_wb_src = media.preview_image.src | downcase
+      # Dec 26 (Mike: no shots without a model): the worn zip + leggings photo leads, then the back, detail and front.
+      if cx_wb_model.size == 0 and media.media_type == 'image' and cx_wb_src contains 'chaos-studio-zip-' or cx_wb_model.size == 0 and media.media_type == 'image' and cx_wb_src contains 'zip-leggings-'
+        assign cx_wb_model = cx_wb_one
+      elsif cx_wb_alt contains 'waistband detail'
         assign cx_wb_det = cx_wb_det | concat: cx_wb_one
       elsif cx_wb_back.size == 0 and cx_wb_alt contains 'back with chaos waistband'
         assign cx_wb_back = cx_wb_one
@@ -410,7 +415,7 @@
       endif
     endfor
     if cx_wb_back.size > 0
-      assign sorted_media = cx_wb_back | concat: cx_wb_det | concat: cx_wb_rest
+      assign sorted_media = cx_wb_model | concat: cx_wb_back | concat: cx_wb_det | concat: cx_wb_rest
     endif
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
