@@ -311,6 +311,20 @@
             endif
           endif
         endif
+        # Dec 26 (Mike: no shots without a model): the Everyday High-Rise leggings have no media map;
+        # their worn zip + leggings photo leads the card, the lead flat becomes the hover view.
+        if product.handle contains 'chaos-in-motion-waistband-leggings-in-' and chaos_ctx_unverified == false
+          for chaos_m in product.media
+            assign chaos_m_src = chaos_m.preview_image.src | downcase
+            if chaos_m.media_type == 'image' and chaos_m.id != 47644172845247
+              if chaos_m_src contains 'chaos-studio-zip-' or chaos_m_src contains 'zip-leggings-' or chaos_m_src contains 'chaos-studio-pair-'
+                assign chaos_card_back = chaos_card_front | default: featured_media
+                assign chaos_card_front = chaos_m
+                break
+              endif
+            endif
+          endfor
+        endif
         if chaos_card_front
           assign featured_media = chaos_card_front
         endif
