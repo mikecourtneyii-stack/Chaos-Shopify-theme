@@ -3,8 +3,8 @@
 <style>
   /* PDP gallery (desktop two-column grid): with an odd number of photos, the lead photo runs full width so no empty cell is left at the end. */
   @media (min-width: 750px){
-    .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child){grid-column:1 / -1}
-    .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child) :is(.product-media,deferred-media,.product-media__image,img){aspect-ratio:4 / 3!important}
+    .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child):not([data-cx-studio]){grid-column:1 / -1}
+    .media-gallery--two-column .media-gallery__grid > li:first-child:nth-last-child(2n+1):not(:only-child):not([data-cx-studio]) :is(.product-media,deferred-media,.product-media__image,img){aspect-ratio:4 / 3!important}
     /* Dec 25: a studio lead keeps its 4:5 half-width slot. Marked on the li itself (data-cx-studio) so it survives the gallery re-render after a color tap; the per-id style block in the gallery snippet is not refreshed then. */
     .media-gallery--two-column .media-gallery__grid > li[data-cx-studio]:first-child{grid-column:auto!important}
   }
