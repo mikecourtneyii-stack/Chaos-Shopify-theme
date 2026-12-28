@@ -343,10 +343,11 @@
             endif
           endfor
         endif
+        assign cx_m1 = cx_out | where: 'id', m.id
         if cx_is_b
-          assign cx_bk = cx_bk | concat: cx_out | where: 'id', m.id
+          assign cx_bk = cx_bk | concat: cx_m1
         else
-          assign cx_nb = cx_nb | concat: cx_out | where: 'id', m.id
+          assign cx_nb = cx_nb | concat: cx_m1
         endif
       endfor
       assign cx_out = cx_bk | concat: cx_nb

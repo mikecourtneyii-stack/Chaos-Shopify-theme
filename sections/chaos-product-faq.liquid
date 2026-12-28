@@ -36,9 +36,9 @@
           capture lmap
             render 'cx-media-map', handle: lp.handle
           endcapture
-          assign lmap = lmap | strip
+          assign lents = lmap | strip | split: '|'
           assign limg = nil
-          for e in lmap | split: '|'
+          for e in lents
             assign ep = e | split: ':'
             if ep[2] == 'S' or ep[2] == 'M' or ep[2] == 'MB'
               assign lid = ep[0] | plus: 0
