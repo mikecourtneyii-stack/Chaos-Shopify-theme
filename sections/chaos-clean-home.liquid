@@ -1,6 +1,6 @@
 {%- comment -%}
   CHAOS Dec 28 PRIVATE MOCKUP: a calmer homepage. One still hero, four looks, the Signature Set, four best sellers.
-  One palette (oat + espresso) and one light warm grade on every photo so the looks read as one set.
+  One palette (oat + espresso); all photos from one terracotta-wall shoot (Dec 28 recast, preview only).
   Only shown at ?view=clean. Nothing moves except image hover; no video, so the phone loads only stills.
 {%- endcomment -%}
 {%- liquid
@@ -17,8 +17,8 @@
 <div class="cxh">
   <section class="cxh-hero">
     <picture>
-      <source media="(min-width: 990px)" srcset="{{ cdn }}chaos-signature-mercedes-desktop-f-poster.jpg?width=1600 1600w, {{ cdn }}chaos-signature-mercedes-desktop-f-poster.jpg?width=2400 2400w" sizes="100vw">
-      <img src="{{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=900" srcset="{{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=600 600w, {{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=900 900w, {{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=1200 1200w" sizes="100vw" alt="Woman in the black Signature hoodie beside a vintage car at golden hour" fetchpriority="high" class="cxh-g">
+      <source media="(min-width: 990px)" srcset="{{ cdn }}chaos-hero-signature-desktop.jpg?width=1600 1600w, {{ cdn }}chaos-hero-signature-desktop.jpg?width=2400 2400w" sizes="100vw">
+      <img src="{{ cdn }}chaos-hero-signature-mobile.jpg?width=900" srcset="{{ cdn }}chaos-hero-signature-mobile.jpg?width=600 600w, {{ cdn }}chaos-hero-signature-mobile.jpg?width=900 900w, {{ cdn }}chaos-hero-signature-mobile.jpg?width=1200 1200w" sizes="100vw" alt="Woman in the black Signature hoodie against a warm terracotta wall" fetchpriority="high" class="cxh-g">
     </picture>
     <div class="cxh-hero__txt">
       <h1>chaos looks<br>good on her</h1>
@@ -28,7 +28,7 @@
   </section>
 
   <section class="cxh-looks" aria-label="Shop by look">
-    {%- assign looks = 'signature-chaos::Signature::chaos-look-signature.jpg::50% 20%||chaos-in-motion::In Motion::chaos-look-in-motion.jpg::50% 25%||out-of-the-kitchen-club::Pickleball Club::chaos-look-pickleball-club.jpg::50% 10%||the-fine-print::The Fine Print::chaos-look-fine-print.jpg::40% 20%' | split: '||' -%}
+    {%- assign looks = 'signature-chaos::Signature::chaos-look-signature-terracotta.jpg::50% 20%||chaos-in-motion::In Motion::chaos-look-in-motion-terracotta.jpg::50% 25%||out-of-the-kitchen-club::Pickleball Club::chaos-look-pickleball-club-terracotta.jpg::50% 20%||the-fine-print::The Fine Print::chaos-look-fine-print-terracotta.jpg::50% 20%' | split: '||' -%}
     {%- for lk in looks -%}
       {%- assign q = lk | split: '::' -%}
       <a class="cxh-look" href="/collections/{{ q[0] }}">
@@ -39,7 +39,7 @@
   </section>
 
   <section class="cxh-set">
-    <div class="cxh-set__img"><img src="{{ cdn }}chaos-signature-set-black-full.jpg?width=1000" srcset="{{ cdn }}chaos-signature-set-black-full.jpg?width=600 600w, {{ cdn }}chaos-signature-set-black-full.jpg?width=1000 1000w" sizes="(min-width: 990px) 50vw, 100vw" alt="The Signature Set: black hoodie and sweatpants" loading="lazy" class="cxh-g"></div>
+    <div class="cxh-set__img"><img src="{{ cdn }}chaos-signature-set-black-terracotta.jpg?width=1000" srcset="{{ cdn }}chaos-signature-set-black-terracotta.jpg?width=600 600w, {{ cdn }}chaos-signature-set-black-terracotta.jpg?width=1000 1000w" sizes="(min-width: 990px) 50vw, 100vw" alt="The Signature Set: black hoodie and sweatpants" loading="lazy" class="cxh-g"></div>
     <div class="cxh-set__txt">
       <p class="cxh-eyebrow">The Signature Set</p>
       <h2>Hoodie and sweatpants, sized separately.</h2>
@@ -70,7 +70,7 @@
 <style>
   .cxh{--oat:#EFEAE4;--ink:#2B211B;background:var(--oat);color:var(--ink)}
   .cxh h1,.cxh h2{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.02;margin:0}
-  .cxh-g{filter:sepia(.14) saturate(.88) contrast(.97)}
+  .cxh-g{filter:none}
   .cxh-hero{position:relative;height:88svh;min-height:520px;overflow:hidden;background:#1d1714}
   .cxh-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .cxh-hero__txt{position:absolute;left:20px;right:20px;bottom:40px;color:#FAF6F1}
