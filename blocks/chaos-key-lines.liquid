@@ -1,34 +1,17 @@
 {%- comment -%}
   CHAOS Dec 28: three short lines under the price on the pickleball landing pages (snippets/cx-landing-pdp).
-  Colors come from the product's own Color option; nothing here is hard-coded per price.
+  Lines per product live in snippets/cx-landing-pdp (part: 'keys').
 {%- endcomment -%}
 {%- liquid
   assign p = closest.product | default: product
-  capture cx_is_lp
-    render 'cx-landing-pdp', handle: p.handle
+  capture cx_keys
+    render 'cx-landing-pdp', handle: p.handle, part: 'keys'
   endcapture
-  assign cx_colors = ''
-  for o in p.options_with_values
-    assign on = o.name | downcase
-    if on == 'color' or on == 'colour'
-      if o.values.size == 2
-        assign cx_colors = o.values | join: ' or '
-      else
-        assign cx_colors = o.values | join: ', '
-      endif
-    endif
-  endfor
-  assign l1 = ''
-  if p.title contains 'Skort'
-    assign l1 = 'Built-in shorts with two pockets'
-  elsif p.title contains 'Crewneck'
-    assign l1 = '“Paddle ready.” on the back'
-  endif
+  assign cx_keys = cx_keys | strip | split: '|'
 -%}
-{%- if cx_is_lp contains 'yes' and l1 != '' -%}
+{%- if cx_keys.size > 0 -%}
 <ul class="cx-keys" {{ block.shopify_attributes }}>
-  <li>{{ l1 }}</li>
-  {%- if cx_colors != '' -%}<li>{{ cx_colors }}</li>{%- endif -%}
+  {%- for kl in cx_keys -%}<li>{{ kl }}</li>{%- endfor -%}
   <li>One free size exchange</li>
 </ul>
 {%- endif -%}

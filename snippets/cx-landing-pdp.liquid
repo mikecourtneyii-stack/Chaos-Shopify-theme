@@ -1,13 +1,92 @@
 {%- comment -%}
-  CHAOS Dec 28 (traffic thread brief seo/landing-pages-dec28): the two pickleball landing pages that Google Shopping,
-  Pinterest and the gift guide send people to. Prints 'yes' for those handles. part: 'look' prints the
-  "Complete the look" trio instead.
+  CHAOS Dec 28 product page polish (traffic brief seo/landing-pages-dec28 + Mike "apply it site wide").
+  part: blank  -> 'yes' for every product page except the gift card
+  part: 'keys' -> 'line 1|line 2' under the price (feature, then fabric/fit); line 3 "One free size exchange" is added by the block
+  part: 'look' -> two handles for "Complete the look"
+  Copy is per product and checked against each live description (Dec 28). No origin claims here (chaos-garment-badge owns those).
 {%- endcomment -%}
 {%- liquid
-  assign cx_lp = 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' | split: ','
-  if part == 'look'
-    echo 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip'
-  elsif cx_lp contains handle
+  assign k = ''
+  assign l = ''
+  assign sk = 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts'
+  assign cr = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt'
+  assign go = 'chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip'
+  assign hd = 'chaos-looks-good-on-her™-heavy-hoodie-womens-oversized-graphic-hoodie'
+  assign sw = 'chaos-looks-good-on-her™-relax-sweatpants-womens-matching-track-pants'
+  assign et = 'chaos-embroidered-tee-womens-oversized-minimal-logo-t-shirt'
+  assign eh = 'chaos-embroidered-hoodie-womens-relaxed-minimal-logo-sweatshirt'
+  assign bx = 'chaos-dress-accordingly-boxy-tee-womens-oversized-crop-tee'
+  assign zp = 'chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up'
+  assign wl = 'chaos-in-motion-waistband-leggings-in-black-womens-high-waisted-leggings'
+  assign wd = 'chaos-in-motion-wide-leg-sweatpants-womens-matching-set-lounge-pants'
+  assign rb = 'chaos-in-motion-racerback-bra'
+  assign ml = 'chaos-in-motion-leggings'
+  assign mb = 'chaos-in-motion-bra'
+  assign tk = 'not-late-warming-up-crop-tank'
+  case handle
+    when sk
+      assign k = 'Built-in shorts with two pockets|Moisture-wicking stretch fabric'
+      assign l = cr | append: ',' | append: go
+    when cr
+      assign k = '“Paddle ready.” on the back|Garment-dyed cotton blend · Relaxed fit'
+      assign l = sk | append: ',' | append: go
+    when go
+      assign k = '“I came for the pickleball. I stayed for the gossip.” on the back|Garment-dyed heavyweight cotton · Relaxed fit'
+      assign l = sk | append: ',' | append: cr
+    when 'chaos-pickleball-club-tee-real-women-stay-out-of-the-kitchen-oversized-t-shirt'
+      assign k = 'The kitchen rule on the back|Garment-dyed heavyweight cotton · Relaxed fit'
+      assign l = sk | append: ',' | append: cr
+    when 'chaos-pickleball-club-t-shirt-here-for-the-dinks-and-the-drama'
+      assign k = '“Here for the dinks and the drama.” on the back|Garment-dyed heavyweight cotton · Relaxed fit'
+      assign l = sk | append: ',' | append: cr
+    when 'chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt'
+      assign k = '“Busy. Just not with the thing.” on the back|Garment-dyed heavyweight cotton · Relaxed fit'
+      assign l = sw | append: ',' | append: eh
+    when et
+      assign k = 'Lowercase chaos, embroidered on the chest|Garment-dyed heavyweight cotton · Relaxed fit'
+      assign l = hd | append: ',' | append: sw
+    when eh
+      assign k = 'Lowercase chaos, embroidered in cream|Cotton-blend fleece · Relaxed fit'
+      assign l = sw | append: ',' | append: et
+    when hd
+      assign k = '“looks good on her” on the back|Heavyweight fleece · Relaxed, slouchy fit'
+      assign l = sw | append: ',' | append: et
+    when sw
+      assign k = 'Drawcord waist and pockets|Soft midweight fleece · Relaxed fit'
+      assign l = hd | append: ',' | append: et
+    when bx
+      assign k = '“Life’s a mess. Dress accordingly.” on the back|Garment-dyed cotton · Boxy, slightly cropped'
+      assign l = sw | append: ',' | append: eh
+    when zp
+      assign k = 'IN MOTION across the back|Heavyweight fleece · Relaxed, cropped fit'
+      assign l = wl | append: ',' | append: wd
+    when wd
+      assign k = 'High waist and side pockets|Soft French terry · Wide leg'
+      assign l = zp | append: ',' | append: tk
+    when wl, 'chaos-in-motion-waistband-leggings-in-coffee-womens-high-waisted-leggings', 'chaos-in-motion-waistband-leggings-in-bone-womens-high-waisted-leggings', 'chaos-in-motion-waistband-leggings-in-matcha-womens-high-waisted-leggings'
+      assign k = '4.5-inch high waistband, chaos at the back|Four-way stretch · Second-skin fit'
+      assign l = zp | append: ',' | append: rb
+    when ml
+      assign k = 'High-rise crossover waistband|70% recycled nylon · Second-skin fit'
+      assign l = mb | append: ',' | append: zp
+    when mb
+      assign k = 'Removable pads|70% recycled nylon · Second-skin fit'
+      assign l = ml | append: ',' | append: zp
+    when rb
+      assign k = 'Removable cups · Low to medium impact|Moisture-wicking stretch · Matte finish'
+      assign l = wl | append: ',' | append: zp
+    when 'my-therapist-says-this-counts-crop-tank'
+      assign k = '“My therapist says this counts.” on the back|Organic rib knit · Fitted crop'
+      assign l = wl | append: ',' | append: zp
+    when tk
+      assign k = '“Not late. Warming up.” on the back|Organic rib knit · Fitted crop'
+      assign l = wl | append: ',' | append: zp
+  endcase
+  if part == 'keys'
+    echo k
+  elsif part == 'look'
+    echo l
+  elsif handle != blank and handle != 'chaos-digital-gift-card'
     echo 'yes'
   endif
 -%}

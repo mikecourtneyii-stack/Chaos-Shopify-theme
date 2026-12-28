@@ -1,5 +1,5 @@
 {% assign block_settings = block.settings %}
-{%- comment -%} CHAOS Dec 28: on the landing pages (snippets/cx-landing-pdp) the Size & fit row starts open, so the chart shows without a click. {%- endcomment -%}
+{%- comment -%} CHAOS Dec 28: on product pages (snippets/cx-landing-pdp) the Size & fit row starts open, so the chart shows without a click. {%- endcomment -%}
 {%- liquid
   assign cx_row_open = block_settings.open_by_default
   if block_settings.heading == 'Size & fit' and closest.product != blank
