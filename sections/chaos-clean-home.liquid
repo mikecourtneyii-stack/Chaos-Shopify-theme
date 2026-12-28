@@ -1,0 +1,113 @@
+{%- comment -%}
+  CHAOS Dec 28 PRIVATE MOCKUP: a calmer homepage. One still hero, four looks, the Signature Set, four best sellers.
+  One palette (oat + espresso) and one light warm grade on every photo so the looks read as one set.
+  Only shown at ?view=clean. Nothing moves except image hover; no video, so the phone loads only stills.
+{%- endcomment -%}
+{%- liquid
+  assign cdn = 'https://cdn.shopify.com/s/files/1/0805/9872/8895/files/'
+  capture set_now
+    render 'cx-set-total', part: 'now'
+  endcapture
+  capture set_save
+    render 'cx-set-total', part: 'save'
+  endcapture
+  assign save_cents = settings.cx_set_saving | default: 0
+  assign best = 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-in-motion-cropped-zip-hoodie-womens-relaxed-crop-zip-up,chaos-side-quest-club-tee-busy-just-not-with-the-thing-oversized-t-shirt,chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts' | split: ','
+-%}
+<div class="cxh">
+  <section class="cxh-hero">
+    <picture>
+      <source media="(min-width: 990px)" srcset="{{ cdn }}chaos-signature-mercedes-desktop-f-poster.jpg?width=1600 1600w, {{ cdn }}chaos-signature-mercedes-desktop-f-poster.jpg?width=2400 2400w" sizes="100vw">
+      <img src="{{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=900" srcset="{{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=600 600w, {{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=900 900w, {{ cdn }}chaos-signature-mercedes-mobile-c-poster.jpg?width=1200 1200w" sizes="100vw" alt="Woman in the black Signature hoodie beside a vintage car at golden hour" fetchpriority="high" class="cxh-g">
+    </picture>
+    <div class="cxh-hero__txt">
+      <h1>chaos looks<br>good on her</h1>
+      <p>Life's a mess. Dress accordingly.</p>
+      <a href="/collections/signature-chaos" class="cxh-btn">Shop the Signature Set</a>
+    </div>
+  </section>
+
+  <section class="cxh-looks" aria-label="Shop by look">
+    {%- assign looks = 'signature-chaos::Signature::chaos-look-signature.jpg::50% 20%||chaos-in-motion::In Motion::chaos-look-in-motion.jpg::50% 25%||out-of-the-kitchen-club::Pickleball Club::chaos-look-pickleball-club.jpg::50% 10%||the-fine-print::The Fine Print::chaos-look-fine-print.jpg::40% 20%' | split: '||' -%}
+    {%- for lk in looks -%}
+      {%- assign q = lk | split: '::' -%}
+      <a class="cxh-look" href="/collections/{{ q[0] }}">
+        <img src="{{ cdn }}{{ q[2] }}?width=900" srcset="{{ cdn }}{{ q[2] }}?width=500 500w, {{ cdn }}{{ q[2] }}?width=900 900w" sizes="(min-width: 990px) 25vw, 50vw" alt="{{ q[1] }}" loading="lazy" style="object-position:{{ q[3] }}" class="cxh-g">
+        <span class="cxh-look__name">{{ q[1] }}</span>
+      </a>
+    {%- endfor -%}
+  </section>
+
+  <section class="cxh-set">
+    <div class="cxh-set__img"><img src="{{ cdn }}chaos-signature-set-black-full.jpg?width=1000" srcset="{{ cdn }}chaos-signature-set-black-full.jpg?width=600 600w, {{ cdn }}chaos-signature-set-black-full.jpg?width=1000 1000w" sizes="(min-width: 990px) 50vw, 100vw" alt="The Signature Set: black hoodie and sweatpants" loading="lazy" class="cxh-g"></div>
+    <div class="cxh-set__txt">
+      <p class="cxh-eyebrow">The Signature Set</p>
+      <h2>Hoodie and sweatpants, sized separately.</h2>
+      <p>{{ set_now | strip }} for the set{% if save_cents > 0 %}, {{ set_save | strip }} less than apart{% endif %}.</p>
+      <a href="/collections/signature-chaos" class="cxh-btn cxh-btn--ink">Build your set</a>
+    </div>
+  </section>
+
+  <section class="cxh-best">
+    <div class="cxh-best__head"><h2>Most loved</h2><a href="/collections/all">Shop all</a></div>
+    <ul>
+      {%- for h in best -%}
+        {%- assign bp = all_products[h] -%}
+        {%- if bp == blank -%}{%- continue -%}{%- endif -%}
+        {%- capture bimg -%}{%- render 'cx-card-photo', p: bp -%}{%- endcapture -%}
+        {%- capture bname -%}{%- render 'cx-short-name', title: bp.title -%}{%- endcapture -%}
+        <li><a href="{{ bp.url }}"><span class="cxh-best__img"><img src="{{ bimg | strip }}" alt="{{ bname | strip | escape }}" loading="lazy" class="cxh-g"></span><span class="cxh-best__n">{{ bname | strip }}</span><span class="cxh-best__p">{{ bp.price_min | money }}</span></a></li>
+      {%- endfor -%}
+    </ul>
+  </section>
+
+  <section class="cxh-note">
+    <p>Made to order. Free US shipping over $100. One free size exchange.</p>
+    <a href="/products/chaos-digital-gift-card">Not sure of her size? Send a gift card</a>
+  </section>
+</div>
+<style>
+  .cxh{--oat:#EFEAE4;--ink:#2B211B;background:var(--oat);color:var(--ink)}
+  .cxh h1,.cxh h2{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.02;margin:0}
+  .cxh-g{filter:sepia(.14) saturate(.88) contrast(.97)}
+  .cxh-hero{position:relative;height:88svh;min-height:520px;overflow:hidden;background:#1d1714}
+  .cxh-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cxh-hero__txt{position:absolute;left:20px;right:20px;bottom:40px;color:#FAF6F1}
+  .cxh-hero h1{font-size:clamp(46px,8vw,96px)}
+  .cxh-hero p{margin:12px 0 22px;font-size:16px;opacity:.9}
+  .cxh-btn{display:inline-block;padding:14px 22px;background:#FAF6F1;color:var(--ink);text-decoration:none;font-size:14px;letter-spacing:.04em}
+  .cxh-btn--ink{background:var(--ink);color:#FAF6F1}
+  .cxh-looks{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px 0}
+  .cxh-look{position:relative;display:block;aspect-ratio:4/5;overflow:hidden}
+  .cxh-look img{width:100%;height:100%;object-fit:cover;transition:transform .8s ease}
+  .cxh-look:hover img{transform:scale(1.03)}
+  .cxh-look__name{position:absolute;left:14px;bottom:14px;color:#FAF6F1;font-size:18px;font-weight:500;text-shadow:0 1px 12px rgba(0,0,0,.35)}
+  .cxh-set{display:grid;grid-template-columns:1fr}
+  .cxh-set__img{aspect-ratio:4/5;overflow:hidden}.cxh-set__img img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+  .cxh-set__txt{padding:40px 20px 56px}
+  .cxh-eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px;opacity:.7}
+  .cxh-set h2{font-size:clamp(32px,4vw,52px);max-width:14ch}
+  .cxh-set__txt p:not(.cxh-eyebrow){margin:16px 0 26px;font-size:16px}
+  .cxh-best{padding:48px 0 40px}
+  .cxh-best__head{display:flex;justify-content:space-between;align-items:baseline;padding:0 20px 18px}
+  .cxh-best__head h2{font-size:clamp(30px,3.4vw,44px)}.cxh-best__head a{color:inherit;font-size:14px}
+  .cxh-best ul{list-style:none;margin:0;padding:0 20px;display:grid;grid-auto-flow:column;grid-auto-columns:62%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+  .cxh-best li{scroll-snap-align:start}.cxh-best a{color:inherit;text-decoration:none;display:flex;flex-direction:column;gap:5px}
+  .cxh-best__img{aspect-ratio:4/5;overflow:hidden;background:#E2DDD8}.cxh-best__img img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+  .cxh-best__n{font-size:15px;font-weight:500;margin-top:4px}.cxh-best__p{font-size:14px;opacity:.7}
+  .cxh-note{text-align:center;padding:28px 20px 56px;font-size:14px}.cxh-note p{margin:0 0 10px;opacity:.8}.cxh-note a{color:inherit}
+  @media (min-width:990px){
+    .cxh-hero{height:92vh}.cxh-hero__txt{left:56px;bottom:64px}
+    .cxh-looks{grid-template-columns:repeat(4,1fr)}
+    .cxh-set{grid-template-columns:1fr 1fr;align-items:center}.cxh-set__txt{padding:56px 72px}
+    .cxh-best ul{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);padding:0 40px}.cxh-best__head{padding:0 40px 22px}
+  }
+</style>
+
+{% schema %}
+{
+  "name": "CHAOS clean home (mockup)",
+  "settings": [],
+  "presets": [{ "name": "CHAOS clean home (mockup)" }]
+}
+{% endschema %}

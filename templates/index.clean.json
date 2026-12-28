@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "clean": { "type": "chaos-clean-home", "settings": {} }
+  },
+  "order": ["clean"]
+}

@@ -1,0 +1,26 @@
+{%- comment -%}
+  CHAOS Dec 28: prints the image URL (width 900) of a product's first on-model/studio photo from cx-media-map
+  (hidden -:X items never match), else its featured image. Usage: render 'cx-card-photo', p: product
+{%- endcomment -%}
+{%- liquid
+  capture lmap
+    render 'cx-media-map', handle: p.handle
+  endcapture
+  assign lents = lmap | strip | split: '|'
+  assign limg = nil
+  for e in lents
+    assign ep = e | split: ':'
+    if ep[2] == 'S' or ep[2] == 'M' or ep[2] == 'MB'
+      assign lid = ep[0] | plus: 0
+      assign lone = p.media | where: 'id', lid
+      if lone.size > 0
+        assign limg = lone.first.preview_image
+        break
+      endif
+    endif
+  endfor
+  if limg == nil
+    assign limg = p.featured_media.preview_image
+  endif
+  echo limg | image_url: width: 900
+-%}
