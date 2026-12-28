@@ -1,0 +1,13 @@
+{%- comment -%}
+  CHAOS Dec 28 (traffic thread brief seo/landing-pages-dec28): the two pickleball landing pages that Google Shopping,
+  Pinterest and the gift guide send people to. Prints 'yes' for those handles. part: 'look' prints the
+  "Complete the look" trio instead.
+{%- endcomment -%}
+{%- liquid
+  assign cx_lp = 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' | split: ','
+  if part == 'look'
+    echo 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts,chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt,chaos-pickleball-club-t-shirt-i-came-for-the-pickleball-i-stayed-for-the-gossip'
+  elsif cx_lp contains handle
+    echo 'yes'
+  endif
+-%}

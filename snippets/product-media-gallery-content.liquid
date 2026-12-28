@@ -211,6 +211,13 @@
         endif
       endif
     endfor
+    if selected_product.handle == 'chaos-pickleball-club-skort-womens-pickleball-skirt-with-shorts'
+      if cx_views.first == 'S'
+        assign cx_views = 'S,M,MB,F,B,L,V,D' | split: ','
+      else
+        assign cx_views = 'M,MB,F,B,L,V,D' | split: ','
+      endif
+    endif
     assign cx_slogan = false
     assign cx_sh_list = settings.cx_slogan_first_handles | split: ','
     for cx_sh in cx_sh_list
@@ -319,6 +326,32 @@
         assign cx_rest = cx_out | slice: cx_i2, 50
         assign cx_out = cx_head | concat: cx_second | concat: cx_lead | concat: cx_rest
       endif
+    endif
+    # Dec 28 (landing pages brief): the crewneck leads with its "Paddle ready." back (slogan first, ahead of studio);
+    # the skort shows its on-model court photos right after the studio photo, before the flats.
+    if selected_product.handle == 'chaos-pickleball-club-crewneck-womens-pickleball-sweatshirt' and cx_has_b
+      assign cx_bk = '' | split: ','
+      assign cx_nb = '' | split: ','
+      for m in cx_out
+        assign cx_mid_s = m.id | append: ''
+        assign cx_is_b = false
+        if cx_bk.size == 0
+          for e in cx_entries
+            assign cx_p = e | split: ':'
+            if cx_p[0] == cx_mid_s and cx_p[1] == cx_sel and cx_p[2] == 'B'
+              assign cx_is_b = true
+            endif
+          endfor
+        endif
+        if cx_is_b
+          assign cx_bk = cx_bk | concat: cx_out | where: 'id', m.id
+        else
+          assign cx_nb = cx_nb | concat: cx_out | where: 'id', m.id
+        endif
+      endfor
+      assign cx_out = cx_bk | concat: cx_nb
+      assign cx_studio_n = 0
+      assign cx_st_ids = ''
     endif
     if cx_out.size > 0
       assign sorted_media = cx_out | slice: 0, 8

@@ -464,10 +464,15 @@
             "cx_set_note": {
               "type": "cx-set-note",
               "settings": {}
+            },
+            "cx_key_lines": {
+              "type": "chaos-key-lines",
+              "settings": {}
             }
           },
           "block_order": [
             "group_icgrde",
+            "cx_key_lines",
             "garment_badge",
             "divider_VJhene",
             "variant_picker_R3rGDr",
@@ -679,10 +684,15 @@
         "padding-block-start": 0,
         "padding-block-end": 0
       }
+    },
+    "cx_landing_faq": {
+      "type": "chaos-product-faq",
+      "settings": {}
     }
   },
   "order": [
     "main",
+    "cx_landing_faq",
     "product_recommendations_qggXJq",
     "17974647012fe8eb05"
   ]

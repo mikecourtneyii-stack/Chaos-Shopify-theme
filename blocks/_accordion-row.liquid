@@ -1,10 +1,22 @@
 {% assign block_settings = block.settings %}
+{%- comment -%} CHAOS Dec 28: on the landing pages (snippets/cx-landing-pdp) the Size & fit row starts open, so the chart shows without a click. {%- endcomment -%}
+{%- liquid
+  assign cx_row_open = block_settings.open_by_default
+  if block_settings.heading == 'Size & fit' and closest.product != blank
+    capture cx_is_lp
+      render 'cx-landing-pdp', handle: closest.product.handle
+    endcapture
+    if cx_is_lp contains 'yes'
+      assign cx_row_open = true
+    endif
+  endif
+-%}
 
 {% capture accordion_row_children %}
   <details
     class="details"
     data-testid="accordion-details"
-    {% if block_settings.open_by_default %}
+    {% if cx_row_open %}
       open
     {% endif %}
     {{ block.shopify_attributes }}
@@ -34,8 +46,8 @@
 {%- unless closest.product.gift_card? -%}
 {% render 'accordion-custom-component',
   children: accordion_row_children,
-  open_by_default_on_desktop: block_settings.open_by_default,
-  open_by_default_on_mobile: block_settings.open_by_default
+  open_by_default_on_desktop: cx_row_open,
+  open_by_default_on_mobile: cx_row_open
 %}
 {%- endunless -%}
 

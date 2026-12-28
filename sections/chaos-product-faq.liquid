@@ -1,0 +1,128 @@
+{%- comment -%}
+  CHAOS Dec 28 (traffic thread brief): "Complete the look" row + short product FAQ with FAQPage JSON-LD,
+  on the pickleball landing pages only (snippets/cx-landing-pdp). Same look as sections/chaos-collection-faq (PR 79).
+  Card photo per product = its first on-model/studio photo from cx-media-map (hidden -:X items skipped), else the featured image.
+  Separator inside a Q&A pair: '::'. Between pairs: '||'.
+{%- endcomment -%}
+{%- liquid
+  assign p = product
+  capture cx_is_lp
+    render 'cx-landing-pdp', handle: p.handle
+  endcapture
+  assign q_size = 'What if the size is wrong?::Every item gets one free size exchange. Email us within 30 days of delivery. The item should be unworn and unwashed.'
+  assign q_ship = 'How long does it take to arrive?::Each piece is made to order. US delivery is estimated at 5 to 12 business days, including production. Holidays can take longer.'
+  assign q_gift = 'Is it a good gift for a pickleball player?::Yes. If the size is off, she gets one free size exchange.'
+  assign faq = ''
+  if p.title contains 'Skort'
+    assign faq = 'How does the skort fit?::Fitted, with a stretch elastic waistband. Take your usual size. If you are between sizes, go by your hip. The size chart is above.||Does it have shorts and pockets?::Yes. Built-in compression shorts with a 5¾ to 6¾ inch inseam, depending on size, and two pockets in the shorts.||' | append: q_gift | append: '||' | append: q_size | append: '||' | append: q_ship
+  elsif p.title contains 'Crewneck'
+    assign faq = 'How does the crewneck fit?::Relaxed. Take your usual size for an easy fit, or size down for a closer one. The size chart is above.||What is it made of?::A medium-heavy 80% cotton, 20% polyester blend. It is garment-dyed, so each piece has a soft, lived-in color that can vary slightly.||' | append: q_gift | append: '||' | append: q_size | append: '||' | append: q_ship
+  endif
+  assign pairs = faq | split: '||'
+  capture cx_look
+    render 'cx-landing-pdp', part: 'look'
+  endcapture
+  assign cx_look = cx_look | strip | split: ','
+-%}
+{%- if cx_is_lp contains 'yes' -%}
+<section class="cx-look" aria-labelledby="cx-look-h-{{ section.id }}">
+  <div class="cx-look__in">
+    <h2 id="cx-look-h-{{ section.id }}" class="cx-faq__h">Complete the look</h2>
+    <ul class="cx-look__row">
+      {%- for h in cx_look -%}
+        {%- assign lp = all_products[h] -%}
+        {%- if lp == blank or lp.handle == p.handle -%}{%- continue -%}{%- endif -%}
+        {%- liquid
+          capture lmap
+            render 'cx-media-map', handle: lp.handle
+          endcapture
+          assign lmap = lmap | strip
+          assign limg = nil
+          for e in lmap | split: '|'
+            assign ep = e | split: ':'
+            if ep[2] == 'S' or ep[2] == 'M' or ep[2] == 'MB'
+              assign lid = ep[0] | plus: 0
+              assign lone = lp.media | where: 'id', lid
+              if lone.size > 0
+                assign limg = lone.first.preview_image
+                break
+              endif
+            endif
+          endfor
+          if limg == nil
+            assign limg = lp.featured_media.preview_image
+          endif
+          capture lname
+            render 'cx-short-name', title: lp.title
+          endcapture
+        -%}
+        <li class="cx-look__card">
+          <a href="{{ lp.url }}" class="cx-look__a">
+            <span class="cx-look__img">{{ limg | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360, 540, 720, 900', sizes: '(min-width: 990px) 360px, 46vw', alt: lname }}</span>
+            <span class="cx-look__name">{{ lname | strip }}</span>
+            <span class="cx-look__price">{{ lp.price_min | money }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+{%- if pairs.size > 0 -%}
+<section class="cx-faq" aria-labelledby="cx-pfaq-h-{{ section.id }}">
+  <div class="cx-faq__in">
+    <h2 id="cx-pfaq-h-{{ section.id }}" class="cx-faq__h">Good to know</h2>
+    {%- for pr in pairs -%}
+      {%- assign qa = pr | split: '::' -%}
+      <details class="cx-faq__row">
+        <summary class="cx-faq__q">{{ qa[0] }}<span class="cx-faq__ic" aria-hidden="true"></span></summary>
+        <p class="cx-faq__a">{{ qa[1] }}</p>
+      </details>
+    {%- endfor -%}
+  </div>
+</section>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {%- for pr in pairs -%}
+      {%- assign qa = pr | split: '::' -%}
+      {"@type": "Question", "name": {{ qa[0] | json }}, "acceptedAnswer": {"@type": "Answer", "text": {{ qa[1] | json }}}}{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+}
+</script>
+{%- endif -%}
+<style>
+  .cx-look{background:var(--cx-paper,#FAF8F4);color:var(--cx-ink,#191918);padding:40px 20px 8px}
+  .cx-look__in{max-width:760px;margin:0 auto}
+  .cx-look__row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cx-look__a{display:flex;flex-direction:column;gap:6px;color:inherit;text-decoration:none}
+  .cx-look__img{display:block;aspect-ratio:4/5;overflow:hidden;background:var(--cx-tile,#E2DDD8)}
+  .cx-look__img img{width:100%;height:100%;object-fit:cover;object-position:50% 15%;transition:transform .6s var(--cx-ease,ease)}
+  .cx-look__a:hover .cx-look__img img{transform:scale(1.03)}
+  .cx-look__name{font-size:15px;font-weight:500;margin-top:4px}
+  .cx-look__price{font-size:14px;opacity:.75}
+  .cx-faq{background:var(--cx-paper,#FAF8F4);color:var(--cx-ink,#191918);padding:40px 20px 64px}
+  .cx-faq__in{max-width:760px;margin:0 auto}
+  .cx-faq__h{font-family:'Chaos Wordmark',var(--font-body--family),sans-serif;font-weight:500;letter-spacing:-.04em;line-height:1.05;font-size:clamp(28px,3vw,40px);margin:0 0 20px}
+  .cx-faq__row{border-top:1px solid rgba(25,25,24,.14)}
+  .cx-faq__row:last-child{border-bottom:1px solid rgba(25,25,24,.14)}
+  .cx-faq__q{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;min-height:44px;font-size:16px;font-weight:500}
+  .cx-faq__q::-webkit-details-marker{display:none}
+  .cx-faq__ic{position:relative;flex:0 0 14px;height:14px}
+  .cx-faq__ic::before,.cx-faq__ic::after{content:'';position:absolute;left:0;top:6px;width:14px;height:1.5px;background:currentColor;transition:transform .3s var(--cx-ease,ease)}
+  .cx-faq__ic::after{transform:rotate(90deg)}
+  .cx-faq__row[open] .cx-faq__ic::after{transform:rotate(0)}
+  .cx-faq__a{margin:0 0 20px;font-size:15px;line-height:1.6;opacity:.82;max-width:60ch}
+  @media (min-width:990px){.cx-look{padding:72px 40px 8px}.cx-faq{padding:56px 40px 96px}}
+</style>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "CHAOS landing look + FAQ",
+  "settings": [],
+  "presets": [{ "name": "CHAOS landing look + FAQ" }]
+}
+{% endschema %}
