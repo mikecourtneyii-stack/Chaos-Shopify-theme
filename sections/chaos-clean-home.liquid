@@ -32,7 +32,7 @@
     {%- for lk in looks -%}
       {%- assign q = lk | split: '::' -%}
       <a class="cxh-look" href="/collections/{{ q[0] }}">
-        <img src="{{ cdn }}{{ q[2] }}?width=900" srcset="{{ cdn }}{{ q[2] }}?width=500 500w, {{ cdn }}{{ q[2] }}?width=900 900w" sizes="(min-width: 990px) 25vw, 50vw" alt="{{ q[1] }}" loading="lazy" style="object-position:{{ q[3] }}" class="cxh-g">
+        <img src="{{ cdn }}{{ q[2] }}?v=2&width=900" srcset="{{ cdn }}{{ q[2] }}?v=2&width=500 500w, {{ cdn }}{{ q[2] }}?v=2&width=900 900w" sizes="(min-width: 990px) 25vw, 50vw" alt="{{ q[1] }}" loading="lazy" style="object-position:{{ q[3] }}" class="cxh-g">
         <span class="cxh-look__name">{{ q[1] }}</span>
       </a>
     {%- endfor -%}
