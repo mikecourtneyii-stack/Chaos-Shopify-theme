@@ -51,19 +51,25 @@
       {% assign cx_shown = cx_shown | plus: 1 %}
       <div class="resource-list__item">
         {%- capture cx_card -%}{% content_for 'block', type: '_collection-card', id: 'static-collection-card', closest.collection: collection %}{%- endcapture -%}
-        {%- comment -%} Signature's collection image is the old logo; show the Signature campaign photo here instead (theme-only, the collection image is untouched). {%- endcomment -%}
-        {%- if cx_h == 'signature-chaos' and collection.featured_image -%}
-          {%- assign cx_old = collection.featured_image | image_url | split: '?' | first | split: '/' | last -%}
-          {%- assign cx_card = cx_card | replace: cx_old, 'chaos-signature-set-black-full.jpg' | replace: '/collections/chaos-signature-set-black-full.jpg', '/files/chaos-signature-set-black-full.jpg' -%}
-        {%- endif -%}
-        {%- comment -%} Dec 24 (site audit): the Fine Print tile fell back to the old-logo Embroidered Tee flat; show the line's record-store photo. {%- endcomment -%}
-        {%- if cx_h == 'the-fine-print' -%}
-          {%- assign cx_fp_media = collection.featured_image | default: collection.products.first.featured_media -%}
-          {%- assign cx_old = cx_fp_media | image_url: width: 400 | split: '?' | first | split: '/' | last -%}
-          {%- if cx_old != blank -%}{%- assign cx_card = cx_card | replace: cx_old, 'chaos-look-fine-print.jpg' | replace: '/collections/chaos-look-fine-print.jpg', '/files/chaos-look-fine-print.jpg' -%}{%- endif -%}
+        {%- comment -%} Dec 28: every line tile shows its terracotta look photo (collection images untouched). {%- endcomment -%}
+        {%- assign cx_tile = '' -%}
+        {%- case cx_h -%}
+          {%- when 'signature-chaos' -%}{%- assign cx_tile = 'chaos-look-signature-terracotta.jpg' -%}
+          {%- when 'chaos-in-motion' -%}{%- assign cx_tile = 'chaos-look-in-motion-terracotta.jpg' -%}
+          {%- when 'out-of-the-kitchen-club' -%}{%- assign cx_tile = 'chaos-look-pickleball-club-terracotta.jpg' -%}
+          {%- when 'the-fine-print' -%}{%- assign cx_tile = 'chaos-look-fine-print-terracotta.jpg' -%}
+        {%- endcase -%}
+        {%- if cx_tile != '' -%}
+          {%- assign cx_tile_media = collection.featured_image | default: collection.products.first.featured_media -%}
+          {%- assign cx_old = cx_tile_media | image_url: width: 400 | split: '?' | first | split: '/' | last -%}
+          {%- if cx_old != blank -%}
+            {%- assign cx_old_dir = '/collections/' | append: cx_tile -%}
+            {%- assign cx_new_dir = '/files/' | append: cx_tile -%}
+            {%- assign cx_card = cx_card | replace: cx_old, cx_tile | replace: cx_old_dir, cx_new_dir -%}
+          {%- endif -%}
         {%- endif -%}
         {{ cx_card }}
-        {%- if cx_h == 'signature-chaos' -%}<style>.collection-card__image:has(img[src*="chaos-signature-set-black-full"]){aspect-ratio:auto!important;height:auto!important}.collection-card__image img[src*="chaos-signature-set-black-full"]{aspect-ratio:4/5!important;width:100%!important;height:auto!important;object-fit:cover!important;object-position:50% 30%}</style>{%- endif -%}
+        {%- if cx_tile != '' -%}<style>.collection-card__image:has(img[src*="terracotta"]){aspect-ratio:auto!important;height:auto!important}.collection-card__image img[src*="terracotta"]{aspect-ratio:4/5!important;width:100%!important;height:auto!important;object-fit:cover!important;object-position:50% 30%}</style>{%- endif -%}
       </div>
     {% endfor %}
   {% endcapture %}
