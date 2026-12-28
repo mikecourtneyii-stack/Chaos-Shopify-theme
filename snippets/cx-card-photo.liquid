@@ -1,6 +1,7 @@
 {%- comment -%}
   CHAOS Dec 28: prints the image URL (width 900) of a product's first on-model/studio photo from cx-media-map
   (hidden -:X items never match), else its featured image. Usage: render 'cx-card-photo', p: product
+  view: 'flat' prints the first front flat (F, then F2) instead, or nothing (used for the hover swap on cards).
 {%- endcomment -%}
 {%- liquid
   capture lmap
@@ -8,19 +9,54 @@
   endcapture
   assign lents = lmap | strip | split: '|'
   assign limg = nil
+  # the flat matches the color of the model photo the card leads with
+  assign mcol = ''
   for e in lents
     assign ep = e | split: ':'
     if ep[2] == 'S' or ep[2] == 'M' or ep[2] == 'MB'
       assign lid = ep[0] | plus: 0
       assign lone = p.media | where: 'id', lid
       if lone.size > 0
-        assign limg = lone.first.preview_image
+        assign mcol = ep[1]
         break
       endif
     endif
   endfor
-  if limg == nil
+  if view == 'flat'
+    assign want = 'F,F2' | split: ','
+  else
+    assign want = 'S|M|MB' | split: ','
+  endif
+  for w in want
+    for e in lents
+      assign ep = e | split: ':'
+      assign ok = false
+      if view == 'flat'
+        if ep[2] == w
+          if mcol == '' or mcol == '*' or ep[1] == mcol or ep[1] == '*'
+            assign ok = true
+          endif
+        endif
+      elsif ep[2] == 'S' or ep[2] == 'M' or ep[2] == 'MB'
+        assign ok = true
+      endif
+      if ok
+        assign lid = ep[0] | plus: 0
+        assign lone = p.media | where: 'id', lid
+        if lone.size > 0
+          assign limg = lone.first.preview_image
+          break
+        endif
+      endif
+    endfor
+    if limg != nil
+      break
+    endif
+  endfor
+  if limg == nil and view != 'flat'
     assign limg = p.featured_media.preview_image
   endif
-  echo limg | image_url: width: 900
+  if limg != nil
+    echo limg | image_url: width: 900
+  endif
 -%}
