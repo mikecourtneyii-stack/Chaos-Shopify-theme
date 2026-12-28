@@ -638,7 +638,8 @@
         "background_color": "",
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "17974647012fe8eb05": {
       "type": "_blocks",
