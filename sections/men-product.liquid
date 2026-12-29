@@ -1,0 +1,164 @@
+{%- comment -%} One piece. Works from a real product once there is one; until then it shows the piece with buying switched off. {%- endcomment -%}
+{%- liquid
+  assign key = section.settings.piece
+  assign p = section.settings.product
+  if p == blank and template.name == 'product'
+    assign p = product
+  endif
+-%}
+{%- capture raw -%}{%- render 'men-data', key: key -%}{%- endcapture -%}
+{%- liquid
+  assign d = raw | strip | split: '|'
+  assign all_sizes = d[14] | split: ','
+  assign cols = d[15] | split: ';'
+  assign rows = d[16] | split: ';'
+  assign facts = d[18] | split: ';'
+  assign pairs = d[19] | split: ','
+  assign first = d[9]
+-%}
+<div class="mp in">
+  <div class="mp__media">
+    {%- for c in (1..2) -%}
+      {%- liquid
+        assign ci = c | append: ''
+        if c == 1
+          assign gal = d[10] | split: ','
+          assign cname = d[2]
+        else
+          assign gal = d[11] | split: ','
+          assign cname = d[5]
+        endif
+      -%}
+      <ul class="mp__gal mp__gal--{{ gal.size }}" role="list" data-gal="{{ c }}" aria-label="{{ d[0] | escape }} in {{ cname | escape }}" tabindex="0"{% if ci != first %} hidden{% endif %}>
+        {%- for g in gal -%}
+          {%- liquid
+            assign eager = false
+            if ci == first and forloop.first
+              assign eager = true
+            endif
+          -%}
+          {%- assign lead2 = g | slice: 0, 2 -%}
+          <li{% if lead2 == 'c-' or lead2 == 'k-' %} class="flat"{% endif %}>{% render 'men-image', name: g, sizes: '(min-width:900px) 32vw, 88vw', eager: eager %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endfor -%}
+  </div>
+  <div class="mp__info">
+    <h1>{{ d[0] }}</h1>
+    <p class="mp__what">{{ d[20] }}</p>
+    <p class="mp__price">{% if p != blank %}{{ p.price | money_without_trailing_zeros }}{% else %}${{ d[1] }}{% endif %}</p>
+    <p class="mp__intro">{{ d[17] }}</p>
+    <form id="MenBuy" method="post" action="{{ routes.cart_add_url }}">{%- if p != blank -%}<input type="hidden" name="id" value="">{%- endif -%}
+      <fieldset class="mp__colors">
+        <legend>Color: <strong data-cname>{% if first == '1' %}{{ d[2] }}{% else %}{{ d[5] }}{% endif %}</strong></legend>
+        <label><input type="radio" name="men-color" value="1" data-name="{{ d[2] | escape }}" data-sizes="{{ d[12] }}"{% if first == '1' %} checked{% endif %}><i style="background:{{ d[3] }}"></i><span class="visually-hidden">{{ d[2] }}</span></label>
+        <label><input type="radio" name="men-color" value="2" data-name="{{ d[5] | escape }}" data-sizes="{{ d[13] }}"{% if first == '2' %} checked{% endif %}><i style="background:{{ d[6] }}"></i><span class="visually-hidden">{{ d[5] }}</span></label>
+      </fieldset>
+      <fieldset class="mp__sizes">
+        <legend>Size</legend>
+        <div>
+          {%- for z in all_sizes -%}<label><input type="radio" name="men-size" value="{{ z }}"{% if all_sizes.size == 1 %} checked{% endif %}><span>{{ z }}</span></label>{%- endfor -%}
+        </div>
+      </fieldset>
+      <p class="mp__msg" role="status" aria-live="polite"></p>
+      {%- if p != blank -%}
+        <button class="m-btn mp__buy" name="add">Add to bag</button>
+      {%- else -%}
+        <button class="m-btn mp__buy" type="button" disabled>{{ section.settings.soon }}</button>
+      {%- endif -%}
+    </form>
+    <ul class="mp__facts" role="list">{%- for f in facts -%}<li>{{ f }}</li>{%- endfor -%}</ul>
+    {%- if rows.size > 0 -%}
+    <details open>
+      <summary>Size chart</summary>
+      <div class="mp__table"><table>
+        <thead><tr><th scope="col">Size</th>{%- for c in cols -%}<th scope="col">{{ c }}</th>{%- endfor -%}</tr></thead>
+        <tbody>{%- for r in rows -%}{%- assign v = r | split: ',' -%}<tr><th scope="row">{{ v[0] }}</th><td>{{ v[1] | divided_by: 2.54 | round: 1 }} in</td><td>{{ v[2] | divided_by: 2.54 | round: 1 }} in</td></tr>{%- endfor -%}</tbody>
+      </table></div>
+      <p>Measured on the garment, not the body. Each piece can vary by about an inch.</p>
+    </details>
+    {%- endif -%}
+    <details>
+      <summary>Shipping and exchanges</summary>
+      <p>Made to order, estimated 5 to 12 business days. Free US shipping on orders $100+. One free size exchange per item.</p>
+      <p>Photos are mockups. Color shade and logo position can vary slightly on the finished piece.</p>
+    </details>
+  </div>
+</div>
+<section class="mp__pair in">
+  <h2>Goes with</h2>
+  <ul class="m-grid" role="list">
+    {%- for k in pairs -%}
+      {%- liquid
+        assign pid = 'pair_' | append: forloop.index
+        assign prod = section.settings[pid]
+      -%}
+      {% render 'men-card', key: k, product: prod, sizes: '(min-width:900px) 24vw, 50vw' %}
+    {%- endfor -%}
+  </ul>
+</section>
+<style>
+.mp{display:grid;gap:26px;padding-block:0 clamp(48px,6vw,90px)}
+.mp__media{margin-inline:calc(var(--pad)*-1)}
+.mp__gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-3px}
+.mp__gal li{flex:none;width:88vw;aspect-ratio:4/5;scroll-snap-align:start;background:var(--s);overflow:hidden;position:relative}.mp__gal--1 li{width:100%}
+.mp__gal img{width:100%;height:100%;object-fit:cover}.mp__gal .flat img{object-fit:contain}
+.mp__what{margin-top:8px;font-size:18px;color:var(--s)}
+.mp__info h1{font-size:clamp(32px,3.6vw,52px)}.mp__price{font-size:22px;font-weight:700;margin-top:12px}.mp__intro{margin-top:14px;max-width:46ch}
+.mp__info form{margin-top:24px;display:grid;gap:20px}.mp legend{padding:0;margin-bottom:8px}
+.mp__colors{display:flex;gap:4px;flex-wrap:wrap}.mp__colors legend{width:100%}
+.mp__colors label{width:48px;height:48px;display:grid;place-items:center;position:relative;cursor:pointer;margin-left:-6px}.mp__colors label+label{margin-left:0}
+.mp input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.mp__colors i{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff80}.mp__colors input:checked+i{box-shadow:0 0 0 3px var(--k),0 0 0 5px var(--b)}
+.mp__colors input:focus-visible+i,.mp__sizes input:focus-visible+span{outline:3px solid #fff;outline-offset:5px}
+.mp__sizes div{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.mp__sizes label:only-child{width:130px}.mp__sizes label{position:relative}.mp__sizes span{display:grid;place-items:center;height:50px;border:2px solid #6b6661;font-weight:700;padding-inline:8px;white-space:nowrap}
+.mp__sizes input:hover:not(:disabled)+span{border-color:var(--b)}.mp__sizes input:checked+span{background:var(--b);color:var(--k);border-color:var(--b)}
+.mp__sizes input:disabled{cursor:not-allowed}.mp__sizes input:disabled+span{color:#a19b94;border-style:dashed;text-decoration:line-through;font-weight:500}
+.mp__msg{font-size:15px;color:var(--s)}.mp__msg:empty{display:none}
+.mp__buy{width:100%;margin:0;min-height:56px;font-size:17px}.mp__buy:disabled{background:#3a3734;color:var(--b);cursor:not-allowed}
+.mp__facts{margin-top:26px;display:grid}.mp__facts li{padding:10px 0;border-top:1px solid #45413e}
+.mp details{border-top:1px solid #45413e}.mp details:last-child{border-bottom:1px solid #45413e}
+.mp summary{padding:15px 0;font-weight:700;cursor:pointer}.mp details p{padding-bottom:14px;max-width:56ch;color:var(--s)}
+.mp__table{overflow-x:auto;margin-bottom:12px}.mp table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}.mp th,.mp td{padding:8px 12px 8px 0;border-bottom:1px solid #35322f;vertical-align:bottom}.mp thead th{color:var(--s);font-weight:500;font-size:14px;line-height:1.3}
+.mp__pair{padding-block:0 clamp(48px,6vw,90px)}.mp__pair h2{font-size:clamp(26px,3vw,40px)}.mp__pair .m-grid{margin-top:22px}
+@media(min-width:900px){.mp{grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr);gap:clamp(32px,4vw,64px);padding-top:28px;align-items:start}.mp__media{margin:0}
+.mp__gal{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.mp__gal li{width:auto}.mp__gal--1,.mp__gal--2{grid-template-columns:1fr}.mp__gal--1 li,.mp__gal--2 li{aspect-ratio:auto}.mp__gal--3 li:first-child{grid-column:span 2;aspect-ratio:1}
+.mp__info{position:sticky;top:calc(var(--head) + 28px)}.mp__pair .m-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script>
+(function () {
+  var root = document.querySelector('.mp'), form = root.querySelector('form'), msg = root.querySelector('.mp__msg');
+  var variants = {% if p != blank %}{{ p.variants | json }}{% else %}null{% endif %};
+  function update() {
+    var c = form.querySelector('[name=men-color]:checked'), sizes = c.dataset.sizes.split(',');
+    root.querySelector('[data-cname]').textContent = c.dataset.name;
+    root.querySelectorAll('[data-gal]').forEach(function (g) { g.hidden = g.dataset.gal !== c.value; });
+    msg.textContent = '';
+    form.querySelectorAll('[name=men-size]').forEach(function (r) {
+      var v = variants && variants.find(function (x) { return x.options.indexOf(c.dataset.name) > -1 && x.options.indexOf(r.value) > -1; });
+      var ok = variants ? !!(v && v.available) : sizes.indexOf(r.value) > -1;
+      r.disabled = !ok; r.dataset.id = v ? v.id : '';
+      if (!ok && r.checked) { r.checked = false; msg.textContent = r.value + ' is not available in ' + c.dataset.name + '. Pick another size.'; }
+    });
+    var id = form.querySelector('[name=id]'), z = form.querySelector('[name=men-size]:checked');
+    if (id) id.value = z ? z.dataset.id : '';
+  }
+  form.addEventListener('change', update);
+  form.addEventListener('submit', function (e) {
+    var id = form.querySelector('[name=id]');
+    if (!id || !id.value) { e.preventDefault(); msg.textContent = 'Pick a size first.'; }
+  });
+  update();
+})();
+</script>
+{% schema %}
+{"name":"Monochrome product","settings":[
+{"type":"select","id":"piece","label":"Piece","default":"tee","options":[{"value":"tee","label":"Tee"},{"value":"crew","label":"Crewneck"},{"value":"zip","label":"Zip hoodie"},{"value":"tank","label":"Tank"},{"value":"sweats","label":"Sweats"},{"value":"shorts","label":"Shorts"},{"value":"cap","label":"Cap"}]},
+{"type":"product","id":"product","label":"Product","info":"Leave empty on a product page, or until launch."},
+{"type":"text","id":"soon","label":"Button before launch","default":"Launching soon"},
+{"type":"product","id":"pair_1","label":"Goes with, first"},
+{"type":"product","id":"pair_2","label":"Goes with, second"},
+{"type":"product","id":"pair_3","label":"Goes with, third"},
+{"type":"product","id":"pair_4","label":"Goes with, fourth"}]}
+{% endschema %}

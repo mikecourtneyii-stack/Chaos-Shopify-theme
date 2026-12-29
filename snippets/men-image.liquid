@@ -1,0 +1,24 @@
+{%- doc -%}
+  A drop photo from Files, by short name.
+  @param {string} name
+  @param {string} [sizes]
+  @param {boolean} [eager]
+  @param {string} [alt] - pass an empty string for a decorative image
+{%- enddoc -%}
+{%- liquid
+  assign file = 'mono-' | append: name | append: '.jpg'
+  assign img = images[file]
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if eager
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+  assign img_alt = img.alt
+  if alt != nil
+    assign img_alt = alt
+  endif
+-%}
+{%- if img -%}
+  {{ img | image_url: width: 1600 | image_tag: widths: '320, 480, 640, 900, 1200, 1600', sizes: sizes, loading: loading, fetchpriority: priority, alt: img_alt }}
+{%- endif -%}

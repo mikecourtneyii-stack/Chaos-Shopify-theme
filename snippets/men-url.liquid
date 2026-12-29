@@ -1,0 +1,6 @@
+{%- doc -%}
+  Link to a piece: the real product when there is one, otherwise its private preview page.
+  @param {string} key
+  @param {product} [product]
+{%- enddoc -%}
+{%- if product != blank -%}{{ product.url }}{%- else -%}{{ routes.root_url }}?view=men-{{ key }}{%- endif -%}

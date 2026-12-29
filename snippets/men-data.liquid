@@ -1,0 +1,22 @@
+{%- doc -%}
+  One pipe-separated record per piece, so names, prices, photos and sizes live in one place.
+  Fields: 0 name | 1 price | 2 color 1 | 3 hex 1 | 4 flat 1 | 5 color 2 | 6 hex 2 | 7 flat 2 | 8 worn photo | 9 color shown first (1 or 2)
+  | 10 gallery 1 | 11 gallery 2 | 12 sizes 1 | 13 sizes 2 | 14 all sizes | 15 chart columns | 16 chart rows in cm | 17 intro | 18 facts | 19 goes with | 20 what it is
+  @param {string} key - tee, crew, zip, tank, sweats, shorts or cap
+{%- enddoc -%}
+{%- case key -%}
+  {%- when 'tee' -%}
+Monochrome Oversized Tee|48|Faded Grey|#797471|c-tee|Faded Black|#424243|k-tee|fit-tee|1|fit-tee,c-tee,c-tee-front,pair|tee-black,k-tee,k-tee-front|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|Chest, laid flat;Length|S,51,66.5;M,55,70;L,59,73.5;XL,63,76;2XL,67,78.5;3XL,71,81|Heavy, boxy and already broken in. Small logo on the chest, big logo across the back.|Heavyweight 7.1 oz, 100% cotton;Boxy oversized fit with dropped shoulders;Slightly shorter body;Garment dyed for a faded finish;Back logo is 12 in wide, a little smaller on S and M|sweats,cap,zip,shorts|Heavyweight faded tee
+  {%- when 'crew' -%}
+Warm-Up Crew|68|Faded Bone|#e6e2dc|c-crew|Faded Black|#424243|k-crew|fit-crew|1|fit-crew,c-crew,c-crew-front,set-p|k-crew,k-crew-front|XS,S,M,L,XL,2XL,3XL|XS,S,M,L,XL,2XL,3XL|XS,S,M,L,XL,2XL,3XL|Chest, laid flat;Length|XS,54,67.5;S,57,70;M,60,72.5;L,63,75;XL,66,77.5;2XL,69,80;3XL,72,82.5|A relaxed fleece crew with dropped shoulders. Small logo on the chest, larger logo on the upper back.|320 GSM fleece, 80% cotton and 20% recycled polyester;Relaxed fit with dropped shoulders;Pre-shrunk;Back logo is 8 in wide, a little smaller on XS to M|sweats,cap,zip,shorts|Faded fleece crewneck
+  {%- when 'zip' -%}
+Monochrome Zip|88|Faded Grey|#797471|c-zip|Faded Black|#424243|k-zip|fit-zip|2|c-zip,c-zip-front|fit-zip,k-zip,k-zip-front,hero-p|S,M,L,XL,2XL,3XL|L,XL,2XL|S,M,L,XL,2XL,3XL|Chest, laid flat;Length|S,57,70;M,60,72.5;L,63,75;XL,66,77.5;2XL,69,80;3XL,72,82.5|The layer that goes over everything else. Small logo on the left chest, big logo across the back.|320 GSM fleece, 80% cotton and 20% recycled polyester;Relaxed fit with dropped shoulders;Two-way zip, lined hood, no drawcord;Kangaroo pocket;Garment dyed for a faded finish, and preshrunk;Back logo is 12 in wide, a little smaller on S and M|sweats,tee,shorts,cap|Faded fleece zip hoodie
+  {%- when 'tank' -%}
+Monochrome Tank|44|Faded Grey|#797471|c-tank|Faded Black|#424243|k-tank|fit-tank|1|fit-tank,c-tank,tank-p|k-tank|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|Chest, laid flat;Length|S,51,70.5;M,55,74;L,59,77.5;XL,63,81;2XL,67,84.5;3XL,71,86.5|A heavy tank cut wide at the shoulder with raw armholes. Logo across the chest.|Heavyweight 7.1 oz, 100% cotton;Boxy oversized fit;Garment dyed for a faded finish, and preshrunk;Chest logo is 10 in wide, a little smaller on S and M|shorts,zip,sweats,cap|Heavyweight faded tank
+  {%- when 'sweats' -%}
+Warm-Up Sweats|72|Bone|#e9e6e0|c-pants|Black|#1b1b1b|k-pants|fit-sweats|1|fit-sweats,c-pants,set-p|k-pants|M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|Waist, laid flat, not stretched;Length|S,35,107;M,37.5,108;L,40,109;XL,42.5,110;2XL,45,111;3XL,47.5,112|Wide through the leg with an open hem and no cuff. Small logo at the left hip.|320 GSM fleece, 80% cotton and 20% recycled polyester;Elastic waistband with a matching drawcord;Two side pockets and one back pocket;Hip logo is 4 in wide|crew,tee,zip,cap|Wide leg fleece sweats
+  {%- when 'shorts' -%}
+Warm-Up Shorts|54|Faded Grey|#797471|c-shorts|Faded Black|#424243|k-shorts|fit-shorts|1|fit-shorts,c-shorts|k-shorts,tank-p|S,M,L,XL,2XL|S,M,L,XL,2XL,3XL|S,M,L,XL,2XL,3XL|Waist, laid flat, not stretched;Length|S,36.5,42.5;M,39,43.5;L,41.5,44.5;XL,44,45.5;2XL,46.5,46.5;3XL,49,47.5|Relaxed fleece shorts with a faded finish. Small logo on the left thigh.|320 GSM fleece, 80% cotton and 20% recycled polyester;Elastic waistband with a matching drawcord;Garment dyed for a faded finish;Leg logo is 4 in wide|tank,tee,zip,cap|Faded fleece shorts
+  {%- when 'cap' -%}
+Monochrome Cap|36|Bone|#ded8cc|c-cap|Black|#0d0d0d|k-cap|cap|2|c-cap|cap,k-cap|One size|One size|One size|||A structured snapback with the chaos logo embroidered on the front.|100% cotton;Six panels, mid profile, curved peak;Snapback closure, one size;Bone with black thread, or Black with silver-grey thread;Logo is 3.6 in wide|tee,zip,crew,sweats|Embroidered snapback
+{%- endcase -%}
