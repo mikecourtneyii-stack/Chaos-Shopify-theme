@@ -1,0 +1,26 @@
+{%- doc -%}
+  Product card for one piece, with color swatches that change the picture.
+  @param {string} key
+  @param {product} [product]
+  @param {string} [sizes]
+{%- enddoc -%}
+{%- capture raw -%}{%- render 'men-data', key: key -%}{%- endcapture -%}
+{%- assign d = raw | strip | split: '|' -%}
+{%- capture url -%}{%- render 'men-url', key: key, product: product -%}{%- endcapture -%}
+<li class="m-card" data-card>
+  <a href="{{ url | strip }}">
+    <span class="m-card__pic">
+      <span data-pic="1"{% if d[9] == '2' %} hidden{% endif %}>{% render 'men-image', name: d[4], sizes: sizes %}</span>
+      <span data-pic="2"{% if d[9] == '1' %} hidden{% endif %}>{% render 'men-image', name: d[7], sizes: sizes %}</span>
+    </span>
+    <h3>{{ d[0] }}</h3>
+    <p>{{ d[20] }}{% if key == 'tee' or key == 'crew' or key == 'zip' %}, back shown{% endif %}</p>
+  </a>
+  <div class="m-card__meta">
+    <span>{% if product != blank %}{{ product.price | money_without_trailing_zeros }}{% else %}${{ d[1] }}{% endif %}</span>
+    <span class="m-sw" role="group" aria-label="{{ d[0] | escape }} color">
+      <button type="button" data-c="1" aria-pressed="{% if d[9] == '1' %}true{% else %}false{% endif %}" aria-label="{{ d[2] | escape }}"><i style="background:{{ d[3] }}"></i></button>
+      <button type="button" data-c="2" aria-pressed="{% if d[9] == '2' %}true{% else %}false{% endif %}" aria-label="{{ d[5] | escape }}"><i style="background:{{ d[6] }}"></i></button>
+    </span>
+  </div>
+</li>

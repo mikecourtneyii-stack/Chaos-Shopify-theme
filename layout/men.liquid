@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#171615">
+    {%- if template.name == 'index' %}
+    <meta name="robots" content="noindex,nofollow">
+    {%- endif %}
+    {%- liquid
+      assign men_title = "Men's Monochrome"
+      assign men_desc = "The CHAOS men's drop. Seven pieces in two colors each: tee, tank, crew, zip, sweats, shorts and cap. Made to order."
+      assign men_img = images['mono-hero-w.jpg']
+      if template.name == 'product'
+        assign men_title = page_title
+        assign men_desc = page_description | default: men_desc
+        assign men_img = product.featured_image
+      endif
+    -%}
+    <title>{{ men_title }} | CHAOS</title>
+    <meta name="description" content="{{ men_desc | escape }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:site_name" content="{{ shop.name | escape }}">
+    <meta property="og:type" content="{% if template.name == 'product' %}product{% else %}website{% endif %}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ men_title | escape }} | CHAOS">
+    <meta property="og:description" content="{{ men_desc | escape }}">
+    {%- if men_img != blank %}
+    <meta property="og:image" content="https:{{ men_img | image_url: width: 1200 }}">
+    {%- endif %}
+    <meta name="twitter:card" content="summary_large_image">
+    {%- if template.name == 'product' %}
+    <script type="application/ld+json">{{ product | structured_data }}</script>
+    {%- endif %}
+    {%- if settings.favicon != blank %}
+    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif %}
+    {% render 'men-styles' %}
+    {{ content_for_header }}
+  </head>
+  <body>
+    <a class="skip" href="#MainContent">Skip to content</a>
+    {%- capture home -%}{%- if template.name == 'index' -%}{{ routes.root_url }}?view=monochrome{%- else -%}/pages/monochrome{%- endif -%}{%- endcapture -%}
+    <p class="m-bar">Free US shipping on orders $100+</p>
+    <header class="m-head">
+      <a class="m-head__logo" href="{{ home }}" aria-label="chaos Monochrome home"><img src="{{ images['mono-logo.webp'] | image_url: width: 330 }}" alt="" width="104" height="38"></a>
+      <nav aria-label="Main">
+        <a href="{{ home }}#shop">Shop</a>
+        <a class="wide" href="{{ home }}#fit">See it on</a>
+        <a class="wide" href="{{ home }}#look">On the move</a>
+        <a href="{{ routes.root_url }}">Women's</a>
+        <a href="{{ routes.cart_url }}">Bag</a>
+      </nav>
+    </header>
+    <main id="MainContent">{{ content_for_layout }}</main>
+    <footer class="m-foot in">
+      <div>
+        <h2>Hear about the next drop first</h2>
+        {%- form 'customer', id: 'MenSignup' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter,monochrome">
+          {%- if form.posted_successfully? -%}
+            <p role="status">You're on the list.</p>
+          {%- else -%}
+            <label class="visually-hidden" for="MenEmail">Email</label>
+            <input id="MenEmail" type="email" name="contact[email]" placeholder="Email" autocomplete="email" required>
+            <button class="m-btn">Tell me</button>
+            {%- if form.errors -%}<p role="alert">{{ form.errors.messages.email | default: 'Check that email address and try again.' }}</p>{%- endif -%}
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+      <div class="m-foot__row">
+        <img src="{{ images['mono-logo-chrome.webp'] | image_url: width: 900 }}" alt="chaos in Motion" width="450" height="166" loading="lazy">
+        <ul role="list">
+          <li><a href="/pages/contact">Contact</a></li>
+          {%- for p in shop.policies -%}{%- if p.url contains 'contact-information' -%}{%- continue -%}{%- endif -%}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{%- endfor -%}
+        </ul>
+      </div>
+    </footer>
+    <script>
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-card] [data-c]');
+        if (!b) return;
+        var card = b.closest('[data-card]');
+        card.querySelectorAll('[data-c]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+        card.querySelectorAll('[data-pic]').forEach(function (p) { p.hidden = p.dataset.pic !== b.dataset.c; });
+      });
+    </script>
+  </body>
+</html>
